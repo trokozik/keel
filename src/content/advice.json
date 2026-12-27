@@ -1,0 +1,23 @@
+{
+  "eyebrow": "Keel AI",
+  "title": "Advice you can\u00a0audit",
+  "text": "Every suggestion cites the transactions it came from. That is why 67% of our users say they act on the recommendation the same day — they can see exactly why it exists, and argue with it if they disagree.",
+  "bullets": [
+    "Plain-language explanation next to every number",
+    "Traceable to source: click through to the transaction",
+    "Never initiates a payment — read-only, by design"
+  ],
+  "tools": {
+    "question": "Which tool do you primarily use for financial management today?",
+    "value": "56%",
+    "label": "Spreadsheets",
+    "legend": ["Champion", "Budget approved", "Security review"]
+  },
+  "confidence": {
+    "question": "How confident do you feel making decisions on Keel data and AI suggestions?",
+    "value": "67%",
+    "label": "Confident",
+    "badge": "8.65%",
+    "legend": ["Confident", "Clear", "Reliable"]
+  }
+}

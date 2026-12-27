@@ -1,0 +1,46 @@
+{
+  "screen": {
+    "label": "Keel dashboard: projected cash $422,525.82, 34 days of runway, financial health score over 12 months and S&P 500 trend",
+    "team": [
+      "../assets/dashboard/avatar-1.png",
+      "../assets/dashboard/avatar-2.png",
+      "../assets/dashboard/avatar-3.png"
+    ],
+    "more": "+5",
+    "user": "../assets/dashboard/avatar-4.png",
+    "addManager": "Add manager",
+    "addScenario": "Add scenario",
+    "tabs": [
+      "Overview",
+      "Customer",
+      "Transactions",
+      "Analytics",
+      "Activity"
+    ],
+    "kpis": [
+      "Days of runway",
+      "Receivables",
+      "Overdue invoices",
+      "Cash ratio"
+    ]
+  },
+  "tiles": {
+    "label": "Keel dashboard",
+    "market": {
+      "title": "S&P 500",
+      "value": "5,021.16",
+      "text": "Overall market sentiment and performance.",
+      "badge": "8.65%"
+    },
+    "health": {
+      "title": "Financial health score",
+      "value": "77",
+      "text": "Strong · up 6 points since May"
+    },
+    "cash": {
+      "title": "Projected Cash",
+      "value": "$422,525.82",
+      "text": "3 sources in sync"
+    }
+  }
+}

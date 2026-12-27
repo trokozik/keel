@@ -1,0 +1,192 @@
+---
+// UI-кіт: Main button (Default / Hover)
+interface Props {
+  /** Без href це <button> */
+  href?: string;
+  type?: 'button' | 'submit';
+  variant?: 'solid' | 'outline' | 'accent' | 'light';
+  /** На всю ширину, без стрілки */
+  wide?: boolean;
+  arrow?: boolean;
+  /** Хвиля від курсора замість зміни фону при наведенні: зелена, на зеленій кнопці біла */
+  ripple?: boolean;
+  [data: `data-${string}`]: string | boolean | undefined;
+}
+
+const { href, type = 'button', variant = 'solid', wide = false, arrow = !wide, ripple = false, ...data } = Astro.props;
+const Tag = href ? 'a' : 'button';
+---
+
+<Tag
+  class:list={['button', `button--${variant}`, { 'button--wide': wide, 'button--ripple': ripple }]}
+  href={href}
+  type={href ? undefined : type}
+  {...data}
+>
+  <slot />
+  {
+    arrow && (
+      <svg class="button__icon" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+        <path d="M12.1675 13.9898C12.3883 13.9898 12.6001 13.9021 12.7562 13.7459C12.9123 13.5898 13 13.3781 13 13.1573V4.83248C13 4.61169 12.9123 4.39995 12.7562 4.24383C12.6001 4.08771 12.3883 4 12.1675 4H3.84271C3.62192 4 3.41018 4.08771 3.25406 4.24383C3.09794 4.39995 3.01023 4.61169 3.01023 4.83248C3.01023 5.05327 3.09794 5.26501 3.25406 5.42113C3.41018 5.57725 3.62192 5.66496 3.84271 5.66496H10.1579L3.25415 12.5687C3.17464 12.6455 3.11122 12.7374 3.06759 12.8389C3.02396 12.9405 3.00099 13.0497 3.00003 13.1603C2.99907 13.2708 3.02013 13.3804 3.06199 13.4828C3.10385 13.5851 3.16566 13.678 3.24383 13.7562C3.32199 13.8343 3.41494 13.8962 3.51725 13.938C3.61956 13.9799 3.72918 14.0009 3.83971 14C3.95025 13.999 4.05949 13.976 4.16105 13.9324C4.26262 13.8888 4.35448 13.8254 4.43127 13.7459L11.335 6.84209V13.1573C11.335 13.3781 11.4227 13.5898 11.5789 13.7459C11.735 13.9021 11.9467 13.9898 12.1675 13.9898Z" />
+      </svg>
+    )
+  }
+</Tag>
+
+<script>
+  // Хвиля росте з точки, де курсор зайшов на кнопку, і стискається туди, де він вийшов
+  const moveRipple = (event: PointerEvent) => {
+    const button = event.currentTarget as HTMLElement;
+    const { left, top } = button.getBoundingClientRect();
+    button.style.setProperty('--ripple-x', `${event.clientX - left}px`);
+    button.style.setProperty('--ripple-y', `${event.clientY - top}px`);
+  };
+  document.querySelectorAll<HTMLElement>('.button--ripple').forEach((button) => {
+    button.addEventListener('pointerenter', moveRipple);
+    button.addEventListener('pointerleave', moveRipple);
+  });
+</script>
+
+<style>
+  .button {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: var(--space-2xs);
+    padding: var(--space-m) var(--space-xl);
+    border: 0;
+    border-radius: var(--space-xs);
+    background: var(--color-obsidian-light);
+    color: var(--color-white);
+    font-family: inherit;
+    font-size: var(--text-button);
+    font-weight: var(--weight-medium);
+    line-height: var(--leading-button);
+    letter-spacing: var(--tracking-button);
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .button__icon {
+    width: 1em;
+    height: 1em;
+    color: var(--color-mint);
+  }
+
+  .button--outline {
+    background: none;
+    box-shadow: inset 0 0 0 1px currentColor;
+    color: var(--color-obsidian-light);
+  }
+
+  .button--outline .button__icon {
+    color: inherit;
+  }
+
+  .button--accent {
+    background: var(--color-mint);
+    color: var(--color-obsidian-light);
+  }
+
+  .button--light {
+    background: var(--color-white);
+    color: var(--color-obsidian);
+    letter-spacing: 0;
+  }
+
+  .button--light .button__icon {
+    color: inherit;
+  }
+
+  .button--wide {
+    justify-content: center;
+    padding-inline: var(--space-m);
+  }
+
+  .button:hover {
+    background: var(--color-white);
+    color: var(--color-obsidian);
+  }
+
+  .button:hover .button__icon {
+    color: var(--color-mint-dark);
+  }
+
+  .button--outline:hover {
+    color: var(--color-obsidian-light);
+  }
+
+  .button--outline:hover .button__icon {
+    color: inherit;
+  }
+
+  .button--light:hover {
+    background: var(--color-mint);
+  }
+
+  .button--light:hover .button__icon {
+    color: inherit;
+  }
+
+  .button--ripple {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+  }
+
+  /* Радіус більший за діагональ кнопки, тож коло закриває її з будь-якої точки */
+  .button--ripple::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    top: var(--ripple-y, 50%);
+    left: var(--ripple-x, 50%);
+    width: 230%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--color-mint);
+    transform: translate(-50%, -50%) scale(0);
+  }
+
+  /* Під хвилею фон того ж кольору й без рамки, інакше на кутах просвічує темний край */
+  .button--ripple:hover {
+    background: var(--color-mint);
+    box-shadow: none;
+  }
+
+  .button--ripple.button--accent:hover {
+    background: var(--color-white);
+  }
+
+  .button--ripple.button--accent::before {
+    background: var(--color-white);
+  }
+
+  .button--ripple:hover::before {
+    transform: translate(-50%, -50%) scale(1);
+  }
+
+  .button--ripple:hover .button__icon {
+    color: inherit;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .button--ripple,
+    .button--ripple .button__icon {
+      transition: color 0.3s;
+    }
+
+    /* Фон і рамка міняються, коли хвиля вже закрила кнопку */
+    .button--ripple:hover {
+      transition:
+        color 0.3s,
+        background-color 0s 0.6s,
+        box-shadow 0s 0.6s;
+    }
+
+    .button--ripple::before {
+      transition: transform 0.6s ease-out;
+    }
+  }
+</style>

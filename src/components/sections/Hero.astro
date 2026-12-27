@@ -1,0 +1,645 @@
+---
+import { Image } from 'astro:assets';
+import { getEntry } from 'astro:content';
+import Button from '../Button.astro';
+import { runwayShape } from '../../scripts/runway';
+
+const { titleLight, title, subtitle, cta, text, image, confidence, runway } = (await getEntry(
+  'hero',
+  'hero',
+))!.data;
+
+const runwayLine = runwayShape(0);
+
+// Слова для появи по черзі. Нерозривний пробіл тримає слова в одній групі, що не переноситься
+const words = (line: string) => line.split(' ').map((group) => group.split('\u00a0'));
+---
+
+<section class="hero" id="product">
+  <div class="hero__frame">
+    <div class="hero__statue" data-reveal-custom>
+      <Image
+        class="hero__image"
+        src={image.src}
+        alt={image.alt}
+        widths={[1086, 2172]}
+        sizes="(min-width: 48rem) 58vw, 149vw"
+        loading="eager"
+        fetchpriority="high"
+      />
+    </div>
+
+    <div class="cards">
+      <div class="card card--confidence" data-reveal-custom>
+        <p class="card__title">{confidence.title}</p>
+        <p class="card__value">
+          <span class="card__spoken">{confidence.value}</span>
+          <span aria-hidden="true">{[...confidence.value].map((char) => <span class="char">{char}</span>)}</span>
+        </p>
+        <p class="card__label">{confidence.label}</p>
+        <div class="chart">
+          <span class="chart__bar chart__bar--1"></span>
+          <span class="chart__bar chart__bar--2"></span>
+          <span class="chart__bar chart__bar--3"></span>
+          <span class="chart__bar chart__bar--4"></span>
+          <span class="chart__badge"><span class="badge">{confidence.badge}</span></span>
+        </div>
+        <ul class="legend">
+          {confidence.legend.map((item) => <li class="legend__item">{item}</li>)}
+        </ul>
+      </div>
+
+      <div class="card card--runway" data-reveal-custom>
+        <p class="card__title">{runway.title}</p>
+        <p class="card__value">
+          <span class="card__spoken">{runway.value}</span>
+          <span aria-hidden="true">{[...runway.value].map((char) => <span class="char">{char}</span>)}</span>
+        </p>
+        <p class="card__label">{runway.label}</p>
+        <span class="badge card__badge">{runway.badge}</span>
+        <div class="card__line">
+          <svg class="card__line-image" viewBox="0 0 248 46" fill="none" aria-hidden="true">
+            <defs>
+              <radialGradient
+                id="runway-fill"
+                gradientUnits="userSpaceOnUse"
+                cx="0"
+                cy="0"
+                r="1"
+                gradientTransform="translate(119.887 24.5) rotate(86.4237) scale(16.0312 193.306)"
+              >
+                <stop stop-color="var(--color-mint)"></stop>
+                <stop offset="1" stop-color="var(--color-mint)" stop-opacity="0"></stop>
+              </radialGradient>
+            </defs>
+            <circle class="runway__dot" data-runway-dot cx="238.387" cy={runwayLine.end} r="9" opacity="0.2" />
+            <path data-runway-area d={runwayLine.area} fill="url(#runway-fill)" opacity="0.1" />
+            <path class="runway__line" data-runway-line d={runwayLine.line} />
+            <circle class="runway__dot" data-runway-dot cx="238.387" cy={runwayLine.end} r="4" />
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero__copy">
+      <h1 class="hero__title" data-reveal-custom><span class="hero__title-light">{words(titleLight).map((group) => <><span class="words">{group.map((word, i) => <>{i > 0 && '\u00a0'}<span class="word">{word}</span></>)}</span>{' '}</>)}</span>{words(title).map((group) => <><span class="words">{group.map((word, i) => <>{i > 0 && '\u00a0'}<span class="word">{word}</span></>)}</span>{' '}</>)}</h1>
+      <p class="hero__subtitle" data-reveal-custom>{words(subtitle).map((group) => <><span class="words">{group.map((word, i) => <>{i > 0 && '\u00a0'}<span class="word">{word}</span></>)}</span>{' '}</>)}</p>
+      <div class="hero__action">
+        <div class="hero__cta" data-reveal-custom><Button href={cta.href} ripple>{cta.label}</Button></div>
+        <p class="hero__text" data-reveal-custom>{words(text).map((group) => <><span class="words">{group.map((word, i) => <>{i > 0 && '\u00a0'}<span class="word">{word}</span></>)}</span>{' '}</>)}</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { gsap } from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  import { focus, NATURAL, NATURAL_SOFT, reveal, rise, slideIn, SMOOTH } from '../../scripts/motion';
+  import { createRunwayFlow } from '../../scripts/runway';
+
+  gsap.registerPlugin(ScrollTrigger);
+
+  gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
+    // Кожен елемент чекає своєї секунди від завантаження. Якщо до нього доскролили пізніше, грає одразу
+    const loadedAt = performance.now();
+    const showAt = (second: number, trigger: Element) => {
+      const timeline = gsap.timeline({ paused: true });
+      ScrollTrigger.create({
+        trigger,
+        start: 'top 92%',
+        once: true,
+        onEnter: () => {
+          const elapsed = (performance.now() - loadedAt) / 1000;
+          gsap.delayedCall(Math.max(0, second - elapsed), () => timeline.play());
+        },
+      });
+      return timeline;
+    };
+    const find = (selector: string) => gsap.utils.toArray<HTMLElement>(`.hero ${selector}`);
+
+    // Статуя, підзаголовок, текст і кнопка: параметри з Jitter, файл «Landing - Keel (Elegant intro)»
+    const [statue] = find('.hero__statue');
+    showAt(0.3, statue)
+      .add(reveal([statue], 'inset(0% 0% 100% 0%)', NATURAL, 1.2), 0)
+      .fromTo(
+        find('.hero__image'),
+        { scale: 1.2 },
+        { scale: 1, duration: 1.2, ease: NATURAL, clearProps: 'transform' },
+        0,
+      );
+    // Заголовок рухається так само, як підзаголовок, і починає першим
+    showAt(0.25, find('.hero__title')[0]).add(
+      rise(find('.hero__title .word'), { stagger: 0.08, duration: 0.9, bleed: 20 }),
+    );
+    showAt(0.9, find('.hero__subtitle')[0]).add(
+      rise(find('.hero__subtitle .word'), { stagger: 0.08, duration: 0.9, bleed: 20 }),
+    );
+    showAt(1.25, find('.hero__text')[0]).add(
+      rise(find('.hero__text .word'), { stagger: 0.04, duration: 0.9, bleed: 20 }),
+    );
+    const cta = find('.hero__cta');
+    showAt(1.45, cta[0]).add(rise(cta, { duration: 0.9 }));
+
+    // Плитки з'являються після статуї. Рухи й секунди ті самі, що в білої та чорної плиток дашборда
+    const setup = (selector: string) => {
+      const card = document.querySelector<HTMLElement>(selector)!;
+      return {
+        card,
+        within: (inner: string) => gsap.utils.toArray<HTMLElement>(card.querySelectorAll(inner)),
+        // Відстані задані для плитки 300px завширшки
+        unit: card.offsetWidth / 300,
+        timeline: showAt(1.1, card),
+      };
+    };
+
+    const light = setup('.card--confidence');
+    light.timeline
+      .add(slideIn([light.card], 40 * light.unit, 0.8), 0)
+      .add(rise(light.within('.card__title, .card__label'), { stagger: 0.1 }), 0.3)
+      .add(rise(light.within('.chart__bar'), { stagger: 0.1 }), 0.4)
+      .add(rise(light.within('.legend__item'), { stagger: 0.1 }), 0.5)
+      .add(rise(light.within('.badge'), { duration: 1, ease: SMOOTH }), 0.75)
+      .add(focus(light.within('.char')), 0.81);
+
+    // Чорна плитка стартує трохи пізніше за білу
+    const dark = setup('.card--runway');
+    const runwayFlow = createRunwayFlow(dark.card);
+    const start = 0.25;
+    dark.timeline
+      // Лінія пливе з першої миті, ще до появи цифр і підписів
+      .call(runwayFlow.start, undefined, start)
+      .add(rise(dark.within('.card__title'), { duration: 0.9 }), start)
+      .add(slideIn([dark.card], 24 * dark.unit, 0.7), start + 0.1)
+      .add(rise(dark.within('.card__label')), start + 0.25)
+      // Графік: маска відкривається вправо, а вміст тим часом зменшується зі 120% до 100%
+      .add(reveal(dark.within('.card__line'), 'inset(0% 100% 0% 0%)', NATURAL_SOFT), start + 0.1)
+      .fromTo(
+        dark.within('.card__line-image'),
+        { scale: 1.2 },
+        { scale: 1, duration: 1, ease: NATURAL_SOFT, clearProps: 'transform' },
+        start + 0.1,
+      )
+      .add(rise(dark.within('.badge'), { duration: 0.7 }), start + 0.8)
+      // «34 days» довше за «56%», тому крок між знаками менший
+      .add(focus(dark.within('.char'), { stagger: 0.08 }), start + 1.24);
+
+    return runwayFlow.stop;
+  });
+</script>
+
+<style>
+  /* Мобільний порядок: заголовок, текст, статуя, картки, кнопка */
+  .hero {
+    max-width: var(--page-width);
+    margin-inline: auto;
+    padding: var(--space-xl) var(--page-gutter) 0;
+    overflow-x: clip;
+  }
+
+  .hero__frame {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    color: var(--color-obsidian-light);
+  }
+
+  .hero__copy,
+  .hero__action {
+    display: contents;
+  }
+
+  /* Та сама статуя, віддзеркалена; низ ховається за картками */
+  .hero__statue {
+    --image-width: min(148.7vw, 48rem);
+    z-index: -1;
+    order: 2;
+    width: var(--image-width);
+    max-width: none;
+    height: auto;
+    aspect-ratio: 580 / 353;
+    margin-block: calc(var(--image-width) * -0.212) calc(var(--image-width) * -0.107);
+    transform: scaleX(-1);
+  }
+
+  .hero__image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top;
+  }
+
+  .words {
+    white-space: nowrap;
+  }
+
+  .word {
+    display: inline-block;
+  }
+
+  .cards {
+    display: flex;
+    order: 3;
+    margin-inline: calc(-1 * var(--page-gutter));
+    padding: 0 var(--page-gutter) var(--space-xl);
+    overflow-x: auto;
+    scroll-padding-inline: var(--page-gutter);
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+  }
+
+  .hero__cta {
+    order: 4;
+    max-width: 16.3125rem;
+  }
+
+  .hero__cta :global(.button) {
+    display: flex;
+    justify-content: center;
+  }
+
+  .hero__title {
+    font-family: var(--font-heading);
+    margin-right: calc(-1 * var(--space-m));
+    color: var(--color-obsidian);
+    font-size: min(var(--text-h1), 11vw);
+    font-weight: var(--weight-medium);
+    line-height: var(--leading-h1);
+    letter-spacing: var(--tracking-h1);
+  }
+
+  .hero__title-light {
+    font-weight: var(--weight-light);
+  }
+
+  .hero__subtitle {
+    margin-right: calc(-1 * var(--space-m));
+    color: var(--color-obsidian);
+    font-size: min(var(--text-h1), 11vw);
+    font-weight: var(--weight-light);
+    line-height: var(--leading-h1);
+    letter-spacing: var(--tracking-h1);
+  }
+
+  .hero__text {
+    order: 1;
+    max-width: 15.5rem;
+    margin-top: var(--space-xl);
+    font-size: var(--text-lg);
+    line-height: var(--leading-lg);
+  }
+
+  .badge {
+    padding-inline: var(--space-s);
+    border-radius: var(--space-s);
+    background: var(--color-mint);
+    color: var(--color-obsidian-light);
+    font-size: var(--text-base);
+    line-height: var(--leading-base);
+  }
+
+  .card {
+    position: relative;
+    flex: none;
+    width: 16.3125rem;
+    height: 11.5rem;
+    padding: var(--space-m);
+    overflow: hidden;
+    scroll-snap-align: start;
+    border-radius: var(--space-m);
+    box-shadow: 0 var(--space-xs) var(--space-section)
+      color-mix(in srgb, var(--color-obsidian) 5%, transparent);
+  }
+
+  .card__title {
+    font-size: var(--text-item);
+    font-weight: var(--weight-medium);
+    line-height: var(--leading-button);
+  }
+
+  .card__value {
+    font-size: var(--text-price);
+    font-weight: var(--weight-medium);
+    line-height: var(--leading-quote);
+    letter-spacing: var(--tracking-button);
+  }
+
+  /* Окремий блок на кожен знак, щоб вони з'являлися по черзі; скрінрідер читає ціле значення */
+  .char {
+    display: inline-block;
+    white-space: pre;
+  }
+
+  .card__spoken {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .card__label {
+    color: var(--color-grey-dirty);
+    font-size: var(--text-base);
+    line-height: var(--leading-h4);
+  }
+
+  .card--confidence {
+    background: var(--color-grey-light);
+  }
+
+  .card--runway {
+    background: var(--color-obsidian-light);
+    color: var(--color-white);
+  }
+
+  .card--runway .card__label {
+    color: var(--color-mist-dark);
+  }
+
+  .chart__bar {
+    --bar-color: var(--color-white);
+    --bar-gradient: var(--gradient-white);
+    border-top: var(--space-2xs) solid var(--bar-color);
+  }
+
+  .chart__bar::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--bar-gradient);
+    opacity: 0.5;
+  }
+
+  .chart__bar--3 {
+    --bar-color: var(--color-mint);
+    --bar-gradient: var(--gradient-green);
+  }
+
+  .chart__bar--4 {
+    --bar-color: var(--color-mist);
+    --bar-gradient: var(--gradient-grey);
+  }
+
+  .card__badge {
+    position: absolute;
+    top: var(--space-m);
+    right: var(--space-m);
+  }
+
+  .card__line {
+    position: absolute;
+    top: 69.6%;
+    left: 8.2%;
+    width: 84.4%;
+  }
+
+  .card__line-image {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+
+  .runway__line {
+    stroke: var(--color-mint);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .runway__dot {
+    fill: var(--color-mint);
+  }
+
+  .chart {
+    position: absolute;
+    top: 52.6%;
+    left: 8.6%;
+    width: 82.8%;
+    height: 58.9%;
+  }
+
+  .chart__bar {
+    position: absolute;
+  }
+
+  .chart__bar--1 {
+    top: 31%;
+    left: 0;
+    width: 24.3%;
+    height: 84.5%;
+  }
+
+  .chart__bar--2 {
+    top: 46.5%;
+    left: 24.3%;
+    width: 30.7%;
+    height: 53.6%;
+  }
+
+  .chart__bar--3 {
+    top: 8.4%;
+    left: 55%;
+    width: 25.9%;
+    height: 76.7%;
+  }
+
+  .chart__bar--4 {
+    top: 62%;
+    left: 80.9%;
+    width: 19.1%;
+    height: 27.8%;
+  }
+
+  /* По центру верхньої лінії третього стовпчика */
+  .chart__badge {
+    position: absolute;
+    top: calc(8.4% + var(--space-2xs));
+    left: 67.95%;
+    transform: translate(-50%, -50%);
+  }
+
+  .chart__badge .badge {
+    display: block;
+    padding-inline: var(--space-xs);
+    font-size: var(--text-subtitle);
+    font-weight: var(--weight-medium);
+  }
+
+  .legend {
+    display: none;
+    justify-content: space-between;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    color: var(--color-grey-dirty);
+    font-size: var(--text-subtitle);
+    line-height: var(--leading-subtitle);
+  }
+
+  .legend__item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2xs);
+  }
+
+  .legend__item::before {
+    content: '';
+    width: var(--space-2xs);
+    height: var(--space-2xs);
+    border-radius: 50%;
+    background: var(--color-mint);
+  }
+
+  .legend__item:nth-child(2)::before {
+    background: var(--color-grey-bg);
+  }
+
+  .legend__item:nth-child(3)::before {
+    background: var(--color-mist);
+  }
+
+  /* Десктоп: позиції у % від фрейму Hero 1880×1169 */
+  @media (min-width: 48rem) {
+    .hero {
+      padding: var(--space-m) var(--space-m) 0;
+    }
+
+    .hero__frame {
+      display: block;
+      aspect-ratio: 1880 / 1169;
+      padding-top: 11.22%;
+      padding-left: calc(var(--page-gutter) - var(--space-m));
+      overflow: hidden;
+      border-radius: var(--space-m);
+      background: var(--color-grey-bg);
+    }
+
+    .hero__statue {
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      width: 57.77%;
+      aspect-ratio: auto;
+      margin: 0;
+      transform: none;
+    }
+
+    .hero__image {
+      height: auto;
+    }
+
+    .cards {
+      display: contents;
+    }
+
+    .hero__copy {
+      position: relative;
+      display: block;
+      width: 49.5%;
+    }
+
+    .hero__title {
+      margin-right: 0;
+      color: inherit;
+      font-size: var(--text-h1);
+    }
+
+    .hero__subtitle {
+      margin: var(--space-m) 0 0;
+      color: inherit;
+      font-size: var(--text-h4);
+      line-height: var(--leading-h4);
+      letter-spacing: var(--tracking-h4);
+    }
+
+    .hero__action {
+      display: flex;
+      align-items: center;
+      gap: clamp(var(--space-xs), 1.04vw, var(--space-m));
+      margin-top: var(--space-2xl);
+    }
+
+    .hero__cta :global(.button) {
+      padding-inline: clamp(var(--space-s), 1.77vw, var(--space-xl));
+    }
+
+    .hero__cta {
+      flex-shrink: 0;
+      order: 0;
+      max-width: none;
+    }
+
+    .hero__text {
+      max-width: min(39.7%, 17vw);
+      margin-top: 0;
+      font-size: var(--text-base);
+      line-height: var(--leading-base);
+    }
+
+    .card {
+      position: absolute;
+      width: max(15.64%, 9.375rem);
+      height: auto;
+      padding: 1.34%;
+      overflow: visible;
+      container-type: inline-size;
+    }
+
+    /* Текст і відступи масштабуються разом із карткою (294px у макеті) */
+    .card > * {
+      --text-lg: 6.12cqw;
+      --text-h4: 15.65cqw;
+      --text-item: 5.44cqw;
+      --text-base: 4.76cqw;
+      --text-subtitle: 3.74cqw;
+      --space-2xs: 1.7cqw;
+      --space-xs: 3.4cqw;
+      --space-s: 4.76cqw;
+      --space-m: 6.8cqw;
+    }
+
+    .card__title {
+      font-size: var(--text-lg);
+    }
+
+    .card__value {
+      font-size: var(--text-h4);
+      line-height: var(--leading-price);
+    }
+
+    .card__label {
+      font-size: var(--text-item);
+    }
+
+    .chart {
+      top: 44.8%;
+      height: 41.6%;
+    }
+
+    .card--confidence {
+      top: 23.7%;
+      left: 73.88%;
+      aspect-ratio: 1;
+      background: color-mix(in srgb, var(--color-grey-light) 40%, transparent);
+      backdrop-filter: blur(var(--space-l));
+    }
+
+    .card--runway {
+      top: 48.59%;
+      right: 25.96%;
+      aspect-ratio: 294 / 207;
+    }
+
+    .legend {
+      position: absolute;
+      display: flex;
+      right: 8.6%;
+      bottom: 8.5%;
+      left: 8.6%;
+    }
+  }
+</style>

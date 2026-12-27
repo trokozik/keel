@@ -1,0 +1,15 @@
+{
+  "url": "",
+  "lang": "en",
+  "locale": "en_US",
+  "name": "Keel",
+  "title": "Keel — Cash flow forecasting, 90 days ahead",
+  "description": "Keel turns your bank feed, invoices and payroll into one live cash forecast, 90 days ahead, with a financial health score your whole team can act on.",
+  "themeColor": "#ffffff",
+  "socialImage": {
+    "src": "/og-image.jpg",
+    "alt": "Keel dashboard on a monitor: projected cash of $422,525.82, runway and financial health score",
+    "width": 1200,
+    "height": 630
+  }
+}

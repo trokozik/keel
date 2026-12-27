@@ -1,0 +1,28 @@
+{
+  "quote": [
+    {
+      "text": "“We stopped arguing about which number was right and "
+    },
+    {
+      "text": "started arguing about what to do with it.",
+      "strong": true
+    },
+    {
+      "text": " Two months in, "
+    },
+    {
+      "text": "the forecast is the thing the board asks for first.”",
+      "strong": true
+    }
+  ],
+  "name": "Dana Whitfield",
+  "role": "CFO, Northline Group · 340 people, 4 entities",
+  "photo": {
+    "src": "../assets/dana-whitfield.png",
+    "alt": "Portrait of Dana Whitfield"
+  },
+  "cta": {
+    "label": "Get review",
+    "href": "#"
+  }
+}

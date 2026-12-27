@@ -1,0 +1,28 @@
+{
+  "eyebrow": "Payment timing agent",
+  "lead": "Your customers don’t pay on Net\u00a030.",
+  "title": "We forecast the day\nthey actually\u00a0pay.",
+  "text": "Every open invoice is scored against how that specific customer has paid you before — so the money lands in the week it will really arrive, not the week the invoice says.",
+  "bullets": [
+    "Per-customer behaviour, never a blanket average",
+    "Low confidence stays blank — the agent never guesses",
+    "Collections ordered by cash impact, not by invoice age"
+  ],
+  "image": {
+    "src": "../assets/payment-statue.png",
+    "alt": "Classical statue of a curly-haired young man holding a round shield"
+  },
+  "invoices": {
+    "title": "Open invoices · predicted landing",
+    "status": "5 scored tonight",
+    "columns": ["Customer", "Due", "Predicted", "Amount", "Conf."],
+    "rows": [
+      { "customer": "Northline Group", "due": "12 Sep", "predicted": "24 Sep", "amount": "$48,200", "confidence": "92%", "trend": "good" },
+      { "customer": "Kesna Travel", "due": "18 Sep", "predicted": "21 Sep", "amount": "$12,400", "confidence": "88%", "trend": "good" },
+      { "customer": "Mera Health", "due": "30 Aug", "predicted": "9 Oct", "amount": "$31,750", "confidence": "74%", "trend": "bad" },
+      { "customer": "Vaultly", "due": "25 Sep", "predicted": "25 Sep", "amount": "$8,900", "confidence": "96%", "trend": "good" },
+      { "customer": "Loop Telecom", "due": "14 Sep", "predicted": "—", "amount": "$19,300", "confidence": "low", "trend": "bad" }
+    ],
+    "note": "Loop Telecom sits below the confidence floor — the agent leaves it blank rather than guessing."
+  }
+}

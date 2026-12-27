@@ -1,0 +1,215 @@
+---
+import DashboardScreen from '../DashboardScreen.astro';
+import DashboardTiles from '../DashboardTiles.astro';
+---
+
+<section class="container">
+  <div class="dashboard" data-reveal-custom>
+    <DashboardScreen />
+  </div>
+  <DashboardTiles />
+</section>
+
+<script>
+  import { gsap } from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  import { focus, NATURAL, NATURAL_SOFT, reveal, rise, riseLines, slideIn, SMOOTH } from '../../scripts/motion';
+  import { createMarketFlow } from '../../scripts/market';
+
+  gsap.registerPlugin(ScrollTrigger);
+
+  const find = (selector: string) => gsap.utils.toArray<HTMLElement>(`.dashboard ${selector}`);
+  const rising = (group: string) => find(`[data-rise="${group}"]`);
+
+  // Відстань у пікселях макета (1564px)
+  const slide = (targets: HTMLElement[], distance: number, duration: number, stagger = 0) => {
+    const unit = document.querySelector<HTMLElement>('.dashboard')!.offsetWidth / 1564;
+    return slideIn(targets, distance * unit, duration, stagger);
+  };
+
+  // Сума рахує від нуля. Що більший SLOWDOWN, то раніше завмирають старші розряди
+  // і то довше видно, як повільно доходять останні долари й центи
+  const COUNT_SECONDS = 2;
+  const SLOWDOWN = 7;
+  const countUp = (digits: HTMLElement[]) => {
+    const final = digits.map((digit) => digit.textContent!);
+    const target = Number(final.join('').replace(/[^\d.]/g, ''));
+    // Нулі спереду тримають кому й крапку на місці від самого початку
+    const format = new Intl.NumberFormat('en-US', {
+      minimumIntegerDigits: String(Math.trunc(target)).length,
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    });
+    const state = { value: 0 };
+    const show = (text: ArrayLike<string>) => digits.forEach((digit, i) => (digit.textContent = text[i]));
+    const render = () => show(`$${format.format(state.value)}`);
+    const finish = () => show(final);
+    render();
+    const tween = gsap.to(state, {
+      value: target,
+      duration: COUNT_SECONDS,
+      ease: (progress) => 1 - (1 - progress) ** SLOWDOWN,
+      onUpdate: render,
+      onComplete: finish,
+    });
+    return { tween, finish };
+  };
+
+  // Темна плитка 56%: усі параметри з Jitter, файл «Dashboard - Elegant Intro»
+  const showTools = (card: HTMLElement) => {
+    const within = (selector: string) => gsap.utils.toArray<HTMLElement>(card.querySelectorAll(selector));
+    return (
+      gsap
+        .timeline()
+        .add(riseLines(within('[data-tools-word]')), 0)
+        .add(slide([card], 24, 0.7), 0.1)
+        .add(rise(within('[data-tools-insight]')), 0.25)
+        // Графік: маска відкривається вправо, а вміст тим часом зменшується зі 120% до 100%
+        .add(reveal(within('[data-gauge]'), 'inset(0% 100% 0% 0%)', NATURAL_SOFT), 0.4)
+        .fromTo(
+          within('[data-gauge-content]'),
+          { scale: 1.2, svgOrigin: '156 79' },
+          { scale: 1, svgOrigin: '156 79', duration: 1, ease: NATURAL_SOFT },
+          0.4,
+        )
+        .add(rise(within('[data-tools-legend]'), { duration: 0.7 }), 0.8)
+        .add(focus(within('[data-char="tools"]'), { blur: 0.21 }), 1.24)
+    );
+  };
+
+  gsap.matchMedia().add('(prefers-reduced-motion: no-preference) and (min-width: 48rem)', () => {
+    const trigger = '.dashboard';
+    const screen = `${trigger} [data-screen]`;
+    const cards = find('[data-card]');
+    const [kpis, [confidence, tools, health, market]] = [cards.slice(0, -4), cards.slice(-4)];
+    const [stepsBadge, marketBadge] = find('[data-mark]');
+
+    gsap.set(screen, { transformOrigin: '50% 100%', rotationX: 28, y: 80, opacity: 0 });
+
+    const sum = countUp(find('.digit__value'));
+
+    // Вміст верхньої половини, секунди як у Jitter
+    const content = gsap
+      .timeline()
+      .add(rise(rising('head'), { stagger: 0.05 }), 0.2)
+      .add(rise(find('[data-char="title"]'), { stagger: 0.025 }), 0.3)
+      .add(focus(find('[data-digit]'), { stagger: 0.04, duration: 0.4 }), 0.5)
+      .add(sum.tween, 0.5)
+      .add(rise(rising('cash')), 0.9)
+      .add(slide([confidence], 40, 0.8), 1)
+      .add(showTools(tools), 1.25)
+      .add(rise(rising('confidence'), { stagger: 0.1 }), 1.3)
+      .add(rise(find('[data-step]'), { stagger: 0.1 }), 1.4)
+      .add(slide(kpis, 30, 0.7, 0.1), 1.5)
+      .add(rise([stepsBadge], { duration: 1, ease: SMOOTH }), 1.75)
+      .add(focus(find('[data-char="confidence"]')), 1.81);
+    const [valueStarts, labelStarts] = [
+      [1.81, 1.92, 2.11, 2.24],
+      [1.75, 2.11, 2.24, 2.31],
+    ];
+    kpis.forEach((kpi, i) => {
+      const within = gsap.utils.selector(kpi);
+      content
+        .add(focus(within<HTMLElement>('[data-kpi-char]')), valueStarts[i])
+        .add(
+          rise(within<HTMLElement>('[data-kpi-word]'), { stagger: 0.15, duration: 0.5, ease: SMOOTH, down: true }),
+          labelStarts[i],
+        );
+    });
+
+    // Екран вирівнюється до глядача, а вміст тим часом з'являється згори вниз
+    const intro = gsap
+      .timeline({ paused: true })
+      .to(screen, { rotationX: 0, duration: 1.7, ease: 'power2.inOut', clearProps: 'transform,transformOrigin,opacity' }, 0)
+      .add(content, 0.2);
+
+    const flow = createMarketFlow(market);
+
+    // Нижні картки: чекають, поки до них доскролять
+    const charts = gsap
+      .timeline({ paused: true })
+      .add(slide([health], 40, 0.8), 0)
+      .add(slide([market], 40, 0.8), 0.15)
+      .add(rise(rising('health'), { stagger: 0.15 }), 0.15)
+      .add(rise(rising('market'), { stagger: 0.15 }), 0.3)
+      .add(reveal(find('[data-bars]'), 'inset(100% 0% 0% 0%)', SMOOTH), 0.4)
+      .add(rise(rising('axis'), { stagger: 0.05, duration: 0.7 }), 0.5)
+      .add(reveal(find('[data-trend]'), 'inset(0% 100% 0% 0%)', NATURAL), 0.6)
+      .add(slide(find('[data-point]'), 30, 0.7, 0.1), 0.95)
+      .add(rise([marketBadge], { duration: 1, ease: SMOOTH }), 0.95)
+      // Коли все з'явилося, графік S&P 500 починає плисти
+      .call(flow.start);
+
+    let topReady = false;
+    let chartsReached = false;
+    const playCharts = () => topReady && chartsReached && charts.play();
+    intro.call(
+      () => {
+        topReady = true;
+        playCharts();
+      },
+      undefined,
+      1.4,
+    );
+    ScrollTrigger.create({
+      trigger,
+      start: '58% 95%',
+      once: true,
+      onEnter: () => {
+        chartsReached = true;
+        playCharts();
+      },
+    });
+
+    // Підйом і вирівнювання перекриваються, тож між ними немає зупинки
+    let risen = false;
+    let reached = false;
+    const play = () => risen && reached && intro.play();
+    gsap
+      .timeline({ scrollTrigger: { trigger, start: 'top 95%', once: true } })
+      .to(screen, { y: 0, opacity: 1, duration: 1.2, ease: 'power3.out' }, 0)
+      .call(
+        () => {
+          risen = true;
+          play();
+        },
+        undefined,
+        0.25,
+      );
+
+    // Вирівнюється, коли видно вже помітну частину екрана, а не лише його верхній край
+    ScrollTrigger.create({
+      trigger,
+      start: 'top 65%',
+      once: true,
+      onEnter: () => {
+        reached = true;
+        play();
+      },
+    });
+
+    // Вікно стало вузьким або ввімкнули reduced motion: одразу справжні числа й нерухомий графік
+    return () => {
+      sum.finish();
+      flow.stop();
+    };
+  });
+</script>
+
+<style>
+  /* На мобільному замість екрана DashboardTiles */
+  .dashboard {
+    display: none;
+  }
+
+  /* Десктоп: дашборд заходить на низ Hero на 190 з 1564px */
+  @media (min-width: 48rem) {
+    .dashboard {
+      position: relative;
+      display: block;
+      margin-top: -12.12%;
+      container-type: inline-size;
+      perspective: 1800px;
+    }
+  }
+</style>

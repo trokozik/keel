@@ -1,0 +1,47 @@
+{
+  "eyebrow": "Pricing",
+  "titleLight": "Priced on your ledger,",
+  "title": "not your\u00a0headcount",
+  "text": "Every plan includes the 90-day forecast, the health score and read-only bank sync. 14 days free, cancel in one click.",
+  "billing": { "label": "Billing period", "monthly": "Monthly", "annually": "Annually", "discount": "−20%" },
+  "reviews": {
+    "avatars": [
+      { "src": "../assets/reviewers/reviewer-1.png", "alt": "" },
+      { "src": "../assets/reviewers/reviewer-2.png", "alt": "" },
+      { "src": "../assets/reviewers/reviewer-3.png", "alt": "" },
+      { "src": "../assets/reviewers/reviewer-4.png", "alt": "" },
+      { "src": "../assets/reviewers/reviewer-5.png", "alt": "" }
+    ],
+    "rating": "5.0",
+    "ratingLabel": "Rated 5 out of 5 stars",
+    "text": "from 4.000+ reviews"
+  },
+  "plans": [
+    {
+      "name": "Starter",
+      "price": { "monthly": "$49", "annually": "$470" },
+      "saving": "Save $118",
+      "interval": { "monthly": "/month", "annually": "/year" },
+      "text": "For solo founders and studios keeping one set of books.",
+      "features": ["Up to 2 bank accounts", "90-day cash forecast", "Financial health score", "1 seat · email support"],
+      "cta": { "label": "Start free trial", "href": "#booking" }
+    },
+    {
+      "name": "Growth",
+      "badge": "Most popular",
+      "price": { "monthly": "$149", "annually": "$1,430" },
+      "saving": "Save $358",
+      "interval": { "monthly": "/month", "annually": "/year" },
+      "text": "For teams who plan, hire and negotiate against the number.",
+      "features": ["Unlimited accounts & entities", "Scenario planning", "Keel AI recommendations", "5 seats · Slack alerts"],
+      "cta": { "label": "Start free trial", "href": "#booking" }
+    },
+    {
+      "name": "Scale",
+      "price": { "monthly": "Custom", "annually": "Custom" },
+      "text": "For multi-entity groups with a real finance function.",
+      "features": ["Consolidation & FX", "SSO, audit log, custom roles", "API and data warehouse export", "Dedicated CSM · 99.9% SLA"],
+      "cta": { "label": "Talk to sales", "href": "#booking" }
+    }
+  ]
+}

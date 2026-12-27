@@ -1,0 +1,103 @@
+---
+import { Image } from 'astro:assets';
+import { getEntry } from 'astro:content';
+
+const { text, logos } = (await getEntry('integrations', 'integrations'))!.data;
+---
+
+<section class="container">
+  <div class="integrations">
+    <p class="integrations__text" data-reveal>{text}</p>
+    <ul class="logos" data-reveal-group>
+      {
+        logos.map(({ src, alt }) => (
+          <li class="logos__item">
+            <Image src={src} alt={alt} />
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .integrations {
+    padding-top: calc(var(--space-2xl) + var(--space-m));
+  }
+
+  .integrations__text {
+    color: var(--color-obsidian-light);
+    font-size: var(--text-lg);
+    line-height: var(--leading-lg);
+  }
+
+  /* Сітка 2×3 з Figma: рядки по 117px, між ними лінії на всю ширину */
+  .logos {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin: var(--space-m) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .logos__item {
+    display: grid;
+    place-items: center;
+    height: 7.3125rem;
+  }
+
+  .logos__item:nth-child(n + 3) {
+    border-top: 1px solid var(--color-grey-bg);
+  }
+
+  /* На мобільному частина логотипів менша, ніж у файлах */
+  .logos__item:nth-child(2) img {
+    width: 5.53rem;
+  }
+
+  .logos__item:nth-child(3) img {
+    width: 7.025rem;
+  }
+
+  .logos__item:nth-child(5) img {
+    width: 8.03rem;
+  }
+
+  .logos__item:nth-child(6) img {
+    width: 5.31rem;
+  }
+
+  @media (min-width: 48rem) {
+    .integrations {
+      padding-top: calc(var(--space-2xl) + var(--space-xl));
+      padding-bottom: calc(var(--space-2xl) + var(--space-m));
+      border-bottom: 1px solid var(--color-grey-bg);
+    }
+
+    .integrations__text {
+      font-size: var(--text-base);
+      line-height: var(--leading-base);
+      text-align: center;
+    }
+
+    .logos {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-m);
+      margin-top: var(--space-2xl);
+      padding-inline: 6.9%;
+    }
+
+    .logos__item:nth-child(n) {
+      display: block;
+      min-width: 0;
+      height: auto;
+      border-top: 0;
+    }
+
+    .logos__item:nth-child(n) img {
+      width: auto;
+    }
+  }
+</style>

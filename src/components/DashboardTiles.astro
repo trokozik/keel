@@ -1,0 +1,419 @@
+---
+import { getEntry } from 'astro:content';
+
+// Мобільна версія дашборда: плитки, що гортаються. Графік і показники беруться з готових блоків
+const { label, market, health, cash } = (await getEntry('dashboard', 'dashboard'))!.data.tiles;
+const { bands, points } = (await getEntry('health', 'health'))!.data.chart;
+const { kpis } = (await getEntry('forecast', 'forecast'))!.data.card;
+
+// S&P 500: опорні точки з Figma [x, верх, низ] на полі 497×106
+const WIDTH = 497;
+const VIEW = 310;
+const TREND = [
+  [0, 70, 84.7],
+  [110.6, 62.7, 95.8],
+  [221.2, 42.8, 89.9],
+  [332, 32.4, 97.3],
+  [442.3, 22.1, 59],
+  [WIDTH, 0, 36.9],
+];
+const STICKS = 57;
+const sticks = Array.from({ length: STICKS }, (_, i) => {
+  const x = (i * WIDTH) / (STICKS - 1);
+  const next = Math.max(1, TREND.findIndex((point) => point[0] >= x));
+  const [x1, top1, bottom1] = TREND[next - 1];
+  const [x2, top2, bottom2] = TREND[next];
+  const k = (x - x1) / (x2 - x1);
+  return { x, top: top1 + (top2 - top1) * k, bottom: bottom1 + (bottom2 - bottom1) * k };
+});
+const toView = (x: number) => ((x / WIDTH) * (VIEW - 4) + 2).toFixed(1);
+const dots = TREND.slice(1, -1);
+
+// Індекс здоров'я: кожен третій стовпчик, кожна друга поділка, три підказки
+const HEIGHT = 358;
+const STEP = 6.4;
+const bars = bands
+  .flatMap(({ tone, bars }) => bars.map((height) => ({ tone, height })))
+  .filter((_, i) => i % 3 === 1);
+const barsWidth = (bars.length - 1) * STEP + 2.3;
+const ticks = bands
+  .flatMap(({ tone, ticks }) => ticks.map((tick) => ({ tone, tick })))
+  .filter((_, i) => i % 2 === 0);
+const tips = [points[0], points[2], points[3]];
+---
+
+<div class="tiles" data-reveal-group role="region" aria-label={label} tabindex="0">
+  <article class="slide">
+    <div class="slide__head">
+      <h2 class="slide__title">{market.title}</h2>
+      <p class="slide__value">{market.value}</p>
+      <p class="slide__text">{market.text}</p>
+    </div>
+    <div class="tile tile--market">
+      <span class="tile__arrow" aria-hidden="true">
+        <svg viewBox="0 0 29 29" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M10.9 18.1 18.1 10.9M10.9 10.9h7.2v7.2"></path>
+        </svg>
+      </span>
+      <div class="trend">
+        <svg class="trend__chart" viewBox={`0 0 ${VIEW} 108`} aria-hidden="true">
+          {
+            sticks.map(({ x, top, bottom }) => (
+              <line class="trend__stick" x1={toView(x)} x2={toView(x)} y1={top.toFixed(1)} y2={bottom.toFixed(1)} />
+            ))
+          }
+          <line class="trend__active" x1={toView(332)} x2={toView(332)} y1="23" y2="106" />
+          {
+            dots.map(([x, top, bottom], i) => (
+              <>
+                <circle class="trend__dot" cx={toView(x)} cy={i === 2 ? 23 : top} r="2.2" />
+                <circle class="trend__dot" cx={toView(x)} cy={i === 2 ? 99.5 : bottom} r="2.2" />
+              </>
+            ))
+          }
+        </svg>
+        <span class="trend__badge">{market.badge}</span>
+      </div>
+    </div>
+  </article>
+
+  <article class="slide">
+    <div class="slide__head">
+      <h2 class="slide__title">{health.title}</h2>
+      <p class="slide__value">{health.value}</p>
+      <p class="slide__text">{health.text}</p>
+    </div>
+    <div class="tile tile--health">
+      <div class="score">
+        <svg class="score__chart" viewBox={`0 0 ${barsWidth} ${HEIGHT}`} preserveAspectRatio="none" aria-hidden="true">
+          {
+            bars.map(({ tone, height }, i) => (
+              <rect class={`bar bar--${tone}`} x={(i * STEP).toFixed(1)} y={HEIGHT - height} width="2.3" height={height} />
+            ))
+          }
+        </svg>
+        <ul class="tips">
+          {
+            tips.map(({ value, label }) => (
+              <li class="tip">
+                <span class="tip__value">{value}</span>
+                <span class="tip__label">{label}</span>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+      <div class="axis" aria-hidden="true">
+        {ticks.map(({ tone, tick }) => <span class={`tick tick--${tone}`}>{tick}</span>)}
+      </div>
+    </div>
+  </article>
+
+  <article class="slide">
+    <div class="slide__head">
+      <h2 class="slide__title">{cash.title}</h2>
+      <p class="slide__value">{cash.value}</p>
+      <p class="slide__text">{cash.text}</p>
+    </div>
+    <ul class="tile tile--cash">
+      {
+        kpis.map(({ value, label, change, trend }) => (
+          <li class="kpi">
+            <span class="kpi__value">{value}</span>
+            {change && <span class:list={['kpi__change', `kpi__change--${trend}`]}>{change}</span>}
+            <span class="kpi__label">{label}</span>
+          </li>
+        ))
+      }
+    </ul>
+  </article>
+</div>
+
+<script>
+  // Цифри видно лише над активною плиткою. Без JS їх видно над кожною
+  const tiles = document.querySelector<HTMLElement>('.tiles');
+  if (tiles) {
+    const observer = new IntersectionObserver(
+      (entries) =>
+        entries.forEach(({ target, intersectionRatio }) =>
+          target.classList.toggle('slide--idle', intersectionRatio < 0.6),
+        ),
+      { root: tiles, threshold: 0.6 },
+    );
+    tiles.querySelectorAll('.slide').forEach((slide) => observer.observe(slide));
+  }
+</script>
+
+<style>
+  .tiles {
+    display: flex;
+    gap: var(--space-2xs);
+    margin-top: var(--space-2xl);
+    margin-inline: calc(-1 * var(--page-gutter));
+    padding-inline: var(--page-gutter);
+    overflow-x: auto;
+    scroll-padding-inline: var(--page-gutter);
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    color: var(--color-obsidian);
+  }
+
+  .tiles::-webkit-scrollbar {
+    display: none;
+  }
+
+  .slide {
+    display: flex;
+    flex: 0 0 min(100%, 26rem);
+    flex-direction: column;
+    gap: var(--space-xl);
+    min-width: 0;
+    scroll-snap-align: start;
+  }
+
+  .slide__head {
+    transition: opacity 0.25s;
+  }
+
+  .slide--idle .slide__head {
+    opacity: 0;
+  }
+
+  .slide__title {
+    font-size: var(--text-subtitle);
+    font-weight: var(--weight-medium);
+    line-height: var(--leading-button);
+  }
+
+  .slide__value {
+    font-size: var(--text-price);
+    font-weight: var(--weight-medium);
+    line-height: var(--leading-h4);
+    letter-spacing: var(--tracking-button);
+    white-space: nowrap;
+  }
+
+  .slide__text {
+    margin-top: var(--space-xs);
+    color: var(--color-obsidian-light);
+    font-size: var(--text-lg);
+    line-height: var(--leading-lg);
+  }
+
+  .tile {
+    display: flex;
+    flex-direction: column;
+    height: 18rem;
+    margin: 0;
+    padding: var(--space-m);
+    border-radius: var(--space-m);
+    background: var(--color-grey-light);
+    list-style: none;
+  }
+
+  .tile--market {
+    justify-content: space-between;
+    padding-bottom: var(--space-2xl);
+  }
+
+  .tile__arrow {
+    width: 1.8125rem;
+    height: 1.8125rem;
+    border: 1px solid currentColor;
+    border-radius: 50%;
+    color: var(--color-mist-dark);
+  }
+
+  .trend {
+    position: relative;
+  }
+
+  .trend__chart {
+    display: block;
+    width: 100%;
+    overflow: visible;
+  }
+
+  .trend__stick {
+    stroke: var(--color-mist);
+    stroke-width: 1.5;
+  }
+
+  .trend__active {
+    stroke: var(--color-obsidian);
+  }
+
+  .trend__dot {
+    fill: var(--color-obsidian);
+  }
+
+  .trend__badge {
+    position: absolute;
+    top: 60%;
+    left: 66.6%;
+    padding: var(--space-2xs) var(--space-s);
+    border-radius: var(--space-m);
+    background: var(--color-mint);
+    font-size: var(--text-subtitle);
+    line-height: var(--leading-lg);
+    transform: translate(-50%, -50%);
+  }
+
+  .tile--health {
+    gap: var(--space-s);
+  }
+
+  .score {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .score__chart {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .bar--low {
+    fill: var(--color-mist);
+  }
+
+  .bar--mid {
+    fill: var(--color-mist-dark);
+  }
+
+  .bar--high {
+    fill: var(--color-mint);
+  }
+
+  .tips {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .tip {
+    position: absolute;
+    display: grid;
+    padding: var(--space-xs) var(--space-s);
+    border-radius: var(--space-xs);
+    background: color-mix(in srgb, var(--color-white) 80%, transparent);
+    -webkit-backdrop-filter: blur(5px);
+    backdrop-filter: blur(var(--space-2xs));
+  }
+
+  .tip:nth-child(1) {
+    top: 34%;
+    left: 5%;
+  }
+
+  .tip:nth-child(2) {
+    top: 34%;
+    left: 45%;
+  }
+
+  .tip:nth-child(3) {
+    top: 0;
+    left: 70%;
+  }
+
+  .tip__value {
+    font-size: var(--text-item);
+    line-height: var(--leading-button);
+  }
+
+  .tip__label {
+    color: var(--color-text-muted);
+    font-size: var(--text-subtitle);
+    line-height: var(--leading-button);
+  }
+
+  .axis {
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .tick {
+    padding-inline: var(--space-s);
+    border-radius: var(--space-m);
+    font-size: var(--text-subtitle);
+    font-weight: var(--weight-medium);
+    line-height: var(--leading-lg);
+    letter-spacing: -0.05em;
+  }
+
+  .tick--low {
+    background: var(--color-mist);
+  }
+
+  .tick--mid {
+    background: var(--color-white);
+  }
+
+  .tick--high {
+    background: var(--color-mint);
+  }
+
+  .tile--cash {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-2xs);
+    padding: var(--space-xs);
+  }
+
+  .kpi {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-content: space-between;
+    align-items: center;
+    padding: var(--space-s);
+    border-radius: var(--space-s);
+    background: var(--color-white);
+  }
+
+  .kpi__value {
+    font-size: var(--text-h4);
+    font-weight: var(--weight-medium);
+    line-height: var(--leading-h4);
+    letter-spacing: var(--tracking-h4);
+  }
+
+  .kpi__change {
+    padding-inline: var(--space-xs);
+    border-radius: var(--space-m);
+    font-size: var(--text-subtitle);
+    line-height: var(--leading-lg);
+    white-space: nowrap;
+  }
+
+  .kpi__change--bad {
+    background: var(--color-red-light);
+    color: var(--color-red);
+  }
+
+  .kpi__change--good {
+    background: var(--color-mint);
+    color: var(--color-grey-dirty);
+  }
+
+  .kpi__label {
+    grid-column: 1 / -1;
+    color: var(--color-text-muted);
+    font-size: var(--text-subtitle);
+    line-height: var(--leading-button);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .slide__head {
+      transition: none;
+    }
+  }
+
+  @media (min-width: 48rem) {
+    .tiles {
+      display: none;
+    }
+  }
+</style>

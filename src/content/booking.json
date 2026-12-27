@@ -1,0 +1,76 @@
+{
+  "label": "Book a demo",
+  "close": "Close the form",
+  "questions": {
+    "step": "Step 1 of 3",
+    "title": "Book 20\u00a0minutes",
+    "text": "Two questions so we come prepared.",
+    "email": {
+      "label": "Work email",
+      "placeholder": "you@company.com",
+      "error": "please enter correct email"
+    },
+    "accounting": {
+      "label": "What do you run accounting in?",
+      "options": ["Xero", "QuickBooks", "NetSuite", "Sage", "Spreadsheets", "Other"]
+    },
+    "note": "We'll have your integration open before the call starts.",
+    "submit": "Pick a time",
+    "footnote": "Read-only access. No card. Cancel in one click."
+  },
+  "time": {
+    "step": "Step 2 of 3",
+    "title": "Pick a\u00a0time",
+    "text": "20 minutes, screen share. We'll call you.",
+    "days": [["10:00", "13:30", "16:00"], ["13:30", "16:00"], ["10:00", "13:30", "16:00"]],
+    "workdays": 22,
+    "previous": "Earlier days",
+    "next": "Later days",
+    "selected": { "day": 1, "time": "13:30" },
+    "timeZone": "Europe/Kiev",
+    "note": "Times shown in",
+    "zoneLabel": "Time zone",
+    "zones": [
+      { "id": "America/Los_Angeles", "label": "America / Los Angeles" },
+      { "id": "America/Denver", "label": "America / Denver" },
+      { "id": "America/Chicago", "label": "America / Chicago" },
+      { "id": "America/New_York", "label": "America / New York" },
+      { "id": "America/Sao_Paulo", "label": "America / Sao Paulo" },
+      { "id": "Europe/London", "label": "Europe / London" },
+      { "id": "Europe/Berlin", "label": "Europe / Berlin" },
+      { "id": "Europe/Paris", "label": "Europe / Paris" },
+      { "id": "Europe/Warsaw", "label": "Europe / Warsaw" },
+      { "id": "Europe/Kiev", "label": "Europe / Kyiv" },
+      { "id": "Europe/Istanbul", "label": "Europe / Istanbul" },
+      { "id": "Asia/Dubai", "label": "Asia / Dubai" },
+      { "id": "Asia/Calcutta", "label": "Asia / Kolkata" },
+      { "id": "Asia/Singapore", "label": "Asia / Singapore" },
+      { "id": "Asia/Tokyo", "label": "Asia / Tokyo" },
+      { "id": "Australia/Sydney", "label": "Australia / Sydney" }
+    ],
+    "submit": "Confirm {date}, {time}",
+    "back": "Back",
+    "several": {
+      "label": "No slot that works? Send three that do and we'll take one.",
+      "progress": "Pick 3 times ({count} of 3)",
+      "submit": "Send 3 times"
+    }
+  },
+  "booked": {
+    "step": "Step 3 of 3",
+    "status": "Booked",
+    "image": { "src": "../assets/statue.png", "alt": "" },
+    "title": "You're\u00a0booked.",
+    "summary": "{weekday}, {date} · {time} · 20 min",
+    "text": "We'll connect a read-only feed at the start and build your forecast live. You'll leave the call with a number for your own business, not a demo account.",
+    "several": {
+      "status": "Times sent",
+      "title": "We'll take one.",
+      "text": "We'll pick one of these three and email you the confirmation. We'll connect a read-only feed at the start and build your forecast live."
+    },
+    "email": "Email",
+    "accounting": "Accounting",
+    "done": "Got it",
+    "reschedule": "Reschedule"
+  }
+}

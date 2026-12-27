@@ -1,0 +1,479 @@
+---
+import { getEntry } from 'astro:content';
+import Bullets from '../Bullets.astro';
+import Eyebrow from '../Eyebrow.astro';
+
+const { eyebrow, title, text, bullets, tools, confidence } = (await getEntry('advice', 'advice'))!
+  .data;
+
+// Дуги діаграми з Figma: кути в градусах, 180 = лівий край, 270 = верх
+const arc = (from: number, to: number) => {
+  const point = (deg: number) => {
+    const rad = (deg * Math.PI) / 180;
+    return `${(156 + 152.9 * Math.cos(rad)).toFixed(2)} ${(156 + 152.9 * Math.sin(rad)).toFixed(2)}`;
+  };
+  return `M${point(from)}A152.9 152.9 0 0 1 ${point(to)}`;
+};
+---
+
+<section class="container advice">
+  <div class="advice__copy" data-reveal-group>
+    <Eyebrow>{eyebrow}</Eyebrow>
+    <h2 class="advice__title" data-reveal-title>{title}</h2>
+    <p class="advice__text">{text}</p>
+    <Bullets items={bullets} dark />
+  </div>
+
+  <div class="preview">
+    <div class="insight insight--tools" data-reveal-custom>
+      <p class="insight__question">{tools.question.split(' ').map((word) => <><span class="char">{word}</span>{' '}</>)}</p>
+      <p class="insight__value">
+        <span class="insight__spoken">{tools.value}</span>
+        <span aria-hidden="true">{[...tools.value].map((char) => <span class="char">{char}</span>)}</span>
+      </p>
+      <p class="insight__label">{tools.label}</p>
+      <svg class="gauge" viewBox="0 0 312 158" fill="none" stroke-width="6.24" aria-hidden="true">
+        <g class="gauge__content">
+          <path class="gauge__arc" d={arc(180, 201.6)}></path>
+          <path class="gauge__arc" d={arc(203.1, 257)}></path>
+          <path class="gauge__arc gauge__arc--accent" d={arc(258.7, 360.7)}></path>
+        </g>
+      </svg>
+      <ul class="legend">
+        {tools.legend.map((item) => <li class="legend__item">{item}</li>)}
+      </ul>
+    </div>
+
+    <div class="insight insight--confidence" data-reveal-custom>
+      <p class="insight__question">{confidence.question}</p>
+      <p class="insight__value">
+        <span class="insight__spoken">{confidence.value}</span>
+        <span aria-hidden="true">{[...confidence.value].map((char) => <span class="char">{char}</span>)}</span>
+      </p>
+      <p class="insight__label">{confidence.label}</p>
+      <div class="bars">
+        <span class="bars__bar"></span>
+        <span class="bars__bar"></span>
+        <span class="bars__bar bars__bar--accent"></span>
+        <span class="bars__bar"></span>
+        <span class="bars__badge"><span class="bars__pill">{confidence.badge}</span></span>
+      </div>
+      <ul class="legend">
+        {confidence.legend.map((item) => <li class="legend__item">{item}</li>)}
+      </ul>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { gsap } from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  import { focus, NATURAL_SOFT, reveal, rise, riseLines, slideIn, SMOOTH } from '../../scripts/motion';
+
+  gsap.registerPlugin(ScrollTrigger);
+
+  // Ті самі рухи й секунди, що в чорної та білої плиток дашборда
+  gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
+    const setup = (selector: string) => {
+      const card = document.querySelector<HTMLElement>(selector)!;
+      return {
+        card,
+        within: (inner: string) => gsap.utils.toArray<HTMLElement>(card.querySelectorAll(inner)),
+        // Відстані задані для плитки 300px завширшки
+        unit: card.offsetWidth / 300,
+        timeline: gsap.timeline({ scrollTrigger: { trigger: card, start: 'top 80%', once: true } }),
+      };
+    };
+
+    const dark = setup('.insight--tools');
+    dark.timeline
+      .add(riseLines(dark.within('.insight__question .char')), 0)
+      .add(slideIn([dark.card], 24 * dark.unit, 0.7), 0.1)
+      .add(rise(dark.within('.insight__label')), 0.25)
+      // Графік: маска відкривається вправо, а вміст тим часом зменшується зі 120% до 100%
+      .add(reveal(dark.within('.gauge'), 'inset(0% 100% 0% 0%)', NATURAL_SOFT), 0.4)
+      .fromTo(
+        dark.within('.gauge__content'),
+        { scale: 1.2, svgOrigin: '156 79' },
+        { scale: 1, svgOrigin: '156 79', duration: 1, ease: NATURAL_SOFT },
+        0.4,
+      )
+      .add(rise(dark.within('.legend__item'), { duration: 0.7 }), 0.8)
+      .add(focus(dark.within('.insight__value .char'), { blur: 0.21 }), 1.24);
+
+    const light = setup('.insight--confidence');
+    light.timeline
+      .add(slideIn([light.card], 40 * light.unit, 0.8), 0)
+      .add(rise(light.within('.insight__question, .insight__label'), { stagger: 0.1 }), 0.3)
+      .add(rise(light.within('.bars__bar'), { stagger: 0.1 }), 0.4)
+      .add(rise(light.within('.legend__item'), { stagger: 0.1 }), 0.5)
+      .add(rise(light.within('.bars__pill'), { duration: 1, ease: SMOOTH }), 0.75)
+      .add(focus(light.within('.insight__value .char')), 0.81);
+  });
+</script>
+
+<style>
+  .advice {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-m);
+    padding-top: var(--space-section);
+    color: var(--color-obsidian-light);
+  }
+
+  .advice__copy {
+    color: var(--color-obsidian);
+  }
+
+  .advice__copy :global(.bullets) {
+    gap: var(--space-xs);
+    color: inherit;
+    font-size: var(--text-lg);
+    letter-spacing: -0.03em;
+  }
+
+  .advice__copy :global(.bullets__item) {
+    gap: var(--space-2xs);
+  }
+
+  .advice__title {
+    margin-top: var(--space-2xs);
+    font-family: var(--font-heading);
+    font-size: var(--text-h4);
+    font-weight: var(--weight-medium);
+    line-height: var(--leading-h4);
+    letter-spacing: var(--tracking-h4);
+  }
+
+  .advice__text {
+    margin-block: var(--space-m);
+    color: var(--color-text-muted);
+    font-size: var(--text-lg);
+    line-height: var(--leading-lg);
+  }
+
+  /* Мобільний: сіра смуга на всю ширину екрана, картки 261×261 гортаються вбік */
+  .preview {
+    display: flex;
+    order: -1;
+    gap: 1px;
+    margin-inline: calc(-1 * var(--page-gutter));
+    padding: var(--space-m) var(--page-gutter);
+    overflow-x: auto;
+    scroll-padding-inline: var(--page-gutter);
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+    background: var(--color-grey-light);
+  }
+
+  .preview::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Позиції всередині картки у % від неї */
+  .insight {
+    position: relative;
+    flex-shrink: 0;
+    width: 16.325rem;
+    aspect-ratio: 1;
+    padding: 1.3125rem;
+    border-radius: var(--space-m);
+    background: var(--color-white);
+    scroll-snap-align: start;
+  }
+
+  .insight--tools {
+    background: var(--color-obsidian-light);
+    color: var(--color-white);
+  }
+
+  .insight__question {
+    color: var(--color-text-muted);
+    font-size: var(--text-insight-question);
+    line-height: 1.35;
+  }
+
+  .insight__value {
+    margin-top: var(--space-s);
+    font-size: var(--text-insight-value);
+    font-weight: var(--weight-medium);
+    line-height: var(--leading-h4);
+    letter-spacing: var(--tracking-h4);
+  }
+
+  .insight--confidence .insight__value {
+    margin-top: var(--space-xs);
+  }
+
+  /* Окремий блок на кожен знак або слово, щоб вони з'являлися по черзі; скрінрідер читає ціле значення */
+  .char {
+    display: inline-block;
+  }
+
+  .insight__spoken {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .insight__label {
+    color: var(--color-text-muted);
+    font-size: var(--text-insight-label);
+    line-height: var(--leading-button);
+  }
+
+  .insight--tools .insight__question,
+  .insight--tools .insight__label {
+    color: var(--color-mist);
+  }
+
+  .gauge {
+    position: absolute;
+    top: 46.3%;
+    left: 8.56%;
+    width: 79.1%;
+  }
+
+  .gauge__arc {
+    stroke: var(--color-mist);
+  }
+
+  .gauge__arc--accent {
+    stroke: var(--color-mint);
+  }
+
+  .bars {
+    position: absolute;
+    top: 48.3%;
+    left: 8%;
+    width: 84%;
+    height: 44.7%;
+  }
+
+  .bars__bar {
+    --bar-color: var(--color-mist-dark);
+    --bar-gradient: var(--gradient-grey);
+    position: absolute;
+    border-top: 0.21875rem solid var(--bar-color);
+  }
+
+  .bars__bar::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--bar-gradient);
+    opacity: 0.5;
+  }
+
+  .bars__bar--accent {
+    --bar-color: var(--color-mint);
+    --bar-gradient: var(--gradient-green);
+  }
+
+  .bars__bar:nth-child(1) {
+    top: 21.3%;
+    left: 0;
+    width: 24.3%;
+    height: 78.7%;
+  }
+
+  .bars__bar:nth-child(2) {
+    top: 35.4%;
+    left: 24.3%;
+    width: 30.7%;
+    height: 49.8%;
+  }
+
+  .bars__bar:nth-child(3) {
+    top: 0;
+    left: 55%;
+    width: 25.8%;
+    height: 71.5%;
+  }
+
+  .bars__bar:nth-child(4) {
+    top: 49.8%;
+    left: 80.8%;
+    width: 19.2%;
+    height: 25.8%;
+  }
+
+  .bars__bar:nth-child(4)::before {
+    opacity: 1;
+  }
+
+  .bars__badge {
+    position: absolute;
+    top: 0;
+    left: 67.9%;
+    font-size: var(--text-insight-badge);
+    transform: translate(-50%, -50%);
+  }
+
+  .bars__pill {
+    display: block;
+    padding: 0.42em 0.83em;
+    border-radius: var(--space-m);
+    background: var(--color-obsidian-light);
+    color: var(--color-white);
+    font-weight: var(--weight-medium);
+    line-height: var(--leading-button);
+  }
+
+  .legend {
+    --dot: var(--color-mint);
+    position: absolute;
+    top: 87.9%;
+    right: 8%;
+    left: 8%;
+    display: flex;
+    gap: 7%;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    color: var(--color-text-muted);
+    font-size: var(--text-insight-legend);
+    line-height: 1.35;
+    white-space: nowrap;
+  }
+
+  .insight--confidence .legend {
+    gap: 10.3%;
+  }
+
+  .insight--tools .legend {
+    color: var(--color-mist-dark);
+  }
+
+  .legend__item {
+    display: flex;
+    align-items: center;
+    gap: 0.4em;
+  }
+
+  .legend__item::before {
+    content: '';
+    width: 0.7em;
+    height: 0.7em;
+    border-radius: 50%;
+    background: var(--dot);
+  }
+
+  .legend__item:nth-child(n + 2) {
+    --dot: var(--color-mist);
+  }
+
+  .insight--confidence .legend__item:nth-child(2) {
+    --dot: var(--color-mist-dark);
+  }
+
+  .insight--confidence .legend__item:nth-child(3) {
+    --dot: var(--color-grey-dirty);
+  }
+
+  /* Десктоп: текст 506 з 1564, праворуч превʼю 1071×599.5 до краю сторінки */
+  @media (min-width: 48rem) {
+    .advice {
+      grid-template-columns: 32.35% 1fr;
+      gap: 10.55%;
+      align-items: start;
+    }
+
+    .advice__copy {
+      color: inherit;
+    }
+
+    .advice__copy :global(.bullets) {
+      gap: var(--space-m);
+      font-size: var(--text-item);
+      letter-spacing: inherit;
+    }
+
+    .advice__copy :global(.bullets__item) {
+      gap: var(--space-xs);
+    }
+
+    .advice__title {
+      margin-top: var(--space-l);
+    }
+
+    .advice__text {
+      margin-block: var(--space-l) var(--space-2xl);
+    }
+
+    .preview {
+      position: relative;
+      display: block;
+      order: 0;
+      justify-self: stretch;
+      aspect-ratio: 1071 / 599.5;
+      margin-inline: 0 calc(-1 * var(--page-gutter));
+      padding: 0;
+      overflow: visible;
+      background: none;
+    }
+
+    .preview::before {
+      content: '';
+      position: absolute;
+      top: 20.85%;
+      right: 0;
+      left: 0;
+      height: 64.55%;
+      border-radius: var(--space-m);
+      background: var(--color-grey-light);
+    }
+
+    /* Розміри всередині у cqw: масштабуються разом із карткою (394.5px у макеті) */
+    .insight {
+      position: absolute;
+      container-type: inline-size;
+      width: max(36.83%, 12.5rem);
+      padding: 2.96%;
+      border-radius: var(--space-xl);
+    }
+
+    .insight--tools {
+      top: 0;
+      left: 7.47%;
+    }
+
+    .insight--confidence {
+      top: 34.2%;
+      left: 44.4%;
+    }
+
+    .insight__question {
+      font-size: 3.55cqw;
+      line-height: var(--leading-base);
+    }
+
+    .insight .insight__value {
+      margin-top: 6.1cqw;
+      font-size: 11.66cqw;
+    }
+
+    .bars__bar {
+      border-top-width: 1.27cqw;
+    }
+
+    .bars__pill {
+      padding: 1.27cqw 2.53cqw;
+    }
+
+    .legend {
+      line-height: var(--leading-button);
+    }
+
+    .insight__label {
+      font-size: 4.31cqw;
+    }
+
+    .legend,
+    .bars__badge {
+      font-size: 3.04cqw;
+    }
+  }
+</style>

@@ -1,0 +1,31 @@
+{
+  "eyebrow": "The fix",
+  "titleLight": "One live number",
+  "title": "— and\nthe reasoning behind\u00a0it.",
+  "text": "Keel does not give you another chart to interpret. It gives you a position, a score,\nand the one lever that moves them.",
+  "card": {
+    "title": "Projected Cash",
+    "amount": "$422,525.",
+    "cents": "82",
+    "updated": "Updated 04:12",
+    "sync": "3 sources in sync",
+    "kpis": [
+      { "value": "34", "label": "Days of runway", "change": "↓ 3", "trend": "bad" },
+      { "value": "4.2x", "label": "Cash ratio", "change": "↑ 0.3", "trend": "good" },
+      { "value": "12", "label": "Overdue invoices", "change": "↑ 5", "trend": "bad" },
+      { "value": "$186k", "label": "Receivables" }
+    ]
+  },
+  "feature": {
+    "eyebrow": "Forecast",
+    "title": "See 90 days ahead,\nrecalculated every\u00a0night",
+    "text": "We read your bank feed, open invoices, recurring costs and payroll calendar, then project the balance day by day. Change one assumption and the whole curve moves — no formulas to rewrite, nothing to break.",
+    "bullets": [
+      "Scenario planning in two clicks — hire, delay, raise the price",
+      "Runway in days, not a vague “a few months”",
+      "An alert before the dip, not a post-mortem after it"
+    ],
+    "cta": { "label": "Book a 20-min demo", "href": "#booking" },
+    "link": { "label": "See how the forecast is built →", "href": "#" }
+  }
+}

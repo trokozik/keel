@@ -1,0 +1,1013 @@
+---
+// UI-кіт: form (Default / Fill / Error), Pick a time, Confirmed
+import { Image } from 'astro:assets';
+import { getEntry } from 'astro:content';
+import Button from './Button.astro';
+
+const { label, close, questions, time, booked } = (await getEntry('booking', 'booking'))!.data;
+const days = Array.from({ length: time.workdays }, (_, i) => time.days[i % time.days.length]);
+---
+
+<dialog
+  class="booking"
+  id="booking"
+  aria-label={label}
+  data-time-zone={time.timeZone}
+  data-confirm={time.submit}
+  data-progress={time.several.progress}
+  data-send={time.several.submit}
+  data-summary={booked.summary}
+>
+  <button class="booking__close" type="button" aria-label={close} data-close>
+    <svg class="booking__close-icon" viewBox="0 0 29 29" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
+      <path d="m6 6 17 17M23 6 6 23" />
+    </svg>
+  </button>
+
+  <form class="step" data-step="1" novalidate>
+    <p class="step__count">{questions.step}</p>
+    <h2 class="step__title" tabindex="-1">{questions.title}</h2>
+    <p class="step__text">{questions.text}</p>
+
+    <label class="step__label" for="booking-email">{questions.email.label}</label>
+    <input
+      class="email"
+      id="booking-email"
+      type="email"
+      autocomplete="email"
+      placeholder={questions.email.placeholder}
+      data-error={questions.email.error}
+      aria-describedby="booking-error"
+    />
+    <p class="visually-hidden" id="booking-error" role="alert"></p>
+
+    <fieldset class="accounting">
+      <legend class="step__label">{questions.accounting.label}</legend>
+      <div class="accounting__options">
+        {
+          questions.accounting.options.map((option, i) => (
+            <label class="chip">
+              <input class="visually-hidden" type="radio" name="accounting" value={option} checked={i === 0} />
+              {option}
+            </label>
+          ))
+        }
+      </div>
+    </fieldset>
+    <p class="step__note">{questions.note}</p>
+
+    <div class="step__actions">
+      <Button type="submit" arrow={false} data-submit>{questions.submit}</Button>
+    </div>
+    <p class="step__footnote">{questions.footnote}</p>
+  </form>
+
+  <form class="step" data-step="2" hidden>
+    <p class="step__count">{time.step}</p>
+    <h2 class="step__title" tabindex="-1">{time.title}</h2>
+    <p class="step__text">{time.text}</p>
+
+    <div class="pager">
+      <div class="pager__info">
+        <p class="pager__range" aria-live="polite" data-range></p>
+        <label class="several">
+          <input class="several__input" type="checkbox" data-several />
+          {time.several.label}
+        </label>
+      </div>
+      <button class="pager__button" type="button" aria-label={time.previous} data-page="-1">
+        <svg class="pager__icon" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="m7.5 3-3 3 3 3" />
+        </svg>
+      </button>
+      <button class="pager__button" type="button" aria-label={time.next} data-page="1">
+        <svg class="pager__icon" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="m4.5 3 3 3-3 3" />
+        </svg>
+      </button>
+    </div>
+
+    <div class="days" data-days>
+      {
+        days.map((slots, day) => (
+          <fieldset class="day" data-day>
+            <legend class="day__name">
+              <span class="day__date" data-date />
+              <span class="day__weekday" data-weekday />
+            </legend>
+            {slots.map((slot) => (
+              <label class="slot">
+                <input
+                  class="visually-hidden"
+                  type="radio"
+                  name="slot"
+                  value={`${day} ${slot}`}
+                  checked={day === time.selected.day && slot === time.selected.time}
+                />
+                <span data-slot-time>{slot}</span>
+              </label>
+            ))}
+          </fieldset>
+        ))
+      }
+    </div>
+    <div class="step__note zone">
+      {time.note}
+      <span class="zone__field">
+        <select class="zone__select" aria-label={time.zoneLabel} data-zone>
+          {
+            time.zones.map(({ id, label }) => (
+              <option value={id} selected={id === time.timeZone}>
+                {label}
+              </option>
+            ))
+          }
+        </select>
+        <svg class="zone__icon" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="m3 4.5 3 3 3-3" />
+        </svg>
+      </span>
+    </div>
+
+    <div class="step__actions">
+      <Button type="submit" arrow={false} data-confirm-label />
+      <button class="link" type="button" data-go="1">{time.back}</button>
+    </div>
+  </form>
+
+  <div class="step step--booked" data-step="3" hidden>
+    <div class="booked__head">
+      <p class="status" data-several-text={booked.several.status}>{booked.status}</p>
+      <p class="step__count step__count--booked">{booked.step}</p>
+    </div>
+
+    <div class="picture">
+      <svg class="picture__logo" viewBox="0 0 560 300" fill="currentColor" aria-hidden="true">
+        <path d="M261 0h104.9v106.3H261zM261 193.7l104.9-88.1V300H261zM454.7 193.7h104.9V300H454.7zM487 0h72.6v106.3H365.3zM396.9 134.5h57.8v59.2h-57.8z" />
+      </svg>
+      <div class="picture__statue">
+        <Image
+          class="picture__image"
+          src={booked.image.src}
+          alt={booked.image.alt}
+          widths={[540, 1080]}
+          sizes="(min-width: 48rem) 540px, 90vw"
+          data-booked-image
+        />
+      </div>
+    </div>
+
+    <h2 class="step__title" tabindex="-1" data-several-text={booked.several.title}>{booked.title}</h2>
+    <p class="summary" data-booked-time></p>
+    <p class="booked__text" data-several-text={booked.several.text}>{booked.text}</p>
+
+    <dl class="details">
+      <div class="details__row">
+        <dt class="details__name">{booked.email}</dt>
+        <dd class="details__value" data-booked-email></dd>
+      </div>
+      <div class="details__row">
+        <dt class="details__name">{booked.accounting}</dt>
+        <dd class="details__value" data-booked-accounting></dd>
+      </div>
+    </dl>
+
+    <div class="booked__actions">
+      <Button arrow={false} data-close>{booked.done}</Button>
+      <button class="link link--dark" type="button" data-go="2">{booked.reschedule}</button>
+    </div>
+  </div>
+</dialog>
+
+<script>
+  import { gsap } from 'gsap';
+  import { NATURAL, reveal, slideIn, SMOOTH } from '../scripts/motion';
+
+  const dialog = document.querySelector<HTMLDialogElement>('#booking')!;
+  const find = <T extends HTMLElement>(selector: string) => dialog.querySelector<T>(selector)!;
+  const steps = [...dialog.querySelectorAll<HTMLElement>('[data-step]')];
+  const email = find<HTMLInputElement>('#booking-email');
+  const emailError = find('#booking-error');
+  const submit = find('[data-submit]');
+  const zone = find<HTMLSelectElement>('[data-zone]');
+  const daysList = find('[data-days]');
+  const dayCards = [...daysList.querySelectorAll<HTMLElement>('[data-day]')];
+  const pageButtons = [...dialog.querySelectorAll<HTMLElement>('[data-page]')];
+  const several = find<HTMLInputElement>('[data-several]');
+  const slots = [...daysList.querySelectorAll<HTMLInputElement>('[name="slot"]')];
+  const confirmButton = find('[data-confirm-label]');
+  // Тексти підтвердження: один час або три на вибір
+  const bookedTexts = [...dialog.querySelectorAll<HTMLElement>('[data-several-text]')].map((el) => ({
+    el,
+    one: el.textContent!,
+    many: el.dataset.severalText!,
+  }));
+  const { timeZone, confirm, progress, send, summary } = dialog.dataset as Record<string, string>;
+  const { placeholder } = email;
+  /** Скільки варіантів часу можна запропонувати */
+  const SEVERAL = 3;
+  /** Скільки днів видно одразу */
+  const PAGE = 3;
+  const HOUR = 36e5;
+  const DAY = 24 * HOUR;
+
+  let step = 1;
+  let typedEmail = '';
+  let dates: number[] = [];
+
+  // Статуя з'являється так само, як у Hero, знак за нею росте знизу, як стовпчики графіків
+  let picture: gsap.core.Timeline | undefined;
+  const showPicture = () => {
+    // Крок можна відкрити вдруге через Reschedule: попередня поява спершу завершується
+    picture?.progress(1);
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    picture = gsap
+      .timeline()
+      .add(slideIn([find('.picture')], 30, 0.7), 0)
+      .add(reveal([find('.picture__logo')], 'inset(100% 0% 0% 0%)', SMOOTH), 0.2)
+      .add(reveal([find('.picture__statue')], 'inset(0% 0% 100% 0%)', NATURAL, 1.2), 0.3)
+      .fromTo(
+        find('.picture__image'),
+        { scale: 1.2, transformOrigin: '50% 30%' },
+        { scale: 1, duration: 1.2, ease: NATURAL, clearProps: 'transform,transformOrigin' },
+        0.3,
+      );
+  };
+
+  const go = (next: number) => {
+    step = next;
+    steps.forEach((el) => (el.hidden = Number(el.dataset.step) !== next));
+    dialog.scrollTop = 0;
+    if (next === 2) {
+      showSelectedDay();
+      // Картинка останнього кроку завантажується заздалегідь
+      find<HTMLImageElement>('[data-booked-image]').loading = 'eager';
+    }
+    if (next === 3) showPicture();
+    if (dialog.open) find(`[data-step="${next}"] .step__title`).focus();
+  };
+
+  const format = (ms: number, options: Intl.DateTimeFormatOptions, timeZone = zone.value) =>
+    new Intl.DateTimeFormat('en-GB', { ...options, timeZone }).format(ms);
+  const dayMonth = (ms: number) => format(ms, { day: 'numeric', month: 'short' });
+  const weekday = (ms: number) => format(ms, { weekday: 'long' });
+  const clock = (ms: number) => format(ms, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+  // Календарний день у вибраному поясі як північ UTC
+  const calendarDay = (ms: number, timeZone = zone.value) =>
+    Date.parse(`${new Intl.DateTimeFormat('en-CA', { timeZone }).format(ms)}T00:00:00Z`);
+
+  // Відвідувач одразу бачить свій пояс. Якщо його немає у списку, додаємо
+  const setupZones = () => {
+    const canonical = (id: string) => new Intl.DateTimeFormat('en', { timeZone: id }).resolvedOptions().timeZone;
+    const own = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    if (own) {
+      let option = [...zone.options].find(({ value }) => canonical(value) === canonical(own));
+      if (!option) {
+        option = new Option(own.replaceAll('/', ' / ').replaceAll('_', ' '), own);
+        zone.prepend(option);
+      }
+      [...zone.options].forEach((item) => (item.defaultSelected = item === option));
+      zone.value = option.value;
+    }
+    for (const option of zone.options) {
+      const offset = new Intl.DateTimeFormat('en-GB', { timeZone: option.value, timeZoneName: 'shortOffset' })
+        .formatToParts(Date.now())
+        .find(({ type }) => type === 'timeZoneName')!.value;
+      option.text = `${option.text.trim()} (${offset})`;
+    }
+  };
+
+  // Найближчі робочі дні в поясі офісу, починаючи із завтрашнього
+  const fillDates = () => {
+    let day = calendarDay(Date.now(), timeZone);
+    dates = [];
+    while (dates.length < dayCards.length) {
+      day += DAY;
+      if (new Date(day).getUTCDay() % 6) dates.push(day);
+    }
+  };
+
+  // Початок зустрічі: день і час офісу → точний момент
+  const startTime = (input: HTMLInputElement) => {
+    const [day, time] = input.value.split(' ');
+    const [hours, minutes] = time.split(':').map(Number);
+    const wall = dates[Number(day)] + hours * HOUR + minutes * 6e4;
+    const local = new Date(wall).toLocaleString('sv-SE', { timeZone });
+    return wall - (Date.parse(`${local.replace(' ', 'T')}Z`) - wall);
+  };
+
+  const selectedSlots = () => slots.filter(({ checked }) => checked);
+
+  const fill = (template: string, slot: HTMLInputElement) => {
+    const start = startTime(slot);
+    return template
+      .replace('{weekday}', weekday(start))
+      .replace('{date}', dayMonth(start))
+      .replace('{time}', clock(start));
+  };
+
+  // Підпис «28 Dec – 30 Dec» і стрілки відповідають дням, які зараз видно
+  const updatePager = () => {
+    const width = dayCards[1].offsetLeft - dayCards[0].offsetLeft;
+    if (!width) return;
+    const last = dayCards.length - PAGE;
+    const first = Math.min(Math.round(daysList.scrollLeft / width), last);
+    const dateOf = (i: number) => dayCards[i].querySelector('[data-date]')!.textContent;
+    const range = `${dateOf(first)} – ${dateOf(first + PAGE - 1)}`;
+    const label = find('[data-range]');
+    if (label.textContent !== range) label.textContent = range;
+    pageButtons.forEach((button) =>
+      button.setAttribute('aria-disabled', String(first === (button.dataset.page === '1' ? last : 0))),
+    );
+  };
+
+  // Відкриває ту трійку днів, де стоїть вибраний час
+  const showSelectedDay = () => {
+    const day = Number(selectedSlots()[0]?.value.split(' ')[0] ?? 0);
+    daysList.scrollLeft = dayCards[day - (day % PAGE)].offsetLeft - dayCards[0].offsetLeft;
+    updatePager();
+  };
+
+  // Напис і стан кнопки. Коли вибрано три варіанти, решта годин недоступні, доки не зняти один
+  const updateConfirm = () => {
+    const selected = selectedSlots();
+    const full = selected.length === SEVERAL;
+    slots.forEach((slot) => (slot.disabled = several.checked && full && !slot.checked));
+    if (several.checked && !full) confirmButton.setAttribute('aria-disabled', 'true');
+    else confirmButton.removeAttribute('aria-disabled');
+    if (!several.checked) confirmButton.textContent = fill(confirm, selected[0]);
+    else confirmButton.textContent = full ? send : progress.replace('{count}', String(selected.length));
+  };
+
+  // Чекбокс: три варіанти вибирають з нуля, а при поверненні до одного лишається перший вибраний
+  const updateMode = () => {
+    const [first = slots.find(({ defaultChecked }) => defaultChecked)!] = selectedSlots();
+    slots.forEach((slot) => {
+      slot.checked = false;
+      slot.type = several.checked ? 'checkbox' : 'radio';
+    });
+    first.checked = !several.checked;
+  };
+
+  // Години в поясі відвідувача. «+1», якщо час припадає вже на наступний день
+  const showSlots = () => {
+    dayCards.forEach((day) => {
+      const inputs = [...day.querySelectorAll<HTMLInputElement>('[name="slot"]')];
+      const first = startTime(inputs[0]);
+      day.querySelector('[data-date]')!.textContent = dayMonth(first);
+      day.querySelector('[data-weekday]')!.textContent = weekday(first);
+      inputs.forEach((input) => {
+        const start = startTime(input);
+        const nextDay = calendarDay(start) > calendarDay(first) ? ' +1' : '';
+        input.parentElement!.querySelector('[data-slot-time]')!.textContent = clock(start) + nextDay;
+      });
+    });
+    updateConfirm();
+    updatePager();
+  };
+
+  // Помилка показується в самому полі, як у макеті. Введений email повертається при фокусі
+  const showError = () => {
+    email.blur();
+    typedEmail = email.value;
+    email.value = '';
+    email.placeholder = emailError.textContent = email.dataset.error!;
+    email.setAttribute('aria-invalid', 'true');
+    submit.setAttribute('aria-disabled', 'true');
+  };
+
+  const clearError = () => {
+    if (!email.hasAttribute('aria-invalid')) return;
+    email.value = typedEmail;
+    email.placeholder = placeholder;
+    emailError.textContent = '';
+    email.removeAttribute('aria-invalid');
+    submit.removeAttribute('aria-disabled');
+  };
+
+  setupZones();
+
+  // Усі посилання на #booking відкривають форму
+  document.addEventListener('click', (event) => {
+    if (!(event.target instanceof Element) || !event.target.closest('a[href="#booking"]')) return;
+    event.preventDefault();
+    if (step === 3) {
+      steps.forEach((el) => el instanceof HTMLFormElement && el.reset());
+      updateMode();
+      go(1);
+    }
+    fillDates();
+    showSlots();
+    dialog.showModal();
+    if (step === 1) email.focus();
+    else showSelectedDay();
+  });
+
+  email.addEventListener('focus', clearError);
+
+  steps[0].addEventListener('submit', (event) => {
+    event.preventDefault();
+    if (email.hasAttribute('aria-invalid')) return email.focus();
+    email.value = email.value.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value) || !email.checkValidity()) return showError();
+    go(2);
+  });
+
+  several.addEventListener('change', updateMode);
+  steps[1].addEventListener('change', showSlots);
+
+  daysList.addEventListener('scroll', updatePager, { passive: true });
+  pageButtons.forEach((button) =>
+    button.addEventListener('click', () => {
+      const width = dayCards[1].offsetLeft - dayCards[0].offsetLeft;
+      daysList.scrollBy({
+        left: Number(button.dataset.page) * PAGE * width,
+        behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+      });
+    }),
+  );
+
+  // Сервіс запису ще не підключено: форма показує підтвердження, але нічого не надсилає
+  steps[1].addEventListener('submit', (event) => {
+    event.preventDefault();
+    const selected = selectedSlots();
+    if (several.checked && selected.length < SEVERAL) return;
+    find('[data-booked-time]').textContent = selected.map((slot) => fill(summary, slot)).join('\n');
+    bookedTexts.forEach(({ el, one, many }) => (el.textContent = several.checked ? many : one));
+    find('[data-booked-email]').textContent = email.value;
+    find('[data-booked-accounting]').textContent = find<HTMLInputElement>('[name="accounting"]:checked').value;
+    go(3);
+  });
+
+  dialog.querySelectorAll<HTMLElement>('[data-go]').forEach((button) =>
+    button.addEventListener('click', () => go(Number(button.dataset.go))),
+  );
+  dialog.querySelectorAll('[data-close]').forEach((button) =>
+    button.addEventListener('click', () => dialog.close()),
+  );
+
+  // Клік по розмитому фону закриває форму, а виділення тексту з виходом за картку — ні
+  let pressedBackdrop = false;
+  dialog.addEventListener('pointerdown', ({ target }) => (pressedBackdrop = target === dialog));
+  dialog.addEventListener('click', ({ target }) => {
+    if (pressedBackdrop && target === dialog) dialog.close();
+  });
+</script>
+
+<style>
+  :global(html:has(#booking[open])) {
+    overflow: hidden;
+  }
+
+  /* На весь екран: сам dialog і є розмитим фоном */
+  .booking {
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    margin: 0;
+    padding: calc(var(--space-section) + var(--space-2xs)) var(--page-gutter) var(--space-m);
+    overflow-y: auto;
+    border: 0;
+    background: color-mix(in srgb, var(--color-grey-bg) 60%, transparent);
+    -webkit-backdrop-filter: blur(20px);
+    backdrop-filter: blur(var(--space-m));
+    color: var(--color-obsidian);
+  }
+
+  .booking[open] {
+    display: grid;
+  }
+
+  .booking__close {
+    position: fixed;
+    top: var(--space-m);
+    right: var(--space-m);
+    display: flex;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+  }
+
+  .booking__close-icon {
+    width: 1.8125rem;
+    height: 1.8125rem;
+  }
+
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .step {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    width: 100%;
+    max-width: 40rem;
+    margin: auto;
+    padding: var(--space-l) var(--space-m);
+    border-radius: var(--radius-form);
+    background: var(--color-white);
+  }
+
+  .step[hidden] {
+    display: none;
+  }
+
+  .step__count {
+    position: absolute;
+    top: calc(var(--space-l) + var(--space-2xs) / 2);
+    right: var(--space-m);
+    color: var(--color-text-muted);
+    font-size: var(--text-subtitle);
+    font-weight: var(--weight-medium);
+    line-height: 1.4;
+  }
+
+  .step__count--booked {
+    position: static;
+  }
+
+  .step__title {
+    padding-right: calc(var(--space-section) + var(--space-m));
+    outline: 0;
+    font-size: var(--text-form-title);
+    font-weight: var(--weight-semibold);
+    line-height: 1.2;
+  }
+
+  .step__text {
+    margin: var(--space-2xs) 0 var(--space-xl);
+    color: var(--color-mist-dark);
+    font-size: var(--text-input);
+    line-height: 1.4;
+  }
+
+  .step__label {
+    padding: 0;
+    font-size: var(--text-form-note);
+    font-weight: var(--weight-semibold);
+    line-height: 1.4;
+  }
+
+  .email {
+    width: 100%;
+    height: 3.25rem;
+    margin: var(--space-2xs) 0 calc(var(--space-s) * 2);
+    padding: 0 var(--space-s);
+    border: 1px solid var(--color-grey-bg);
+    border-radius: var(--space-s);
+    outline: 0;
+    background: var(--color-white);
+    color: inherit;
+    font: inherit;
+    font-size: var(--text-input);
+  }
+
+  .email::placeholder {
+    color: var(--color-text-muted);
+    opacity: 1;
+  }
+
+  .email:focus {
+    border-color: var(--color-mint);
+  }
+
+  .email[aria-invalid] {
+    border-color: var(--color-red-light);
+  }
+
+  .email[aria-invalid]::placeholder {
+    color: var(--color-red);
+  }
+
+  .accounting,
+  .day {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .accounting__options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+    margin-top: var(--space-2xs);
+  }
+
+  .chip {
+    position: relative;
+    padding: calc(var(--space-s) - 1px) calc(var(--space-xs) + var(--space-2xs) - 1px);
+    border: 1px solid var(--color-grey-dirty);
+    border-radius: var(--space-l);
+    font-size: var(--text-base);
+    font-weight: var(--weight-medium);
+    line-height: 1.2;
+    cursor: pointer;
+  }
+
+  .chip:hover,
+  .slot:hover {
+    border-color: var(--color-obsidian);
+  }
+
+  .chip:has(:checked),
+  .slot:has(:checked) {
+    border-color: var(--color-obsidian);
+    background: var(--color-obsidian);
+    color: var(--color-white);
+  }
+
+  .chip:has(:focus-visible),
+  .slot:has(:focus-visible),
+  .zone__select:focus-visible,
+  .booking button:focus-visible {
+    outline: 2px solid var(--color-mint-dark);
+    outline-offset: 2px;
+  }
+
+  .step__note,
+  .step__footnote {
+    color: var(--color-text-muted);
+    font-size: var(--text-form-note);
+    line-height: 1.4;
+  }
+
+  .step__note {
+    margin-block: var(--space-s) var(--space-m);
+  }
+
+  .zone {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2xs);
+  }
+
+  .zone__field {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+
+  /* Нативний список, оформлений як посилання */
+  .zone__select {
+    max-width: 100%;
+    padding: var(--space-2xs) var(--space-m) var(--space-2xs) 0;
+    border: 0;
+    border-bottom: 1px solid var(--color-mist-dark);
+    border-radius: 0;
+    appearance: none;
+    background: none;
+    color: var(--color-obsidian);
+    font: inherit;
+    font-weight: var(--weight-medium);
+    field-sizing: content;
+    cursor: pointer;
+  }
+
+  .zone__icon {
+    position: absolute;
+    right: 0;
+    width: var(--space-s);
+    pointer-events: none;
+  }
+
+  .step__footnote {
+    width: 100%;
+    margin-top: var(--space-m);
+    padding-top: var(--space-m);
+    border-top: 1px solid var(--color-grey-bg);
+  }
+
+  .step__actions,
+  .booked__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-s) var(--space-m);
+  }
+
+  .booked__actions :global(.button) {
+    padding-inline: calc(var(--space-2xl) + var(--space-s));
+  }
+
+  /* Кнопка при наведенні біла, а картка теж біла: рамка лишає її видимою */
+  .step :global(.button:hover) {
+    box-shadow: inset 0 0 0 1px currentColor;
+  }
+
+  .step :global(.button[aria-disabled]) {
+    background: var(--color-grey-bg);
+    box-shadow: none;
+    color: var(--color-white);
+  }
+
+  /* Тут напис підказує, скільки варіантів ще вибрати, тож має читатися */
+  .step :global(.button[aria-disabled][data-confirm-label]) {
+    color: var(--color-obsidian);
+  }
+
+  .link {
+    padding: 0;
+    border: 0;
+    border-bottom: 1px solid var(--color-mist-dark);
+    background: none;
+    color: var(--color-mist-dark);
+    font: inherit;
+    font-size: var(--text-base);
+    font-weight: var(--weight-medium);
+    line-height: 1.4;
+    cursor: pointer;
+  }
+
+  .link--dark,
+  .link:hover {
+    color: var(--color-obsidian);
+  }
+
+  .pager {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2xs);
+    width: 100%;
+    margin-bottom: var(--space-xs);
+  }
+
+  .pager__info {
+    display: grid;
+    gap: var(--space-2xs);
+    margin-right: auto;
+    padding-right: var(--space-xs);
+  }
+
+  .several {
+    display: flex;
+    gap: var(--space-2xs);
+    color: var(--color-text-muted);
+    font-size: var(--text-form-note);
+    line-height: 1.4;
+    cursor: pointer;
+  }
+
+  .several__input {
+    flex-shrink: 0;
+    width: 1.4em;
+    height: 1.4em;
+    margin: 0;
+    accent-color: var(--color-obsidian);
+    cursor: inherit;
+  }
+
+  .pager__range {
+    font-size: var(--text-base);
+    font-weight: var(--weight-medium);
+  }
+
+  .pager__button {
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    width: var(--space-2xl);
+    height: var(--space-2xl);
+    padding: 0;
+    border: 1px solid var(--color-grey-bg);
+    border-radius: var(--space-xs);
+    background: none;
+    color: inherit;
+    cursor: pointer;
+  }
+
+  .pager__button:hover {
+    border-color: var(--color-obsidian);
+  }
+
+  .pager__button[aria-disabled='true'] {
+    border-color: var(--color-grey-bg);
+    color: var(--color-grey-bg);
+    cursor: default;
+  }
+
+  .pager__icon {
+    width: var(--space-m);
+  }
+
+  /* Видно три дні, решта місяця гортається вбік */
+  .days {
+    --gap: var(--space-2xs);
+    display: flex;
+    gap: var(--gap);
+    width: 100%;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .days::-webkit-scrollbar {
+    display: none;
+  }
+
+  .day {
+    display: flex;
+    flex: 0 0 calc((100% - 2 * var(--gap)) / 3);
+    scroll-snap-align: start;
+    flex-direction: column;
+    gap: var(--space-xs);
+    padding: var(--space-xs);
+    border: 1px solid var(--color-grey-bg);
+    border-radius: var(--space-m);
+  }
+
+  /* float повертає legend усередину рамки */
+  .day__name {
+    display: grid;
+    float: left;
+    width: 100%;
+    padding: 0;
+    line-height: 1.4;
+  }
+
+  .day__date {
+    font-size: var(--text-base);
+    font-weight: var(--weight-semibold);
+  }
+
+  .day__weekday {
+    color: var(--color-text-muted);
+    font-size: var(--text-subtitle);
+  }
+
+  .slot {
+    position: relative;
+    padding: var(--space-s) var(--space-xs);
+    border: 1px solid var(--color-grey-bg);
+    border-radius: var(--space-xs);
+    font-size: var(--text-base);
+    font-weight: var(--weight-medium);
+    line-height: 1.2;
+    cursor: pointer;
+  }
+
+  .slot:has(:disabled) {
+    border-color: var(--color-grey-bg);
+    opacity: 0.4;
+    cursor: default;
+  }
+
+  .booked__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    margin-bottom: var(--space-m);
+  }
+
+  /* Статуя на зеленому тлі зі знаком Keel, позиції у % від поля 560×300 */
+  .picture {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 560 / 300;
+    margin-bottom: var(--space-m);
+    overflow: hidden;
+    border-radius: var(--radius-form);
+    background: linear-gradient(to top, var(--color-mint), transparent);
+  }
+
+  .picture__logo,
+  .picture__statue {
+    position: absolute;
+    inset: 0;
+  }
+
+  .picture__logo {
+    width: 100%;
+    color: var(--color-white);
+    opacity: 0.5;
+  }
+
+  .picture__image {
+    position: absolute;
+    top: 0;
+    left: 1.3%;
+    width: 96%;
+  }
+
+  .status {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2xs);
+    padding: var(--space-s);
+    border-radius: var(--space-l);
+    background: var(--color-ghost);
+    font-size: var(--text-subtitle);
+    font-weight: var(--weight-medium);
+    line-height: 1.2;
+  }
+
+  .status::before {
+    content: '';
+    width: var(--space-xs);
+    height: var(--space-xs);
+    border-radius: 50%;
+    background: var(--color-mint-dark);
+  }
+
+  .summary {
+    margin-block: var(--space-xs);
+    font-size: var(--text-form-date);
+    font-weight: var(--weight-semibold);
+    line-height: 1.3;
+    white-space: pre-line;
+  }
+
+  .booked__text {
+    font-size: var(--text-input);
+    line-height: 1.4;
+  }
+
+  .details {
+    width: 100%;
+    margin: var(--space-2xl) 0 var(--space-s);
+  }
+
+  .details__row {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-m);
+    padding-block: var(--space-xs);
+    border-top: 1px solid var(--color-grey-bg);
+    font-size: var(--text-form-note);
+    line-height: 1.4;
+  }
+
+  .details__name {
+    flex-shrink: 0;
+    color: var(--color-mist-dark);
+  }
+
+  .details__value {
+    min-width: 0;
+    margin: 0;
+    font-weight: var(--weight-medium);
+    overflow-wrap: anywhere;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .booking[open] {
+      animation: appear 0.2s ease-out;
+    }
+  }
+
+  @keyframes appear {
+    from {
+      opacity: 0;
+    }
+  }
+
+  /* Десктоп: картка 640px з полями 40px, як у UI-кіті */
+  @media (min-width: 48rem) {
+    .booking {
+      padding-block: var(--space-2xl);
+    }
+
+    .step {
+      padding: var(--space-2xl);
+    }
+
+    .step__count {
+      top: calc(var(--space-2xl) + var(--space-2xs) / 2);
+      right: var(--space-2xl);
+    }
+
+    .step--booked {
+      padding-block: var(--space-m);
+    }
+
+    .booked__head {
+      margin-bottom: var(--space-2xl);
+    }
+
+    .days {
+      --gap: var(--space-xs);
+    }
+
+    .day {
+      padding: var(--space-s);
+    }
+
+    .slot {
+      padding-block: calc(var(--space-xs) - 1px);
+    }
+  }
+</style>

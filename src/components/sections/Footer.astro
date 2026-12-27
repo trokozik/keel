@@ -1,0 +1,421 @@
+---
+import { Image } from 'astro:assets';
+import { getEntry } from 'astro:content';
+import Button from '../Button.astro';
+
+const { logo, tagline, newsletter, social, legal, title, text, cta, image, columns } =
+  (await getEntry('footer', 'footer'))!.data;
+---
+
+<footer class="footer">
+  <Image
+    class="footer__image"
+    data-reveal
+    src={image.src}
+    alt={image.alt}
+    widths={[490, 980]}
+    sizes="(min-width: 48rem) 26vw, 60vw"
+  />
+
+  <div class="footer__brand">
+    <a class="footer__logo" data-reveal href={logo.href}><Image src={logo.src} alt={logo.alt} /></a>
+    <p class="footer__tagline" data-reveal>{tagline}</p>
+
+    <form class="newsletter" data-reveal>
+      <label class="footer__label" for="newsletter-email">{newsletter.label}</label>
+      <div class="newsletter__field">
+        <input
+          class="newsletter__input"
+          id="newsletter-email"
+          type="email"
+          autocomplete="email"
+          placeholder={newsletter.placeholder}
+          required
+        />
+        <button class="newsletter__submit" type="submit" aria-label={newsletter.submit}>
+          <svg class="newsletter__icon" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+            <path d="M12.1675 13.9898C12.3883 13.9898 12.6001 13.9021 12.7562 13.7459C12.9123 13.5898 13 13.3781 13 13.1573V4.83248C13 4.61169 12.9123 4.39995 12.7562 4.24383C12.6001 4.08771 12.3883 4 12.1675 4H3.84271C3.62192 4 3.41018 4.08771 3.25406 4.24383C3.09794 4.39995 3.01023 4.61169 3.01023 4.83248C3.01023 5.05327 3.09794 5.26501 3.25406 5.42113C3.41018 5.57725 3.62192 5.66496 3.84271 5.66496H10.1579L3.25415 12.5687C3.17464 12.6455 3.11122 12.7374 3.06759 12.8389C3.02396 12.9405 3.00099 13.0497 3.00003 13.1603C2.99907 13.2708 3.02013 13.3804 3.06199 13.4828C3.10385 13.5851 3.16566 13.678 3.24383 13.7562C3.32199 13.8343 3.41494 13.8962 3.51725 13.938C3.61956 13.9799 3.72918 14.0009 3.83971 14C3.95025 13.999 4.05949 13.976 4.16105 13.9324C4.26262 13.8888 4.35448 13.8254 4.43127 13.7459L11.335 6.84209V13.1573C11.335 13.3781 11.4227 13.5898 11.5789 13.7459C11.735 13.9021 11.9467 13.9898 12.1675 13.9898Z" />
+          </svg>
+        </button>
+      </div>
+    </form>
+
+    <ul class="social" data-reveal>
+      {
+        social.map(({ src, alt, href }) => (
+          <li>
+            <a class="social__link" href={href}>
+              <Image src={src} alt={alt} />
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+    <p class="footer__legal" data-reveal>{legal}</p>
+  </div>
+
+  <div class="footer__main">
+    <div class="footer__cta">
+      <div class="footer__copy" data-reveal-group>
+        <h2 class="footer__title" data-reveal-title>{title}</h2>
+        <p class="footer__text">{text}</p>
+      </div>
+      <div class="footer__action" data-reveal>
+        <Button href={cta.href} variant="light" ripple>{cta.label}</Button>
+      </div>
+    </div>
+
+    <div class="footer__columns" data-reveal-group>
+      {
+        columns.map(({ title, links }) => (
+          <div>
+            <h3 class="footer__label">{title}</h3>
+            <ul class="footer__links">
+              {links.map(({ label, href }) => (
+                <li>
+                  <a class="footer__link" href={href}>
+                    {label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Сервіс розсилки ще не підключено: форма перевіряє email, але нікуди його не надсилає
+  document
+    .querySelector('.newsletter')
+    ?.addEventListener('submit', (event) => event.preventDefault());
+</script>
+
+<style>
+  /* Мобільний порядок: логотип, заклик, посилання, підписка, соцмережі, юридичний рядок */
+  .footer {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    margin-top: var(--space-section);
+    padding: var(--space-m) var(--page-gutter) calc(var(--space-2xl) + var(--space-s));
+    overflow: hidden;
+    border-radius: var(--space-m) var(--space-m) 0 0;
+    background: var(--color-obsidian);
+    color: var(--color-white);
+  }
+
+  .footer__image {
+    position: absolute;
+    z-index: -1;
+    top: -1.75rem;
+    right: -1.6rem;
+    width: 13.4rem;
+  }
+
+  .footer__brand,
+  .footer__main {
+    display: contents;
+  }
+
+  .footer__logo {
+    display: flex;
+    align-self: flex-start;
+  }
+
+  /* У мобільному макеті опису немає */
+  .footer__tagline {
+    display: none;
+    max-width: 16rem;
+    margin-top: var(--space-xs);
+    color: var(--color-mist);
+    font-size: var(--text-base);
+    line-height: var(--leading-base);
+  }
+
+  .footer__label {
+    margin: 0;
+    color: var(--color-mist);
+    font-size: var(--text-subtitle);
+    font-weight: var(--weight-medium);
+    line-height: var(--leading-subtitle);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .newsletter {
+    display: grid;
+    order: 3;
+    gap: var(--space-xs);
+    margin-block: calc(var(--space-l) * 2) var(--space-2xl);
+  }
+
+  .newsletter__field {
+    display: flex;
+    padding: var(--space-2xs);
+    border: 1px solid var(--color-white);
+    border-radius: var(--space-s);
+  }
+
+  .newsletter__field:has(.newsletter__input:focus) {
+    border-color: var(--color-mint);
+  }
+
+  .newsletter__input {
+    flex: 1;
+    min-width: 0;
+    padding: 0 var(--space-m);
+    border: 0;
+    outline: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-size: var(--text-input);
+  }
+
+  /* Автозаповнення браузера: лишаємо прозоре тло й білий текст, як у стані Filled */
+  .newsletter__input:autofill {
+    -webkit-text-fill-color: var(--color-white);
+    caret-color: var(--color-white);
+    transition: background-color 9999s;
+  }
+
+  .newsletter__input::placeholder {
+    color: var(--color-mist);
+    opacity: 0.7;
+  }
+
+  .newsletter__submit {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 3.0625rem;
+    height: 3.0625rem;
+    border: 0;
+    border-radius: var(--space-xs);
+    background: var(--color-white);
+    color: var(--color-obsidian);
+    cursor: pointer;
+  }
+
+  .newsletter__submit:hover {
+    background: var(--color-mint);
+  }
+
+  .newsletter__icon {
+    width: 1rem;
+    height: 1rem;
+  }
+
+  .social {
+    display: flex;
+    order: 4;
+    justify-content: space-between;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .social__link {
+    display: flex;
+  }
+
+  .social__link:hover {
+    opacity: 0.7;
+  }
+
+  .footer__legal {
+    order: 5;
+    margin-top: var(--space-m);
+    color: var(--color-mist);
+    font-size: var(--text-subtitle);
+    line-height: var(--leading-subtitle);
+    text-align: center;
+    white-space: pre-wrap;
+  }
+
+  .footer__cta {
+    display: grid;
+    order: 1;
+    gap: var(--space-m);
+    justify-items: start;
+    margin-top: calc(var(--space-l) + var(--space-2xs));
+  }
+
+  .footer__title {
+    font-family: var(--font-heading);
+    font-size: var(--text-h2);
+    font-weight: var(--weight-medium);
+    line-height: 0.96;
+    letter-spacing: -0.02em;
+    white-space: pre-line;
+  }
+
+  .footer__text {
+    margin-top: var(--space-m);
+    color: var(--color-mist);
+    font-size: var(--text-lg);
+    line-height: var(--leading-base);
+  }
+
+  .footer__action :global(.button) {
+    padding: calc(var(--space-m) - 0.125rem) calc(var(--space-l) + var(--space-2xs));
+    font-size: var(--text-input);
+  }
+
+  /* Дві колонки, а від 34rem — чотири в ряд */
+  .footer__columns {
+    display: grid;
+    order: 2;
+    grid-template-columns: repeat(auto-fit, minmax(clamp(21%, (34rem - 100%) * 1000, 40%), 1fr));
+    gap: calc(var(--space-2xl) + var(--space-2xs)) var(--space-s);
+    margin-top: var(--space-2xl);
+  }
+
+  /* Однакова висота: 4 посилання розподіляються вільніше, ніж 5, і колонки закінчуються рівно */
+  .footer__links {
+    display: grid;
+    align-content: space-between;
+    gap: var(--space-s);
+    min-height: 11rem;
+    margin: calc(var(--space-s) * 2) 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--text-lg);
+    font-weight: var(--weight-medium);
+    line-height: var(--leading-lg);
+  }
+
+  .footer__link {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .footer__link:hover {
+    color: var(--color-mint);
+  }
+
+  /* Десктоп: праворуч 1114 з 1710, сонячний годинник 490 з 1880 */
+  @media (min-width: 48rem) {
+    .footer {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 65.1%;
+      width: min(100% - 2 * var(--space-m), var(--page-width) - 2 * var(--space-m));
+      margin: calc(var(--space-section) + var(--space-m)) auto var(--space-m);
+      padding: clamp(var(--space-xl), 4.43vw, calc(var(--space-2xl) * 2 + var(--space-2xs)));
+      border-radius: var(--space-m);
+    }
+
+    .footer__image {
+      top: 0;
+      right: auto;
+      left: 63.8%;
+      width: 26.06%;
+    }
+
+    .footer__brand {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      padding-right: var(--space-m);
+    }
+
+    .footer__tagline {
+      display: block;
+    }
+
+    .footer__label {
+      font-weight: var(--weight-bold);
+      letter-spacing: var(--tracking-subtitle);
+    }
+
+    .newsletter {
+      order: 0;
+      gap: var(--space-m);
+      width: 100%;
+      max-width: 19.8125rem;
+      margin-block: calc(var(--space-xl) + var(--space-m)) var(--space-section);
+    }
+
+    .newsletter__field {
+      padding: calc(var(--space-2xs) / 2);
+    }
+
+    .newsletter__submit {
+      width: 4rem;
+      height: 4rem;
+    }
+
+    .social {
+      order: 0;
+      justify-content: flex-start;
+      gap: var(--space-l);
+      margin-top: auto;
+    }
+
+    .footer__legal {
+      order: 0;
+      margin-top: var(--space-l);
+      text-align: start;
+    }
+
+    .footer__main {
+      display: grid;
+      align-content: space-between;
+      gap: calc(var(--space-2xl) * 2);
+      padding-top: var(--space-xl);
+    }
+
+    .footer__cta {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--space-l);
+      margin-top: 0;
+    }
+
+    .footer__copy {
+      width: 36%;
+    }
+
+    .footer__title {
+      font-size: var(--text-h4);
+      line-height: var(--leading-h4);
+      letter-spacing: var(--tracking-h4);
+    }
+
+    .footer__text {
+      margin-top: var(--space-s);
+      line-height: var(--leading-lg);
+    }
+
+    .footer__action {
+      padding-top: calc(var(--space-2xl) + var(--space-2xs));
+    }
+
+    .footer__action :global(.button) {
+      padding: var(--space-m) var(--space-xl);
+      font-size: var(--text-button);
+    }
+
+    .footer__columns {
+      display: flex;
+      justify-content: space-between;
+      gap: var(--space-xl) var(--space-m);
+      margin-top: 0;
+    }
+
+    .footer__links {
+      align-content: normal;
+      gap: var(--space-2xs);
+      min-height: 0;
+      margin-top: var(--space-m);
+      font-size: var(--text-base);
+      font-weight: inherit;
+      line-height: var(--leading-base);
+    }
+  }
+</style>

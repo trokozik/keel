@@ -1,0 +1,135 @@
+/* Токени з Figma (Keel). Розміри: мобільний макет 390px → десктоп 1920px. */
+:root {
+  /* Кольори: стилі Figma */
+  --color-white: #ffffff;
+  --color-obsidian: #181c25;
+  --color-obsidian-light: #2a2f3b;
+  --color-grey-dirty: #6b6f78;
+  --color-mist-dark: #9aa0ae;
+  --color-mist: #c4ced7;
+  --color-grey-bg: #e9e8ea;
+  --color-backdrop: #eeedf0; /* тло під таблицею рахунків і відгуком */
+  --color-ghost: #f2f3f8;
+  --color-grey-light: #f6f5f8;
+  --color-mint: #71fc8f;
+  --color-mint-dark: #05d732;
+  --color-red: #e74400;
+  --color-red-light: #f7cdd1;
+
+  /* Кольори: ролі */
+  --color-bg: var(--color-white);
+  --color-text: var(--color-obsidian);
+  --color-text-muted: var(--color-grey-dirty);
+  --color-accent: var(--color-mint);
+  --color-on-accent: var(--color-obsidian);
+
+  /* Градієнти: кут green-radial наближений до Figma */
+  --gradient-black: linear-gradient(163deg, #181c25 48%, #3e434f 100%);
+  --gradient-green: linear-gradient(180deg, #71fc8f 0%, #71fc8f00 100%);
+  --gradient-green-radial: radial-gradient(79% 154% at 100% 105%, #71fc8fb3 0%, #f6f5f8b3 100%);
+  --gradient-white: linear-gradient(180deg, #ffffff 0%, #ffffff00 100%);
+  --gradient-grey: linear-gradient(180deg, #ababab 0%, #f6f5f800 100%);
+  --gradient-outline: linear-gradient(180deg, #ffffff 0%, #e8e9ec 100%);
+
+  /* Шрифти */
+  --font-body: 'Manrope Variable', system-ui, sans-serif;
+  --font-heading: var(--font-body);
+  --weight-light: 300;
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+
+  /* Розміри тексту */
+  --text-h1: clamp(2.6875rem, 7.396vw, 8.875rem); /* 43 → 142 */
+  --text-h2: clamp(2.6875rem, 4.792vw, 5.75rem); /* 43 → 92 */
+  --text-h3: clamp(2.375rem, 4.271vw, 5.125rem); /* 38 → 82 */
+  --text-h4: clamp(1.625rem, 2.396vw, 2.875rem); /* 26 → 46 */
+  --text-quote: clamp(1.625rem, 2.292vw, 2.75rem); /* 26 → 44 */
+  --text-h5: 1.375rem; /* 22 */
+  --text-price: clamp(2.6875rem, 2.813vw, 3.375rem); /* 43 → 54 */
+  --text-amount: clamp(2.6875rem, 5.156vw, 6.1875rem); /* 43 → 99, сума в картці */
+  --text-amount-title: clamp(1.25rem, 1.396vw, 1.675rem); /* 20 → 27 */
+  --text-lg: 0.9375rem; /* regular big: 15 → 18 */
+  --text-base: 0.875rem; /* regular small: 14 */
+  --text-item: 1.0625rem; /* 17 */
+  --text-input: 0.9375rem; /* 15 */
+  --text-button: 1.0625rem; /* 17 */
+  --text-subtitle: 0.75rem; /* 12 */
+  /* Мобільні картки Keel AI (261px) */
+  --text-insight-value: 2.1rem; /* 33.6 */
+  --text-insight-label: 0.7rem; /* 11.2 */
+  --text-insight-question: 0.6125rem; /* 9.8 */
+  --text-insight-badge: 0.525rem; /* 8.4 */
+  --text-insight-legend: 0.48125rem; /* 7.7 */
+  /* Форма запису на демо */
+  --text-form-title: 1.75rem; /* 28 */
+  --text-form-date: 1.25rem; /* 20 */
+  --text-form-note: 0.8125rem; /* 13 */
+  --text-display: var(--text-h1);
+
+  /* Міжрядкові інтервали */
+  --leading-h1: 1.07;
+  --leading-h2: 1.07;
+  --leading-h3: 1.14;
+  --leading-h4: 1.2;
+  --leading-quote: 1.4;
+  --leading-h5: 1.5;
+  --leading-price: 1.5;
+  --leading-lg: 1.5;
+  --leading-base: 1.55;
+  --leading-item: 1.5;
+  --leading-button: 1.45;
+  --leading-subtitle: 1.5;
+  --leading-tight: var(--leading-h1);
+  --leading-body: var(--leading-base);
+
+  /* Міжлітерні інтервали */
+  --tracking-h1: -0.078em;
+  --tracking-h2: -0.06em;
+  --tracking-h3: -0.06em;
+  --tracking-h4: -0.031em;
+  --tracking-quote: -0.043em;
+  --tracking-price: -0.042em;
+  --tracking-button: -0.04em;
+  --tracking-subtitle: 0.133em;
+
+  /* Відступи: у Figma змінних немає, це найчастіші значення з макета */
+  --space-2xs: 0.3125rem; /* 5 */
+  --space-xs: 0.625rem; /* 10 */
+  --space-s: 0.875rem; /* 14 */
+  --space-m: 1.25rem; /* 20 */
+  --space-l: 1.5rem; /* 24 */
+  --space-xl: 2.125rem; /* 34 */
+  --space-2xl: 2.5rem; /* 40 */
+  --space-section: 3.75rem; /* 60 → 160 */
+
+  /* Радіус великих карток */
+  --radius-form: 1.75rem; /* 28 */
+  --radius-card: clamp(1.75rem, 2.917vw, 3.5rem); /* 28 → 56 */
+
+  /* Сітка: контент 1564 у макеті 1920 */
+  --page-gutter: 1.25rem; /* 20 → 178 */
+  --page-width: 120rem;
+}
+
+@media (min-width: 48rem) {
+  :root {
+    --text-lg: 1.125rem;
+
+    --leading-h1: 0.92;
+    --leading-h2: 0.96;
+    --leading-h3: 1.02;
+    --leading-h4: 1.16;
+    --leading-lg: 1.65;
+
+    --tracking-h1: -0.061em;
+    --tracking-h2: -0.07em;
+    --tracking-h3: -0.037em;
+    --tracking-h4: -0.03em;
+    --tracking-price: -0.033em;
+
+    --space-section: clamp(5rem, 8.333vw, 10rem);
+    --page-gutter: clamp(2.5rem, 9.271vw, 11.125rem);
+  }
+}

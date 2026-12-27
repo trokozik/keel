@@ -1,0 +1,11 @@
+---
+import { getEntry } from 'astro:content';
+import NotFound from '../components/sections/NotFound.astro';
+import Layout from '../layouts/Layout.astro';
+
+const { pageTitle } = (await getEntry('not-found', 'not-found'))!.data;
+---
+
+<Layout title={pageTitle} bare>
+  <NotFound />
+</Layout>

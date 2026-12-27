@@ -1,0 +1,58 @@
+---
+interface Props {
+  items: string[];
+  /** Темніша галочка, для світлого тла */
+  dark?: boolean;
+  /** Білий текст, для темного тла */
+  light?: boolean;
+}
+
+const { items, dark = false, light = false } = Astro.props;
+---
+
+<ul class:list={['bullets', { 'bullets--dark': dark, 'bullets--light': light }]}>
+  {
+    items.map((item) => (
+      <li class="bullets__item">
+        <svg class="bullets__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="m5.28 13.53 3.99 3.99 10.24-9.01" />
+        </svg>
+        {item}
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .bullets {
+    display: grid;
+    gap: var(--space-m);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    color: var(--color-obsidian-light);
+    font-size: var(--text-item);
+    font-weight: var(--weight-medium);
+    line-height: var(--leading-item);
+  }
+
+  .bullets__item {
+    display: flex;
+    gap: var(--space-xs);
+  }
+
+  .bullets__icon {
+    flex-shrink: 0;
+    width: var(--space-l);
+    height: var(--space-l);
+    color: var(--color-mint);
+  }
+
+  .bullets--dark .bullets__icon {
+    color: var(--color-mint-dark);
+  }
+
+  .bullets--light {
+    color: var(--color-white);
+  }
+</style>

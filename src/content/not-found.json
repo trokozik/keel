@@ -1,0 +1,9 @@
+{
+  "pageTitle": "Page not found — Keel",
+  "title": "404",
+  "cta": { "label": "Back to site", "href": "/" },
+  "image": {
+    "src": "../assets/statue-404.png",
+    "alt": "Classical statue of a bearded man holding an astrolabe with an outstretched hand"
+  }
+}

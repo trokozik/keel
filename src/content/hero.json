@@ -1,0 +1,24 @@
+{
+  "titleLight": "Know your",
+  "title": "cash position 90 days\u00a0out",
+  "subtitle": "Not 90 days\u00a0late.",
+  "cta": { "label": "Book a 20-min demo", "href": "#booking" },
+  "text": "Bank feeds, invoices, payroll and recurring costs — one live forecast, 90 days ahead.",
+  "image": {
+    "src": "../assets/statue.png",
+    "alt": "Classical statue of a bearded man holding an astrolabe"
+  },
+  "confidence": {
+    "title": "Forecast Confidance",
+    "value": "67%",
+    "label": "Confident",
+    "badge": "8.65%",
+    "legend": ["Confident", "Clear", "Reliable"]
+  },
+  "runway": {
+    "title": "Runway",
+    "value": "34 days",
+    "label": "days of runway",
+    "badge": "↓ 3"
+  }
+}

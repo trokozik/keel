@@ -1,0 +1,388 @@
+---
+import { getEntry } from 'astro:content';
+import Bullets from '../Bullets.astro';
+import Button from '../Button.astro';
+import Eyebrow from '../Eyebrow.astro';
+
+const { eyebrow, titleLight, title, text, card, feature } = (await getEntry('forecast', 'forecast'))!.data;
+---
+
+<section class="container forecast">
+  <div class="intro" data-reveal-group id="how-it-works">
+    <Eyebrow>{eyebrow}</Eyebrow>
+    <h2 class="intro__title" data-reveal-title><span class="intro__title-light">{titleLight}</span>{' ' + title}</h2>
+    <p class="intro__text">{text}</p>
+  </div>
+
+  <div class="forecast__row">
+    <div class="cash" data-reveal>
+      <div class="cash__bg"></div>
+      <p class="cash__title">{card.title}</p>
+      <p class="cash__amount">{card.amount}<span class="cash__cents">{card.cents}</span></p>
+      <span class="cash__arrow" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 18 18 6M8 6h10v10"></path>
+        </svg>
+      </span>
+
+      <ul class="kpis">
+        {
+          card.kpis.map(({ value, label, change, trend }) => (
+            <li class="kpi">
+              <p class="kpi__value">{value}</p>
+              {change && <span class:list={['kpi__change', `kpi__change--${trend}`]}>{change}</span>}
+              <p class="kpi__label">{label}</p>
+            </li>
+          ))
+        }
+      </ul>
+
+      <div class="cash__footer">
+        <span class="pill">
+          <svg class="pill__icon" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+            <path transform="translate(1 1)" d="M6.543.015a7 7 0 0 1 6.458 3.383V2a1 1 0 1 1 2 0v4a1 1 0 0 1-1 1h-4a1 1 0 1 1 0-2h1.582a5 5 0 1 0-.252 4.5 1 1 0 1 1 1.731 1A7 7 0 1 1 6.543.015Z"></path>
+          </svg>
+          {card.updated}
+        </span>
+        <span class="pill pill--light">{card.sync}</span>
+      </div>
+    </div>
+
+    <div class="feature" data-reveal>
+      <Eyebrow>{feature.eyebrow}</Eyebrow>
+      <h3 class="feature__title">{feature.title}</h3>
+      <p class="feature__text">{feature.text}</p>
+      <div class="feature__bullets">
+        <Bullets items={feature.bullets} />
+      </div>
+      <div class="feature__actions">
+        <Button href={feature.cta.href} ripple>{feature.cta.label}</Button>
+        <a class="feature__link" href={feature.link.href}>{feature.link.label}</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .forecast {
+    padding-top: var(--space-section);
+    color: var(--color-obsidian-light);
+  }
+
+  .intro {
+    text-align: center;
+  }
+
+  .intro__title {
+    margin-top: var(--space-2xs);
+    font-family: var(--font-heading);
+    font-size: var(--text-h3);
+    font-weight: var(--weight-medium);
+    line-height: var(--leading-h3);
+    letter-spacing: var(--tracking-h3);
+  }
+
+  .intro__title-light {
+    font-weight: var(--weight-light);
+  }
+
+  .feature__text {
+    margin-top: var(--space-m);
+  }
+
+  .intro__text {
+    margin-top: var(--space-2xl);
+  }
+
+  .intro__text,
+  .feature__text {
+    color: var(--color-text-muted);
+    font-size: var(--text-lg);
+    line-height: var(--leading-lg);
+  }
+
+  .forecast__row {
+    display: grid;
+    gap: var(--space-m);
+    margin-top: var(--space-section);
+  }
+
+  .cash {
+    position: relative;
+    isolation: isolate;
+    min-width: 0;
+    padding: var(--space-l) var(--space-m);
+  }
+
+  .cash__bg {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    overflow: hidden;
+    border-radius: var(--radius-card);
+    background: var(--color-grey-light);
+    opacity: 0.7;
+  }
+
+  /* Градієнт з Figma: повернутий еліпс 487×842 у правому нижньому куті картки 820×470 */
+  .cash__bg::before {
+    content: '';
+    position: absolute;
+    top: 105.3%;
+    left: 100.6%;
+    width: 118.8%;
+    aspect-ratio: 487 / 842;
+    background: radial-gradient(closest-side, var(--color-mint), var(--color-grey-light));
+    transform: translate(-50%, -50%) rotate(38.4deg);
+  }
+
+  .cash__title {
+    font-size: var(--text-amount-title);
+    font-weight: var(--weight-medium);
+    line-height: var(--leading-button);
+    letter-spacing: -0.02em;
+  }
+
+  .cash__amount {
+    font-size: var(--text-amount);
+    font-weight: var(--weight-medium);
+    line-height: var(--leading-h4);
+    letter-spacing: -0.02em;
+  }
+
+  .cash__cents {
+    color: color-mix(in srgb, var(--color-obsidian) 40%, transparent);
+  }
+
+  .cash__arrow {
+    position: absolute;
+    top: var(--space-l);
+    right: var(--space-m);
+    display: grid;
+    place-items: center;
+    width: clamp(var(--space-2xl), 3.9vw, calc(var(--space-2xl) + var(--space-xl)));
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--color-white);
+  }
+
+  .cash__arrow svg {
+    width: var(--space-l);
+  }
+
+  /* Чотири в ряд, а якщо місця менше за 36rem — два на два */
+  .kpis {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(clamp(23%, (36rem - 100%) * 1000, 40%), 1fr));
+    gap: var(--space-2xs);
+    margin: var(--space-m) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .kpi {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    padding: var(--space-s) clamp(var(--space-xs), 1.3vw, var(--space-l)) var(--space-2xl);
+    border: 1px solid transparent;
+    border-radius: var(--space-m);
+    background:
+      linear-gradient(var(--kpi-bg), var(--kpi-bg)) padding-box,
+      var(--gradient-outline) border-box;
+    --kpi-bg: var(--color-white);
+  }
+
+  .kpi:nth-child(even) {
+    --kpi-bg: var(--color-grey-light);
+  }
+
+  .kpi__value {
+    font-size: var(--text-h4);
+    font-weight: var(--weight-medium);
+    line-height: var(--leading-h4);
+    letter-spacing: var(--tracking-h4);
+  }
+
+  .kpi__change {
+    padding-inline: var(--space-xs);
+    border-radius: var(--space-m);
+    font-size: var(--text-subtitle);
+    line-height: var(--leading-lg);
+    white-space: nowrap;
+  }
+
+  .kpi__change--bad {
+    background: var(--color-red-light);
+    color: var(--color-red);
+  }
+
+  .kpi__change--good {
+    background: var(--color-mint);
+    color: var(--color-grey-dirty);
+  }
+
+  .kpi__label {
+    grid-column: 1 / -1;
+    color: var(--color-text-muted);
+    font-size: clamp(var(--text-subtitle), 0.94vw, var(--text-lg));
+    line-height: var(--leading-button);
+  }
+
+  .cash__footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-xs);
+    margin-top: var(--space-xl);
+  }
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
+    padding: var(--space-s);
+    border: 1px solid var(--color-white);
+    border-radius: var(--space-s);
+    background: var(--color-grey-light);
+    font-size: var(--text-subtitle);
+    line-height: var(--leading-h4);
+    letter-spacing: -0.02em;
+  }
+
+  .pill--light {
+    background: color-mix(in srgb, var(--color-white) 50%, transparent);
+  }
+
+  .pill__icon {
+    width: 1rem;
+  }
+
+  .feature__title {
+    margin-top: var(--space-2xs);
+    font-family: var(--font-heading);
+    font-size: var(--text-h4);
+    font-weight: var(--weight-medium);
+    line-height: var(--leading-h4);
+    letter-spacing: var(--tracking-h4);
+  }
+
+  .feature__bullets {
+    margin-top: var(--space-m);
+  }
+
+  .feature__bullets :global(.bullets) {
+    gap: var(--space-xs);
+    font-size: var(--text-lg);
+    letter-spacing: -0.03em;
+  }
+
+  .feature__bullets :global(.bullets__item) {
+    gap: var(--space-2xs);
+  }
+
+  .feature__bullets :global(.bullets__icon) {
+    color: var(--color-mint-dark);
+  }
+
+  /* На мобільному обидві кнопки на всю ширину, одна під одною */
+  .feature__actions {
+    display: grid;
+    gap: var(--space-2xs);
+    margin-top: var(--space-m);
+  }
+
+  .feature__actions :global(.button),
+  .feature__link {
+    justify-content: center;
+    padding: calc(var(--space-m) - 0.125rem) var(--space-m);
+    font-size: var(--text-input);
+    line-height: var(--leading-button);
+    letter-spacing: 0;
+  }
+
+  .feature__link {
+    color: var(--color-text-muted);
+    font-weight: var(--weight-medium);
+    text-align: center;
+    text-decoration: none;
+  }
+
+  .feature__link:hover {
+    text-decoration: underline;
+  }
+
+  /* Десктоп: картка 820 + проміжок 130 + текст 614 = 1564 */
+  @media (min-width: 48rem) {
+    .intro__title,
+    .intro__text,
+    .feature__title {
+      white-space: pre-line;
+    }
+
+    .forecast__row {
+      grid-template-columns: 820fr 614fr;
+      gap: 8.31%;
+      align-items: start;
+    }
+
+    .feature__title {
+      margin-top: var(--space-l);
+    }
+
+    .feature__text,
+    .feature__bullets,
+    .feature__actions {
+      margin-top: var(--space-2xl);
+    }
+
+    .feature__bullets :global(.bullets) {
+      gap: var(--space-m);
+      font-size: var(--text-item);
+      letter-spacing: inherit;
+    }
+
+    .feature__bullets :global(.bullets__item) {
+      gap: var(--space-xs);
+    }
+
+    .feature__bullets :global(.bullets__icon) {
+      color: var(--color-mint);
+    }
+
+    .feature__actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-l);
+    }
+
+    .feature__actions :global(.button) {
+      padding: var(--space-m) var(--space-xl);
+      font-size: var(--text-button);
+      letter-spacing: var(--tracking-button);
+    }
+
+    .feature__link {
+      padding: 0;
+      color: inherit;
+      font-size: var(--text-item);
+      font-weight: var(--weight-semibold);
+      line-height: var(--leading-item);
+    }
+
+    .cash {
+      padding: var(--space-xl) var(--space-2xl) var(--space-2xl);
+    }
+
+    .cash__arrow {
+      top: var(--space-2xl);
+      right: var(--space-2xl);
+    }
+
+    /* Показники виходять за правий край картки */
+    .kpis {
+      width: 115.5%;
+    }
+  }
+</style>

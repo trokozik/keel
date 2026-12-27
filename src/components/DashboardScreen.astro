@@ -1,0 +1,781 @@
+---
+import { Image } from 'astro:assets';
+import { getEntry } from 'astro:content';
+import { DOT_GAP, MARK, MARK_X, STICK_START, STICK_STEP, STICKS, trendAt } from '../scripts/market';
+
+// Десктопний дашборд. Усі розміри з Figma (екран 1564px) в одиницях --u, тож він масштабується як картинка.
+// Спільні з іншими блоками цифри й графіки беруться з їхніх файлів контенту
+const { screen, tiles } = (await getEntry('dashboard', 'dashboard'))!.data;
+const { card } = (await getEntry('forecast', 'forecast'))!.data;
+const { chart } = (await getEntry('health', 'health'))!.data;
+const { tools, confidence } = (await getEntry('advice', 'advice'))!.data;
+const { logo } = (await getEntry('header', 'header'))!.data;
+const { market } = tiles;
+
+const kpis = screen.kpis.map((label) => card.kpis.find((kpi) => kpi.label === label)!);
+
+// Індекс здоров'я: 146 стовпчиків на полі 824×218
+const BAR_STEP = 5.666;
+const BAR_SCALE = 218.1 / 358;
+const bars = chart.bands
+  .flatMap(({ tone, bars }) => bars.map((height) => ({ tone, height: height * BAR_SCALE })))
+  .map((bar, i) => ({ ...bar, x: (i * BAR_STEP).toFixed(1) }));
+
+// S&P 500: форма графіка спільна з його рухом у scripts/market.ts
+const sticks = Array.from({ length: STICKS }, (_, i) => {
+  const x = STICK_START + i * STICK_STEP;
+  return [x, ...trendAt(x)].map((v) => v.toFixed(1));
+});
+// Пари точок. Третя схована під позначкою, п'ята чекає за правим краєм
+const dots = [1, 2, 3, 4, 5].flatMap((n) =>
+  trendAt(n * DOT_GAP).map((y) => ({ x: n * DOT_GAP, y, opacity: n === 3 || n === 5 ? 0 : 1 })),
+);
+const [markTop, markBottom] = trendAt(MARK_X);
+
+// Дуги: кути в градусах, 180 = лівий край, 270 = верх
+const arc = (from: number, to: number) => {
+  const point = (deg: number) => {
+    const rad = (deg * Math.PI) / 180;
+    return `${(156 + 152.9 * Math.cos(rad)).toFixed(2)} ${(156 + 152.9 * Math.sin(rad)).toFixed(2)}`;
+  };
+  return `M${point(from)}A152.9 152.9 0 0 1 ${point(to)}`;
+};
+---
+
+<div class="screen" role="img" aria-label={screen.label} data-screen>
+  <Image class="logo" data-rise="head" src={logo.src} alt="" />
+
+  <div class="team">
+    {screen.team.map((src) => <Image class="avatar" data-rise="head" src={src} alt="" width={84} />)}
+    <span class="avatar avatar--more" data-rise="head">{screen.more}</span>
+  </div>
+  <span class="action action--manager" data-rise="head">
+    <svg class="plus" viewBox="0 0 13 13" stroke="currentColor" stroke-width="1.2"><path d="M6.5 0v13M0 6.5h13"></path></svg>
+    {screen.addManager}
+  </span>
+
+  <div class="tabs">
+    {screen.tabs.map((tab, i) => <span class:list={['tab', { 'tab--active': i === 0 }]} data-rise="head">{tab}</span>)}
+  </div>
+  <span class="bell" data-rise="head">
+    <svg class="bell__icon" viewBox="0 0 13.8553 17.3679" fill="none" stroke="currentColor" stroke-width="1.21">
+      <path d="M6.92812 0.605853C9.64357 0.606029 11.8451 2.80737 11.8451 5.52285V7.21333C11.8451 8.10213 12.4179 8.87952 12.8729 9.64301C13.112 10.0442 13.2493 10.5131 13.2494 11.0141C13.2494 12.3088 12.3248 13.4201 11.0424 13.598C9.76884 13.7746 8.17722 13.9525 6.92812 13.9525C5.67908 13.9525 4.08746 13.7746 2.81386 13.598C1.5313 13.4202 0.605853 12.3089 0.605853 11.0141C0.605938 10.513 0.743455 10.0441 0.982756 9.6429C1.43817 8.87943 2.01113 8.10196 2.01113 7.21298V5.52285C2.01117 2.80726 4.21252 0.605853 6.92812 0.605853Z"></path>
+      <path stroke-linecap="round" d="M8.6839 15.82C8.30636 16.3878 7.66079 16.7621 6.9278 16.7621C6.19482 16.7621 5.54924 16.3878 5.17171 15.82"></path>
+    </svg>
+  </span>
+  <Image class="user" data-rise="head" src={screen.user} alt="" width={84} />
+
+  <p class="cash-title">{[...card.title].map((char) => <span class="char" data-char="title">{char}</span>)}</p>
+  <p class="amount" data-amount>{[...card.amount].map((char) => <span class="char digit" data-digit={char}><span class="digit__value">{char}</span></span>)}<span class="amount__cents">{[...card.cents].map((char) => <span class="char digit" data-digit={char}><span class="digit__value">{char}</span></span>)}</span></p>
+  <span class="action action--scenario" data-rise="cash">
+    <svg class="plus" viewBox="0 0 13 13" stroke="currentColor" stroke-width="1.1"><path d="M6.5 0v13M0 6.5h13"></path></svg>
+    {screen.addScenario}
+  </span>
+
+  <div class="kpis">
+    {
+      kpis.map(({ value, label, change, trend }) => (
+        <div class="card kpi" data-card>
+          <p class="value">{[...value].map((char) => <span class="char" data-kpi-char>{char}</span>)}</p>
+          <p class="label">{label.split(' ').map((word) => <span class="char" data-kpi-word>{`${word} `}</span>)}</p>
+          {change && <span class:list={['change', `change--${trend}`]}>{change}</span>}
+        </div>
+      ))
+    }
+  </div>
+
+  <div class="card confidence" data-card>
+    <p class="question" data-rise="confidence">{confidence.question}</p>
+    <p class="value value--insight">{[...confidence.value].map((char) => <span class="char" data-char="confidence">{char}</span>)}</p>
+    <p class="label label--insight" data-rise="confidence">{confidence.label}</p>
+    <div class="steps">
+      <span class="step step--1" data-step></span>
+      <span class="step step--2" data-step></span>
+      <span class="step step--3" data-step></span>
+      <span class="step step--4" data-step></span>
+      <span class="steps__badge" data-mark>{confidence.badge}</span>
+    </div>
+    <div class="legend">
+      {confidence.legend.map((item) => <span class="legend__item" data-rise="confidence">{item}</span>)}
+    </div>
+  </div>
+
+  <div class="card tools" data-card>
+    <p class="question">{tools.question.split(' ').map((word) => <span class="char" data-tools-word>{`${word} `}</span>)}</p>
+    <div class="insight" data-tools-insight>
+      <p class="value">{[...tools.value].map((char) => <span class="char" data-char="tools">{char}</span>)}</p>
+      <p class="label">{tools.label}</p>
+    </div>
+    <svg class="gauge" data-gauge viewBox="0 0 312 158" fill="none" stroke-width="6.24">
+      <g data-gauge-content>
+        <path class="gauge__arc" d={arc(180, 201.6)}></path>
+        <path class="gauge__arc" d={arc(203.1, 257)}></path>
+        <path class="gauge__arc gauge__arc--accent" d={arc(258.7, 360.7)}></path>
+      </g>
+    </svg>
+    <div class="legend" data-tools-legend>
+      {tools.legend.map((item) => <span class="legend__item">{item}</span>)}
+    </div>
+  </div>
+
+  <div class="card health" data-card>
+    <p class="title" data-rise="health">{chart.title}</p>
+    <p class="label health__text" data-rise="health">{chart.text}</p>
+    <svg class="health__bars" data-bars viewBox="0 0 824 218.1">
+      {
+        bars.map(({ tone, height, x }) => (
+          <rect class={`bar bar--${tone}`} x={x} y={(218.1 - height).toFixed(1)} width="2.4" height={height.toFixed(1)} />
+        ))
+      }
+    </svg>
+    {
+      chart.points.map(({ value, label }) => (
+        <div class="point" data-point>
+          <span class="point__value">{value}</span>
+          <span class="point__label">{label}</span>
+        </div>
+      ))
+    }
+    <div class="axis">
+      {chart.bands.flatMap(({ tone, ticks }) => ticks.map((tick) => <span class={`tick tick--${tone}`} data-rise="axis">{tick}</span>))}
+    </div>
+  </div>
+
+  <div class="card market" data-card>
+    <p class="title" data-rise="market">{market.title}</p>
+    <p class="value market__value" data-rise="market">{market.value}</p>
+    <p class="label market__text" data-rise="market">{market.text}</p>
+    <span class="market__arrow" data-rise="market">
+      <svg viewBox="0 0 32.3 32.3" fill="none" stroke="currentColor" stroke-width="1.62" stroke-linecap="round" stroke-linejoin="round">
+        <path d="m12.1 20.2 8.1-8.1M12.1 12.1h8.1v8.1"></path>
+      </svg>
+    </span>
+    <svg class="market__chart" data-trend viewBox="0 0 555.3 118.6">
+      {sticks.map(([x, top, bottom]) => <line class="stick" x1={x} x2={x} y1={top} y2={bottom} />)}
+      <line class="active" x1={MARK_X} x2={MARK_X} y1={markTop - MARK.top} y2={markBottom + MARK.line}></line>
+      {dots.map(({ x, y, opacity }) => <circle class="dot" data-flow-dot cx={x} cy={y} r="2.45" opacity={opacity} />)}
+      <circle class="dot" data-mark-dot cx={MARK_X} cy={markTop - MARK.top} r="2.45"></circle>
+      <circle class="dot" data-mark-dot cx={MARK_X} cy={markBottom + MARK.bottom} r="2.45"></circle>
+    </svg>
+    <span class="market__badge" data-mark>{market.badge}</span>
+  </div>
+</div>
+
+<style>
+  /* Батько має бути контейнером (container-type: inline-size) */
+  .screen {
+    --u: calc(100cqw / 1564);
+    position: relative;
+    width: 100%;
+    height: calc(793 * var(--u));
+    border: calc(6.36 * var(--u)) solid var(--color-obsidian-light);
+    border-radius: calc(62.4 * var(--u));
+    background: var(--color-grey-bg);
+    color: var(--color-obsidian-light);
+    font-size: calc(12.9 * var(--u));
+    line-height: 1.366;
+    white-space: nowrap;
+  }
+
+  .screen > * {
+    position: absolute;
+  }
+
+  .logo {
+    top: calc(32 * var(--u));
+    left: calc(31 * var(--u));
+    width: calc(44.8 * var(--u));
+  }
+
+  .team {
+    top: calc(33.7 * var(--u));
+    left: calc(415.3 * var(--u));
+    display: flex;
+  }
+
+  .avatar {
+    flex-shrink: 0;
+    width: calc(42 * var(--u));
+    height: calc(42 * var(--u));
+    margin-right: calc(-11 * var(--u));
+    border: calc(1.21 * var(--u)) solid var(--color-grey-light);
+    border-radius: 50%;
+  }
+
+  .avatar--more {
+    display: grid;
+    place-items: center;
+    border: 0;
+    background: var(--color-obsidian-light);
+    color: var(--color-white);
+    font-size: calc(12.1 * var(--u));
+    font-weight: var(--weight-medium);
+  }
+
+  .action {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: calc(12.1 * var(--u));
+  }
+
+  .action--manager {
+    top: calc(32.3 * var(--u));
+    left: calc(564.7 * var(--u));
+    gap: calc(11.3 * var(--u));
+    width: calc(147 * var(--u));
+    height: calc(44.8 * var(--u));
+    background: var(--color-grey-light);
+    font-size: calc(13.7 * var(--u));
+    font-weight: var(--weight-semibold);
+    letter-spacing: -0.02em;
+  }
+
+  .action--scenario {
+    top: calc(221.3 * var(--u));
+    left: calc(749.6 * var(--u));
+    gap: calc(3.2 * var(--u));
+    width: calc(145.4 * var(--u));
+    height: calc(52.3 * var(--u));
+    background: var(--color-obsidian-light);
+    color: var(--color-white);
+    font-size: calc(14 * var(--u));
+    font-weight: var(--weight-medium);
+    letter-spacing: -0.01em;
+  }
+
+  .plus {
+    width: calc(12.9 * var(--u));
+  }
+
+  .action--scenario .plus {
+    width: calc(9.7 * var(--u));
+  }
+
+  .tabs {
+    top: calc(32.3 * var(--u));
+    left: calc(911.2 * var(--u));
+    display: flex;
+    gap: calc(2.4 * var(--u));
+  }
+
+  .tab {
+    display: grid;
+    place-items: center;
+    height: calc(44.5 * var(--u));
+    padding-inline: calc(20.2 * var(--u));
+    border-radius: calc(12.1 * var(--u));
+    background: var(--color-grey-light);
+    font-size: calc(12.1 * var(--u));
+    font-weight: var(--weight-medium);
+    letter-spacing: -0.02em;
+  }
+
+  .tab--active {
+    background: var(--color-obsidian-light);
+    color: var(--color-white);
+  }
+
+  .bell,
+  .user {
+    top: calc(33.9 * var(--u));
+    width: calc(40.4 * var(--u));
+    height: calc(40.4 * var(--u));
+    border-radius: calc(12.1 * var(--u));
+  }
+
+  .bell {
+    left: calc(1434.7 * var(--u));
+    display: grid;
+    place-items: center;
+    background: var(--color-grey-light);
+  }
+
+  .bell__icon {
+    width: calc(13.9 * var(--u));
+  }
+
+  .bell::after {
+    content: '';
+    position: absolute;
+    top: calc(8.9 * var(--u));
+    left: calc(19.4 * var(--u));
+    width: calc(10.5 * var(--u));
+    height: calc(10.5 * var(--u));
+    border: calc(1.6 * var(--u)) solid var(--color-grey-light);
+    border-radius: 50%;
+    background: var(--color-red);
+  }
+
+  .user {
+    left: calc(1478.3 * var(--u));
+  }
+
+  .cash-title {
+    top: calc(113.1 * var(--u));
+    left: calc(30.7 * var(--u));
+    font-size: calc(30.1 * var(--u));
+    line-height: 1.4;
+    letter-spacing: -0.02em;
+  }
+
+  .amount {
+    top: calc(138.9 * var(--u));
+    left: calc(30.7 * var(--u));
+    font-size: calc(121.2 * var(--u));
+    font-weight: var(--weight-medium);
+    letter-spacing: -0.02em;
+  }
+
+  /* Ширину цифри завжди тримає невидимий кінцевий знак, тож під час рахунку сума не рухається */
+  .digit {
+    position: relative;
+  }
+
+  .digit::before {
+    content: attr(data-digit);
+    visibility: hidden;
+  }
+
+  .digit__value {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    justify-content: center;
+  }
+
+  .amount__cents {
+    color: var(--color-mist-dark);
+  }
+
+  .card {
+    border-radius: calc(24.2 * var(--u));
+    background: var(--color-grey-light);
+  }
+
+  .card > * {
+    position: absolute;
+  }
+
+  .title {
+    font-size: calc(19.4 * var(--u));
+    font-weight: var(--weight-medium);
+  }
+
+  .value {
+    font-size: calc(38.8 * var(--u));
+    font-weight: var(--weight-medium);
+    letter-spacing: -0.031em;
+  }
+
+  /* Окремий блок на кожен знак або слово, щоб вони з'являлися по черзі */
+  .char {
+    display: inline-block;
+    white-space: pre;
+  }
+
+  .label {
+    color: var(--color-text-muted);
+  }
+
+  .kpis {
+    top: calc(316.7 * var(--u));
+    left: calc(32.3 * var(--u));
+    display: flex;
+    gap: calc(3.2 * var(--u));
+  }
+
+  .kpi {
+    position: relative;
+    width: calc(216.5 * var(--u));
+    height: calc(109.1 * var(--u));
+    border-radius: calc(19.4 * var(--u));
+  }
+
+  .kpi .value {
+    top: calc(12.2 * var(--u));
+    left: calc(25.9 * var(--u));
+  }
+
+  .kpi .label {
+    top: calc(65.2 * var(--u));
+    left: calc(25.9 * var(--u));
+  }
+
+  .change {
+    top: calc(25.9 * var(--u));
+    right: calc(25.9 * var(--u));
+    padding: calc(3.2 * var(--u)) calc(7.3 * var(--u));
+    border-radius: calc(16.2 * var(--u));
+    font-size: calc(11.3 * var(--u));
+    line-height: 1.3;
+  }
+
+  .change--bad {
+    background: var(--color-red-light);
+    color: var(--color-red);
+  }
+
+  .change--good {
+    background: var(--color-mint);
+    color: var(--color-text-muted);
+  }
+
+  .confidence,
+  .tools {
+    top: calc(122.8 * var(--u));
+    width: calc(301.3 * var(--u));
+    height: calc(301.3 * var(--u));
+  }
+
+  .confidence {
+    left: calc(911.2 * var(--u));
+  }
+
+  .tools {
+    left: calc(1215.8 * var(--u));
+    background: var(--color-obsidian-light);
+    color: var(--color-white);
+  }
+
+  .question {
+    top: calc(25.8 * var(--u));
+    left: calc(25.9 * var(--u));
+    width: calc(249.6 * var(--u));
+    color: var(--color-text-muted);
+    font-size: calc(11.3 * var(--u));
+    line-height: 1.35;
+    white-space: normal;
+  }
+
+  .tools .question {
+    color: var(--color-mist);
+  }
+
+  .value--insight,
+  .insight {
+    top: calc(59.9 * var(--u));
+    left: calc(25.9 * var(--u));
+  }
+
+  .label--insight {
+    top: calc(112.9 * var(--u));
+    left: calc(25.9 * var(--u));
+  }
+
+  .tools .label {
+    color: var(--color-mist-dark);
+  }
+
+  .steps {
+    top: calc(134.9 * var(--u));
+    left: calc(25.8 * var(--u));
+    width: calc(249.7 * var(--u));
+    height: calc(144.7 * var(--u));
+  }
+
+  .step {
+    position: absolute;
+    border-top: calc(4 * var(--u)) solid var(--step-color);
+  }
+
+  .step::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--step-gradient);
+    opacity: 0.5;
+  }
+
+  .step--1,
+  .step--2 {
+    --step-color: var(--color-white);
+    --step-gradient: var(--gradient-white);
+  }
+
+  .step--1 {
+    top: calc(38.8 * var(--u));
+    left: 0;
+    width: calc(60.6 * var(--u));
+    height: calc(105.8 * var(--u));
+  }
+
+  .step--2 {
+    top: calc(58.2 * var(--u));
+    left: calc(60.6 * var(--u));
+    width: calc(76.8 * var(--u));
+    height: calc(67 * var(--u));
+  }
+
+  .step--3 {
+    --step-color: var(--color-mint);
+    --step-gradient: var(--gradient-green);
+    top: calc(10.5 * var(--u));
+    left: calc(137.4 * var(--u));
+    width: calc(64.6 * var(--u));
+    height: calc(96.1 * var(--u));
+  }
+
+  .step--4 {
+    --step-color: var(--color-mist);
+    --step-gradient: var(--gradient-grey);
+    top: calc(77.5 * var(--u));
+    left: calc(202 * var(--u));
+    width: calc(47.7 * var(--u));
+    height: calc(34.7 * var(--u));
+  }
+
+  .steps__badge {
+    position: absolute;
+    top: 0;
+    left: calc(148.7 * var(--u));
+    display: grid;
+    place-items: center;
+    width: calc(42.8 * var(--u));
+    height: calc(21.1 * var(--u));
+    border-radius: calc(16.2 * var(--u));
+    background: var(--color-mint);
+    font-size: calc(9.7 * var(--u));
+    font-weight: var(--weight-medium);
+    letter-spacing: -0.05em;
+  }
+
+  .legend {
+    top: calc(263.3 * var(--u));
+    left: calc(24.2 * var(--u));
+    display: flex;
+    justify-content: space-between;
+    width: calc(252.8 * var(--u));
+    color: var(--color-text-muted);
+    font-size: calc(8.9 * var(--u));
+    line-height: 1.35;
+  }
+
+  .tools .legend {
+    width: calc(241.4 * var(--u));
+    color: var(--color-mist-dark);
+  }
+
+  .legend__item {
+    display: flex;
+    align-items: center;
+    gap: calc(4 * var(--u));
+  }
+
+  .legend__item::before {
+    content: '';
+    width: calc(6.5 * var(--u));
+    height: calc(6.5 * var(--u));
+    border-radius: 50%;
+    background: var(--color-mist);
+  }
+
+  .legend__item:first-child::before {
+    background: var(--color-mint);
+  }
+
+  .confidence .legend__item:nth-child(2)::before {
+    background: var(--color-white);
+  }
+
+  .gauge {
+    top: calc(134 * var(--u));
+    left: calc(25.8 * var(--u));
+    width: calc(238.3 * var(--u));
+  }
+
+  .gauge__arc {
+    stroke: var(--color-mist);
+  }
+
+  .gauge__arc--accent {
+    stroke: var(--color-mint);
+  }
+
+  .health,
+  .market {
+    top: calc(428.9 * var(--u));
+    height: calc(320 * var(--u));
+  }
+
+  .health {
+    left: calc(32.3 * var(--u));
+    width: calc(875.7 * var(--u));
+  }
+
+  .health .title {
+    top: calc(19.2 * var(--u));
+    left: calc(25.9 * var(--u));
+  }
+
+  .health__text {
+    top: calc(49.9 * var(--u));
+    left: calc(25.9 * var(--u));
+  }
+
+  .health__bars {
+    top: calc(39.6 * var(--u));
+    left: calc(25.9 * var(--u));
+    width: calc(824 * var(--u));
+    height: calc(218.1 * var(--u));
+  }
+
+  .bar--low {
+    fill: var(--color-mist);
+  }
+
+  .bar--mid {
+    fill: var(--color-mist-dark);
+  }
+
+  .bar--high {
+    fill: var(--color-mint);
+  }
+
+  .point {
+    display: grid;
+    padding: calc(12.1 * var(--u)) calc(16.1 * var(--u));
+    border-radius: calc(9.7 * var(--u));
+    background: color-mix(in srgb, var(--color-white) 60%, transparent);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(calc(6.5 * var(--u)));
+  }
+
+  .point__value {
+    font-size: calc(19.4 * var(--u));
+  }
+
+  .point__label {
+    color: var(--color-text-muted);
+    font-size: calc(11.3 * var(--u));
+    letter-spacing: -0.01em;
+  }
+
+  /* Підказки — єдині div у картці перед віссю, тож nth-of-type рахує лише їх */
+  .point:nth-of-type(1) {
+    top: calc(122 * var(--u));
+    left: calc(130.1 * var(--u));
+  }
+
+  .point:nth-of-type(2) {
+    top: calc(130.9 * var(--u));
+    left: calc(266.6 * var(--u));
+  }
+
+  .point:nth-of-type(3) {
+    top: calc(120.4 * var(--u));
+    left: calc(441.1 * var(--u));
+  }
+
+  .point:nth-of-type(4) {
+    top: calc(38 * var(--u));
+    left: calc(605.9 * var(--u));
+    background: color-mix(in srgb, var(--color-white) 80%, transparent);
+  }
+
+  .point:nth-of-type(5) {
+    top: calc(78.4 * var(--u));
+    left: calc(735.1 * var(--u));
+  }
+
+  .axis {
+    top: calc(274.6 * var(--u));
+    left: calc(25.9 * var(--u));
+    display: flex;
+    justify-content: space-between;
+    width: calc(824 * var(--u));
+  }
+
+  .tick {
+    padding: calc(3.2 * var(--u)) calc(13.7 * var(--u));
+    border-radius: calc(16.2 * var(--u));
+    font-size: calc(9.7 * var(--u));
+    font-weight: var(--weight-medium);
+    letter-spacing: -0.05em;
+  }
+
+  .tick--low {
+    background: var(--color-mist);
+  }
+
+  .tick--mid {
+    background: var(--color-white);
+  }
+
+  .tick--high {
+    background: var(--color-mint);
+  }
+
+  .market {
+    left: calc(911.2 * var(--u));
+    width: calc(607.5 * var(--u));
+  }
+
+  .market .title,
+  .market__value,
+  .market__text {
+    left: calc(25.9 * var(--u));
+  }
+
+  .market .title {
+    top: calc(25.9 * var(--u));
+  }
+
+  .market__value {
+    top: calc(51.9 * var(--u));
+    /* Ціна змінюється: цифри однакової ширини, щоб вона не дрижала */
+    font-variant-numeric: tabular-nums;
+  }
+
+  .market__text {
+    top: calc(108.9 * var(--u));
+  }
+
+  .market__arrow {
+    top: calc(25.5 * var(--u));
+    left: calc(549.3 * var(--u));
+    width: calc(32.3 * var(--u));
+    height: calc(32.3 * var(--u));
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 calc(0.81 * var(--u)) currentColor;
+    color: var(--color-mist-dark);
+  }
+
+  .market__arrow svg {
+    display: block;
+  }
+
+  .market__chart {
+    top: calc(151.9 * var(--u));
+    left: calc(26.4 * var(--u));
+    width: calc(555.3 * var(--u));
+    overflow: visible;
+  }
+
+  .stick {
+    stroke: var(--color-mist);
+    stroke-width: 1.6;
+  }
+
+  .active {
+    stroke: var(--color-obsidian-light);
+    stroke-width: 0.82;
+  }
+
+  .dot {
+    fill: var(--color-obsidian-light);
+  }
+
+  .market__badge {
+    top: calc(206.3 * var(--u));
+    left: calc(359.2 * var(--u));
+    display: grid;
+    place-items: center;
+    width: calc(75.8 * var(--u));
+    height: calc(36.2 * var(--u));
+    border-radius: calc(18.1 * var(--u));
+    background: var(--color-mint);
+    font-size: calc(13.2 * var(--u));
+    font-variant-numeric: tabular-nums;
+  }
+</style>

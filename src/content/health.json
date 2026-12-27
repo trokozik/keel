@@ -1,0 +1,59 @@
+{
+  "eyebrow": "Health score",
+  "titleLight": "One score",
+  "title": "the whole team\ncan act\u00a0on",
+  "bullets": [
+    "Five bands from Critical to Excellent —\u00a0no\u00a0ambiguity",
+    "Benchmarked against 2,400 companies of your size",
+    "Board-ready export, one click, every\u00a0month"
+  ],
+  "image": {
+    "src": "../assets/sphere.png",
+    "alt": "Antique armillary sphere"
+  },
+  "text": "Liquidity, spend discipline, receivables and revenue stability, scored 0–100 every month. You see the band you are in, the trend, and the single lever that moves the number most.",
+  "chart": {
+    "title": "Financial health score",
+    "text": "Liquidity, spend, receivables and revenue stability over 12 months",
+    "status": "Score 77 · Strong · up 6 points since May",
+    "points": [
+      {
+        "value": "11%",
+        "label": "Critical"
+      },
+      {
+        "value": "37%",
+        "label": "Fragile"
+      },
+      {
+        "value": "56%",
+        "label": "Stable"
+      },
+      {
+        "value": "77%",
+        "label": "Strong"
+      },
+      {
+        "value": "97%",
+        "label": "Excellent"
+      }
+    ],
+    "bands": [
+      {
+        "tone": "low",
+        "ticks": ["0", "10", "20", "30", "40"],
+        "bars": [126, 119, 105, 104, 117, 126, 118, 99, 91, 99, 110, 106, 91, 86, 101, 196, 191, 164, 142, 136, 145, 147, 141, 136, 150, 169, 173, 152, 124, 112, 78, 94, 94, 90, 99, 123, 142, 141, 128, 123, 132, 141, 130, 106, 105, 122, 145, 152, 144, 135, 140, 147, 137, 112, 87, 82, 91, 95, 90, 88, 106, 140, 164, 169, 165, 167, 194]
+      },
+      {
+        "tone": "mid",
+        "ticks": ["50", "60", "70"],
+        "bars": [197, 181, 151, 132, 133, 140, 132, 119, 118, 136, 158, 163, 152, 142, 130, 135, 126, 104, 83, 85, 99, 108, 104, 99, 114, 141, 159, 158, 147, 146, 155, 155, 135, 105, 86, 85, 154, 168]
+      },
+      {
+        "tone": "high",
+        "ticks": ["80", "90", "100"],
+        "bars": [168, 172, 185, 194, 182, 158, 141, 358, 167, 180, 176, 173, 214, 202, 169, 131, 118, 142, 187, 210, 195, 156, 128, 133, 160, 188, 206, 183, 200, 202, 182, 147, 127, 133, 155, 167, 167, 167, 172, 173, 154]
+      }
+    ]
+  }
+}

@@ -1,0 +1,263 @@
+---
+import { Image } from 'astro:assets';
+import { getEntry } from 'astro:content';
+import Button from '../Button.astro';
+import MobileMenu from '../MobileMenu.astro';
+
+const { logo, navLabel, menuLabel, nav, login, cta } = (await getEntry('header', 'header'))!.data;
+---
+
+<header class="header">
+  <a class="header__logo" href={logo.href}>
+    <Image class="header__mark" src={logo.src} alt={logo.alt} loading="eager" />
+  </a>
+
+  <button class="header__toggle" type="button" popovertarget="menu" aria-label={menuLabel}>
+    <svg class="header__icon" viewBox="0 0 29 29" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
+      <path d="M3.625 7.25h21.75M3.625 14.5h21.75M3.625 21.75h21.75" />
+    </svg>
+  </button>
+
+  <nav class="nav" aria-label={navLabel}>
+    {
+      nav.map(({ label, href, active }) => (
+        <a class="nav__link" href={href} aria-current={active ? 'true' : undefined}>
+          {label}
+        </a>
+      ))
+    }
+  </nav>
+
+  <div class="header__actions">
+    <a class="header__login" href={login.href}>{login.label}</a>
+    <Button href={cta.href} ripple>{cta.label}</Button>
+  </div>
+</header>
+
+<MobileMenu />
+
+<script>
+  const header = document.querySelector<HTMLElement>('.header')!;
+  // Ті самі пункти є в header і в мобільному меню
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('.nav__link, .menu__link')];
+  const targets = [...new Set(links.map(({ hash }) => hash))]
+    .map((hash) => ({ hash, section: hash && document.querySelector(hash) }))
+    .filter((item): item is { hash: string; section: Element } => Boolean(item.section));
+
+  // Що лежить під елементом хедера: темна поверхня чи світла картка на ній
+  const DARK = '.timing__bg, .footer, .plan--featured, .insight--tools, .card--runway';
+  const LIGHT = '.invoices';
+  const adaptive = header.querySelectorAll('.header__logo, .header__toggle, .header__login, .nav');
+  const isDarkAt = (x: number, y: number) =>
+    Boolean(
+      document
+        .elementsFromPoint(x, y)
+        .find((under) => under.matches(`${DARK}, ${LIGHT}`))
+        ?.matches(DARK),
+    );
+  // Колір міняється, лише коли верх і низ елемента вже на однаковому тлі: на межі блоків він не блимає
+  const updateColor = (el: Element) => {
+    const { left, top, width, bottom } = el.getBoundingClientRect();
+    const x = left + width / 2;
+    const dark = isDarkAt(x, top);
+    if (dark === isDarkAt(x, bottom)) el.toggleAttribute('data-on-dark', dark);
+  };
+
+  let queued = false;
+  const update = () => {
+    queued = false;
+    header.toggleAttribute('data-scrolled', scrollY > 10);
+    adaptive.forEach(updateColor);
+    // Активний пункт: останній блок, що дійшов до верхньої третини екрана
+    const current = targets.findLast(({ section }) => section.getBoundingClientRect().top < innerHeight / 3);
+    links.forEach((link) => {
+      if (link.hash === (current ?? targets[0])?.hash) link.setAttribute('aria-current', 'true');
+      else link.removeAttribute('aria-current');
+    });
+  };
+
+  const queueUpdate = () => {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(update);
+  };
+  addEventListener('scroll', queueUpdate, { passive: true });
+  addEventListener('resize', queueUpdate);
+  update();
+</script>
+
+<style>
+  /* Закріплений на тій самій висоті, що й верхній рядок MobileMenu: логотип і кнопка не стрибають */
+  .header {
+    position: sticky;
+    z-index: 10;
+    top: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: calc(-1 * var(--space-xs));
+    padding: var(--page-gutter) var(--page-gutter) var(--space-xs);
+    /* Фону немає, тож порожні місця не перекривають сторінку для кліків */
+    pointer-events: none;
+  }
+
+  .header > * {
+    pointer-events: auto;
+  }
+
+  .header__logo {
+    display: flex;
+  }
+
+  .header__mark {
+    width: 2.25rem;
+    height: auto;
+  }
+
+  /* Від'ємний відступ прибирає порожнє поле всередині іконки */
+  .header__toggle {
+    display: flex;
+    margin: 0 -0.15rem 0 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--color-obsidian);
+    cursor: pointer;
+  }
+
+  .header__icon {
+    width: 1.8125rem;
+    height: 1.8125rem;
+  }
+
+  /* На мобільному замість них MobileMenu */
+  .nav,
+  .header__actions {
+    display: none;
+  }
+
+  .nav__link,
+  .header__login {
+    font-size: var(--text-button);
+    font-weight: var(--weight-medium);
+    line-height: var(--leading-button);
+    letter-spacing: var(--tracking-button);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .nav__link {
+    padding: var(--space-s) var(--space-xs);
+    border-radius: var(--space-xs);
+    color: var(--color-grey-dirty);
+    transition: color 0.25s;
+  }
+
+  .nav__link:hover {
+    color: var(--color-obsidian);
+  }
+
+  .nav__link[aria-current] {
+    background: var(--color-grey-light);
+    color: var(--color-obsidian-light);
+  }
+
+  .header__login {
+    color: var(--color-obsidian-light);
+  }
+
+  .header__login:hover {
+    color: var(--color-mint-dark);
+  }
+
+  /* Плавна зміна кольору; окремий шар, щоб текст не перемальовувався на кожному кадрі скролу */
+  .header__logo,
+  .header__toggle,
+  .header__login {
+    transition:
+      color 0.25s,
+      filter 0.25s;
+    will-change: transform;
+  }
+
+  /* Над темними блоками */
+  .header__login[data-on-dark],
+  .header__toggle[data-on-dark] {
+    color: var(--color-white);
+  }
+
+  .header__login[data-on-dark]:hover {
+    color: var(--color-mint);
+  }
+
+  .header__logo[data-on-dark] {
+    filter: brightness(0) invert(1);
+  }
+
+  /* Десктоп: header лежить поверх Hero */
+  @media (min-width: 48rem) {
+    .header {
+      position: fixed;
+      top: 0;
+      right: 0;
+      left: 0;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 0;
+      max-width: var(--page-width);
+      margin-inline: auto;
+      /* Від країв сірого блока: зверху й збоку однаково. Логотип нижчий за кнопку
+         на 0.52rem з кожного боку, тому ліворуч додаємо стільки ж */
+      --header-inset: clamp(var(--space-xs), 1.77vw, var(--space-xl));
+      padding: calc(var(--space-m) + var(--header-inset)) calc(var(--space-m) + var(--header-inset)) var(--space-xs)
+        calc(var(--space-m) + var(--header-inset) + 0.52rem);
+      transition: padding-top 0.2s;
+    }
+
+    .header[data-scrolled] {
+      padding-top: var(--space-xs);
+    }
+
+    .header__logo {
+      justify-self: start;
+    }
+
+    .header__mark {
+      width: 3rem;
+    }
+
+    .header__toggle {
+      display: none;
+    }
+
+    .nav {
+      display: flex;
+      padding: var(--space-2xs);
+      border: 1px solid var(--color-mist);
+      border-radius: var(--space-s);
+      background: transparent;
+      -webkit-backdrop-filter: blur(20px);
+      backdrop-filter: blur(var(--space-m));
+    }
+
+    /* Над темними блоками пункти білі; активний лишається темним на світлому фоні */
+    .nav[data-on-dark] .nav__link:not([aria-current]) {
+      color: var(--color-white);
+    }
+
+    .nav[data-on-dark] .nav__link:not([aria-current]):hover {
+      color: var(--color-mint);
+    }
+
+    .nav__link {
+      padding-inline: clamp(var(--space-xs), 2.6vw - 1rem, var(--space-xl));
+    }
+
+    .header__actions {
+      display: flex;
+      align-items: center;
+      justify-self: end;
+      gap: clamp(var(--space-xs), 1.77vw, var(--space-xl));
+    }
+  }
+</style>

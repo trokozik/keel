@@ -1,0 +1,130 @@
+---
+import { Image } from 'astro:assets';
+import { getEntry } from 'astro:content';
+import Button from '../Button.astro';
+
+const { title, cta, image } = (await getEntry('not-found', 'not-found'))!.data;
+const { logo } = (await getEntry('header', 'header'))!.data;
+---
+
+<section class="missing">
+  <div class="missing__frame">
+    <div class="missing__copy" data-reveal>
+      <a class="missing__logo" href="/">
+        <Image class="missing__mark" src={logo.src} alt={logo.alt} loading="eager" />
+      </a>
+      <h1 class="missing__title">{title}</h1>
+      <Button href={cta.href}>{cta.label}</Button>
+    </div>
+    <div class="missing__visual" data-reveal>
+      <Image
+        class="missing__image"
+        src={image.src}
+        alt={image.alt}
+        widths={[600, 1131, 2262]}
+        sizes="(min-width: 48rem) 59vw, 115vw"
+        loading="eager"
+        fetchpriority="high"
+      />
+    </div>
+  </div>
+</section>
+
+<style>
+  /* Розміри цифр і статуї в cqw: частка від ширини сторінки, як у макеті 1920px */
+  .missing {
+    container-type: inline-size;
+    max-width: var(--page-width);
+    margin-inline: auto;
+  }
+
+  .missing__frame {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    min-height: 100svh;
+    overflow: hidden;
+    /* У макеті зелений стає повним аж за нижнім краєм, тому внизу він м'який */
+    background: linear-gradient(to bottom, transparent 27.3%, var(--color-mint) 144.8%) var(--color-grey-bg);
+    color: var(--color-obsidian-light);
+  }
+
+  .missing__copy {
+    padding: var(--space-m) var(--space-m) 0;
+  }
+
+  .missing__logo {
+    display: block;
+    width: fit-content;
+  }
+
+  .missing__mark {
+    width: 2.25rem;
+    height: auto;
+  }
+
+  /* Від'ємний відступ прибирає порожнє поле ліворуч від першої цифри */
+  .missing__title {
+    margin: var(--space-m) 0 var(--space-m) -0.05em;
+    font-family: var(--font-heading);
+    font-size: 55cqw;
+    font-weight: var(--weight-medium);
+    line-height: 0.92;
+    letter-spacing: -0.061em;
+    white-space: nowrap;
+  }
+
+  /* Статуя стоїть на нижньому краї; на низьких екранах обрізається знизу */
+  .missing__visual {
+    position: relative;
+    flex: 1 0 70cqw;
+    margin-top: var(--space-m);
+    pointer-events: none;
+  }
+
+  .missing__image {
+    --image-width: 115cqw;
+    position: absolute;
+    top: max(0px, 100% - var(--image-width) * 0.989);
+    left: 0;
+    width: var(--image-width);
+    max-width: none;
+    height: auto;
+  }
+
+  @media (min-width: 48rem) {
+    .missing__frame {
+      min-height: calc(100vh - var(--space-m));
+      min-height: calc(100svh - var(--space-m));
+      margin: var(--space-m) var(--space-m) 0;
+      border-radius: var(--space-m) var(--space-m) 0 0;
+    }
+
+    /* 70px від лівого краю сторінки й 64px від верху, як у макеті */
+    .missing__copy {
+      padding: 2.29cqw 2.6cqw var(--space-2xl);
+    }
+
+    .missing__mark {
+      width: 3rem;
+    }
+
+    .missing__title {
+      margin-block: -0.78cqw 1.3cqw;
+      font-size: 29.4cqw;
+    }
+
+    .missing__visual {
+      position: absolute;
+      inset: 0;
+      margin: 0;
+    }
+
+    .missing__image {
+      --image-width: 58.9cqw;
+      top: max(11.35cqw, 100% - var(--image-width) * 0.989);
+      left: calc(45.36cqw - var(--space-m));
+    }
+  }
+</style>

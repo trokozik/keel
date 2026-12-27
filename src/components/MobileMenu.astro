@@ -1,0 +1,464 @@
+---
+import { Image } from 'astro:assets';
+import { getEntry } from 'astro:content';
+import Button from './Button.astro';
+
+// Пункти й кнопки ті самі, що в хедері; колонки, підписка й соцмережі — що у футері
+const { logo, nav, login, cta } = (await getEntry('header', 'header'))!.data;
+const { label, close } = (await getEntry('menu', 'menu'))!.data;
+const { columns, newsletter, social, legal } = (await getEntry('footer', 'footer'))!.data;
+---
+
+<div class="menu" id="menu" popover role="dialog" aria-label={label}>
+  <div class="menu__scroll">
+    <div class="menu__top">
+      <div class="menu__bar">
+        <a class="menu__home" href={logo.href}>
+          <Image class="menu__logo" src={logo.src} alt={logo.alt} />
+        </a>
+        <button
+          class="menu__close"
+          type="button"
+          popovertarget="menu"
+          popovertargetaction="hide"
+          aria-label={close}
+        >
+          <svg class="menu__close-icon" viewBox="0 0 29 29" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
+            <path class="menu__line menu__line--top" d="M3.625 7.25h21.75" />
+            <path class="menu__line menu__line--middle" d="M3.625 14.5h21.75" />
+            <path class="menu__line menu__line--bottom" d="M3.625 21.75h21.75" />
+          </svg>
+        </button>
+      </div>
+
+      <nav class="menu__nav" aria-label={label}>
+        {
+          nav.map(({ label, href, active }) => (
+            <a class="menu__link" href={href} aria-current={active ? 'true' : undefined}>
+              {label}
+            </a>
+          ))
+        }
+      </nav>
+    </div>
+
+    <div class="menu__columns">
+      {
+        columns.map(({ title, links }) => (
+          <div class="menu__column">
+            <h2 class="menu__label">{title}</h2>
+            <ul class="menu__links">
+              {links.map(({ label, href }) => (
+                <li>
+                  <a class="menu__sublink" href={href}>
+                    {label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))
+      }
+    </div>
+
+    <form class="signup">
+      <label class="menu__label" for="menu-email">{newsletter.label}</label>
+      <div class="signup__field">
+        <input
+          class="signup__input"
+          id="menu-email"
+          type="email"
+          autocomplete="email"
+          placeholder={newsletter.placeholder}
+          required
+        />
+        <button class="signup__submit" type="submit" aria-label={newsletter.submit}>
+          <svg class="signup__icon" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+            <path d="M12.1675 13.9898C12.3883 13.9898 12.6001 13.9021 12.7562 13.7459C12.9123 13.5898 13 13.3781 13 13.1573V4.83248C13 4.61169 12.9123 4.39995 12.7562 4.24383C12.6001 4.08771 12.3883 4 12.1675 4H3.84271C3.62192 4 3.41018 4.08771 3.25406 4.24383C3.09794 4.39995 3.01023 4.61169 3.01023 4.83248C3.01023 5.05327 3.09794 5.26501 3.25406 5.42113C3.41018 5.57725 3.62192 5.66496 3.84271 5.66496H10.1579L3.25415 12.5687C3.17464 12.6455 3.11122 12.7374 3.06759 12.8389C3.02396 12.9405 3.00099 13.0497 3.00003 13.1603C2.99907 13.2708 3.02013 13.3804 3.06199 13.4828C3.10385 13.5851 3.16566 13.678 3.24383 13.7562C3.32199 13.8343 3.41494 13.8962 3.51725 13.938C3.61956 13.9799 3.72918 14.0009 3.83971 14C3.95025 13.999 4.05949 13.976 4.16105 13.9324C4.26262 13.8888 4.35448 13.8254 4.43127 13.7459L11.335 6.84209V13.1573C11.335 13.3781 11.4227 13.5898 11.5789 13.7459C11.735 13.9021 11.9467 13.9898 12.1675 13.9898Z" />
+          </svg>
+        </button>
+      </div>
+    </form>
+
+    <ul class="menu__social">
+      {
+        social.map(({ src, alt, href }) => (
+          <li>
+            <a
+              class="menu__social-link"
+              href={href}
+              aria-label={alt}
+              style={`--icon: url("${src.src}")`}
+            />
+          </li>
+        ))
+      }
+    </ul>
+    <p class="menu__legal">{legal}</p>
+  </div>
+
+  <div class="menu__actions">
+    <a class="menu__login" href={login.href}>{login.label}</a>
+    <Button href={cta.href} ripple>{cta.label}</Button>
+  </div>
+</div>
+
+<script>
+  const menu = document.querySelector<HTMLElement>('#menu');
+  // Після переходу за посиланням меню закривається
+  menu?.addEventListener('click', ({ target }) => {
+    if (target instanceof Element && target.closest('a')) menu.hidePopover();
+  });
+  // Сервіс розсилки ще не підключено, як і у футері
+  menu?.querySelector('form')?.addEventListener('submit', (event) => event.preventDefault());
+</script>
+
+<style>
+  /* Popover: відкривається й закривається без JS */
+  .menu {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    background: var(--color-white);
+    color: var(--color-obsidian);
+    /* Шторка опускається від верхнього краю. Логотип і хрестик не рухаються, бо стоять там, де й у хедері */
+    clip-path: inset(0 0 100% 0);
+    transition:
+      clip-path 0.45s var(--ease-menu),
+      display 0.45s allow-discrete,
+      overlay 0.45s allow-discrete;
+    --ease-menu: cubic-bezier(0.5, 0, 0, 1);
+  }
+
+  .menu:popover-open {
+    clip-path: inset(0);
+    transition-duration: 0.7s;
+  }
+
+  /* Вміст опускається разом зі шторкою */
+  .menu__nav,
+  .menu__columns {
+    transform: translateY(-3rem);
+    transition: transform 0.7s var(--ease-menu);
+  }
+
+  .menu:popover-open :is(.menu__nav, .menu__columns) {
+    transform: none;
+  }
+
+  /* Іконка лежить точно на бургері з хедера: три риски складаються в хрестик, а при закритті розходяться назад.
+     Закриття коротше, щоб бургер був готовий, коли шторка дійде до верху */
+  .menu__line {
+    transform-box: view-box;
+    transition:
+      transform 0.28s var(--ease-menu),
+      opacity 0.28s var(--ease-menu);
+  }
+
+  .menu__line--top {
+    transform-origin: 14.5px 7.25px;
+  }
+
+  .menu__line--middle {
+    transform-origin: 14.5px 14.5px;
+  }
+
+  .menu__line--bottom {
+    transform-origin: 14.5px 21.75px;
+  }
+
+  .menu:popover-open .menu__line {
+    transition-duration: 0.5s;
+    transition-delay: 0.12s;
+  }
+
+  .menu:popover-open .menu__line--top {
+    transform: translateY(7.25px) rotate(45deg);
+  }
+
+  .menu:popover-open .menu__line--middle {
+    opacity: 0;
+    transform: scaleX(0);
+  }
+
+  .menu:popover-open .menu__line--bottom {
+    transform: translateY(-7.25px) rotate(-45deg);
+  }
+
+  /* Звідки починається відкриття. #menu, щоб правило було сильнішим за попередні */
+  @starting-style {
+    #menu:popover-open {
+      clip-path: inset(0 0 100% 0);
+    }
+
+    #menu:popover-open :is(.menu__nav, .menu__columns) {
+      transform: translateY(-3rem);
+    }
+
+    #menu:popover-open .menu__line {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .menu,
+    .menu__nav,
+    .menu__columns,
+    .menu__line {
+      transition: none;
+    }
+  }
+
+  /* Сторінка під відкритим меню не прокручується */
+  :global(html:has(#menu:popover-open)) {
+    overflow: hidden;
+  }
+
+  .menu__scroll {
+    height: 100%;
+    padding-bottom: calc(var(--space-section) * 3 + var(--space-xl));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .menu__top {
+    padding: var(--page-gutter) var(--page-gutter) calc(var(--space-2xl) * 2 + var(--space-s));
+  }
+
+  .menu__bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .menu__home {
+    display: flex;
+  }
+
+  .menu__logo {
+    width: 2.25rem;
+    height: auto;
+  }
+
+  .menu__close {
+    display: flex;
+    margin: 0 -0.15rem 0 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+  }
+
+  .menu__close-icon {
+    width: 1.8125rem;
+    height: 1.8125rem;
+  }
+
+  .menu__nav {
+    display: grid;
+    margin-top: var(--space-xl);
+    padding-inline: var(--space-2xs);
+  }
+
+  .menu__link,
+  .menu__login {
+    padding: var(--space-s) var(--space-xl);
+    border-radius: var(--space-s);
+    font-size: var(--text-button);
+    font-weight: var(--weight-medium);
+    line-height: var(--leading-button);
+    letter-spacing: var(--tracking-h2);
+    text-align: center;
+    text-decoration: none;
+  }
+
+  .menu__link {
+    color: var(--color-text-muted);
+  }
+
+  .menu__link[aria-current] {
+    background: var(--color-grey-light);
+    color: inherit;
+  }
+
+  @media (hover: hover) {
+    .menu__link:hover {
+      background: var(--color-grey-light);
+    }
+  }
+
+  .menu__columns {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-2xl) calc(var(--space-2xl) + var(--space-s));
+    padding: var(--space-2xl) calc(var(--page-gutter) + var(--space-m));
+  }
+
+  .menu__column {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-m);
+  }
+
+  .menu__label {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: var(--text-subtitle);
+    font-weight: var(--weight-medium);
+    line-height: var(--leading-subtitle);
+    letter-spacing: 0.075em;
+    text-transform: uppercase;
+  }
+
+  .menu__links {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: var(--space-s);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* П'ять посилань стоять щільніше, щоб колонки були однієї висоти */
+  .menu__links:has(li:nth-child(5)) {
+    gap: var(--space-2xs);
+  }
+
+  .menu__sublink {
+    display: block;
+    padding-block: var(--space-2xs);
+    color: inherit;
+    font-size: var(--text-input);
+    font-weight: var(--weight-medium);
+    line-height: var(--leading-item);
+    text-decoration: none;
+  }
+
+  .signup {
+    display: grid;
+    gap: var(--space-xs);
+    padding-inline: var(--page-gutter);
+  }
+
+  .signup__field {
+    display: flex;
+    padding: var(--space-2xs);
+    border: 1px solid var(--color-obsidian);
+    border-radius: var(--space-s);
+  }
+
+  .signup__field:has(.signup__input:focus) {
+    border-color: var(--color-mint-dark);
+  }
+
+  .signup__input {
+    flex: 1;
+    min-width: 0;
+    padding: 0 var(--space-s);
+    border: 0;
+    outline: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-size: var(--text-input);
+  }
+
+  .signup__input::placeholder {
+    color: var(--color-text-muted);
+    opacity: 1;
+  }
+
+  .signup__submit {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 3.0625rem;
+    height: 3.0625rem;
+    padding: 0;
+    border: 0;
+    border-radius: var(--space-xs);
+    background: var(--color-obsidian);
+    color: var(--color-white);
+    cursor: pointer;
+  }
+
+  .signup__icon {
+    width: 1rem;
+    height: 1rem;
+  }
+
+  .menu__social {
+    display: flex;
+    justify-content: space-between;
+    margin: var(--space-2xl) 0 var(--space-m);
+    padding: 0 var(--page-gutter);
+    list-style: none;
+  }
+
+  .menu__social-link {
+    display: block;
+    width: 1.8125rem;
+    height: 1.8125rem;
+    background: currentColor;
+    color: var(--color-obsidian);
+    mask: var(--icon) center / contain no-repeat;
+  }
+
+  .menu__legal {
+    padding-inline: var(--page-gutter);
+    color: var(--color-text-muted);
+    font-size: var(--text-subtitle);
+    line-height: var(--leading-subtitle);
+    text-align: center;
+  }
+
+  /* Дві кнопки завжди біля нижнього краю екрана, вміст під ними розмитий */
+  .menu__actions {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    display: grid;
+    gap: var(--space-xs);
+    padding: var(--space-m) var(--page-gutter);
+    background: linear-gradient(
+      to top,
+      color-mix(in srgb, var(--color-mint) 70%, transparent) -22%,
+      color-mix(in srgb, var(--color-grey-light) 0%, transparent) 100%
+    );
+    -webkit-backdrop-filter: blur(5px);
+    backdrop-filter: blur(var(--space-2xs));
+  }
+
+  .menu__login {
+    padding-block: calc(var(--space-s) + 0.125rem);
+    color: inherit;
+  }
+
+  .menu__actions :global(.button) {
+    justify-content: center;
+    padding-block: calc(var(--space-s) + 0.125rem);
+    letter-spacing: var(--tracking-h2);
+  }
+
+  @media (min-width: 48rem) {
+    .menu {
+      display: none;
+    }
+
+    :global(html:has(#menu:popover-open)) {
+      overflow: visible;
+    }
+  }
+</style>

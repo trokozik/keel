@@ -1,0 +1,503 @@
+---
+import { Image } from 'astro:assets';
+import { getEntry } from 'astro:content';
+import Bullets from '../Bullets.astro';
+import Eyebrow from '../Eyebrow.astro';
+
+const { eyebrow, titleLight, title, bullets, image, text, chart } = (await getEntry('health', 'health'))!.data;
+
+// Геометрія графіка з Figma: 146 стовпчиків 2.6px із кроком 6.5px, висота до 358px
+const STEP = 6.498;
+const BAR = 2.6;
+const HEIGHT = 358;
+const bars = chart.bands.flatMap(({ tone, bars }) => bars.map((height) => ({ tone, height })));
+const width = (bars.length - 1) * STEP + BAR;
+---
+
+<section class="container health">
+  <div class="health__stage" id="health-score">
+    <Image
+      class="health__image"
+      data-reveal
+      src={image.src}
+      alt={image.alt}
+      widths={[909, 1364, 1818]}
+      sizes="(min-width: 120rem) 909px, (min-width: 48rem) 48vw, 90vw"
+    />
+
+    <div class="health__copy" data-reveal-group>
+      <Eyebrow>{eyebrow}</Eyebrow>
+      <h2 class="health__title" data-reveal-title><span class="health__title-light">{titleLight}</span>{' ' + title}</h2>
+      <Bullets items={bullets} dark />
+    </div>
+
+    <div class="chart" data-reveal-custom>
+      <div class="chart__head">
+        <h3 class="chart__title">{chart.title}</h3>
+        <p class="chart__text">{chart.text}</p>
+      </div>
+
+      <div class="chart__card" role="region" aria-label={chart.title} tabindex="0">
+        <div class="chart__plot">
+          <svg class="chart__bars" viewBox={`0 0 ${width} ${HEIGHT}`} preserveAspectRatio="none" aria-hidden="true">
+            {
+              bars.map(({ tone, height }, i) => (
+                <rect
+                  class={`bar bar--${tone}`}
+                  x={(i * STEP).toFixed(1)}
+                  y={HEIGHT - height}
+                  width={BAR}
+                  height={height}
+                  rx={BAR / 2}
+                />
+              ))
+            }
+          </svg>
+
+          <p class="chart__status">
+            <svg class="chart__star" viewBox="0 0 13.05 11.93" fill="currentColor" aria-hidden="true">
+              <path d="M7.066.312a.626.626 0 0 0-1.084 0l-1.7 2.931a.79.79 0 0 1-.56.381l-3.188.482a.626.626 0 0 0-.306 1.102l2.374 1.967a.79.79 0 0 1 .27.75l-.622 3.261a.626.626 0 0 0 .908.672l3-1.58a.78.78 0 0 1 .73 0l3.002 1.58a.626.626 0 0 0 .907-.672l-.62-3.261a.79.79 0 0 1 .269-.75l2.374-1.967a.626.626 0 0 0-.306-1.102l-3.187-.482a.79.79 0 0 1-.56-.38z" />
+            </svg>
+            {chart.status}
+          </p>
+
+          <ul class="points">
+            {
+              chart.points.map(({ value, label }) => (
+                <li class="point">
+                  <span class="point__value">{value}</span>
+                  <span class="point__label">{label}</span>
+                </li>
+              ))
+            }
+          </ul>
+
+          <div class="axis" aria-hidden="true">
+            {
+              chart.bands.flatMap(({ tone, ticks }) =>
+                ticks.map((tick) => <span class={`tick tick--${tone}`}>{tick}</span>),
+              )
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <p class="health__text" data-reveal>{text}</p>
+  </div>
+</section>
+
+<script>
+  import { gsap } from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  import { reveal, rise, slideIn, SMOOTH } from '../../scripts/motion';
+
+  gsap.registerPlugin(ScrollTrigger);
+
+  // Ті самі рухи й секунди, що в панелі Financial health score на дашборді
+  gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
+    const chart = document.querySelector<HTMLElement>('.health .chart')!;
+    const within = (selector: string) => gsap.utils.toArray<HTMLElement>(chart.querySelectorAll(selector));
+
+    gsap
+      .timeline({ scrollTrigger: { trigger: chart, start: 'top 75%', once: true } })
+      .add(slideIn([chart], 40, 0.8), 0)
+      .add(rise(within('.chart__title, .chart__text, .chart__status'), { stagger: 0.15 }), 0.15)
+      // Стовпчики ростуть знизу суцільною хвилею, потім проступають підказки
+      .add(reveal(within('.chart__bars'), 'inset(100% 0% 0% 0%)', SMOOTH), 0.4)
+      .add(rise(within('.tick'), { stagger: 0.05, duration: 0.7 }), 0.5)
+      .add(slideIn(within('.point'), 30, 0.7, 0.1), 0.95);
+  });
+</script>
+
+<style>
+  .health {
+    padding-top: var(--space-section);
+    /* Сфера виходить за край екрана */
+    overflow-x: clip;
+    color: var(--color-obsidian);
+  }
+
+  .health__stage {
+    position: relative;
+    display: grid;
+    grid-template-rows: repeat(3, auto);
+    container-type: inline-size;
+  }
+
+  /* Мобільний: сфера повернута на -30° біля правого краю, її низ на 49px заходить під графік.
+     Відлік від низу графіка, тож накладання однакове за будь-якої висоти тексту */
+  .health__image {
+    position: absolute;
+    grid-row: 2;
+    bottom: 14.8125rem;
+    right: -13.125rem;
+    width: 20.7rem;
+    max-width: none;
+    transform: rotate(-30deg);
+  }
+
+  .health__copy {
+    position: relative;
+  }
+
+  .health__copy :global(.bullets) {
+    gap: var(--space-xs);
+    max-width: 18.75rem;
+    margin-left: calc(-1 * var(--space-2xs));
+    color: inherit;
+    font-size: var(--text-lg);
+    letter-spacing: -0.03em;
+  }
+
+  .health__copy :global(.bullets__item) {
+    gap: var(--space-2xs);
+  }
+
+  .health__title {
+    margin-block: var(--space-2xs) var(--space-m);
+    font-family: var(--font-heading);
+    font-size: var(--text-h2);
+    font-weight: var(--weight-medium);
+    line-height: var(--leading-h2);
+    letter-spacing: var(--tracking-h2);
+    white-space: pre-line;
+  }
+
+  .health__title-light {
+    display: block;
+    font-weight: var(--weight-light);
+  }
+
+  .health__text {
+    margin-top: var(--space-m);
+    color: var(--color-text-muted);
+    font-size: var(--text-lg);
+    line-height: var(--leading-lg);
+  }
+
+  .chart {
+    position: relative;
+    min-width: 0;
+    margin-top: var(--space-section);
+  }
+
+  .chart__title {
+    max-width: 11rem;
+    font-size: var(--text-h4);
+    font-weight: var(--weight-medium);
+    line-height: var(--leading-h4);
+    letter-spacing: var(--tracking-h4);
+  }
+
+  .chart__text {
+    max-width: 14.8125rem;
+    margin-top: var(--space-m);
+    color: var(--color-text-muted);
+    font-size: var(--text-lg);
+    line-height: var(--leading-lg);
+  }
+
+  /* Мобільний: графік у повному розмірі гортається вбік. rtl, щоб спершу було видно кінець (60–100) */
+  .chart__card {
+    margin-top: var(--space-m);
+    overflow: auto hidden;
+    border-radius: var(--space-m);
+    background: color-mix(in srgb, var(--color-grey-light) 80%, transparent);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(var(--space-xs));
+    direction: rtl;
+    scrollbar-width: none;
+  }
+
+  .chart__card::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Розміри з Figma: поле 815×287, стовпчики 774×205 */
+  .chart__plot {
+    position: relative;
+    width: 50.9375rem;
+    height: 17.9375rem;
+    direction: ltr;
+  }
+
+  .chart__bars {
+    position: absolute;
+    top: 9.5%;
+    left: 2.45%;
+    width: 95.02%;
+    height: 71.4%;
+  }
+
+  .bar--low {
+    fill: var(--color-mist);
+  }
+
+  .bar--mid {
+    fill: var(--color-mist-dark);
+  }
+
+  .bar--high {
+    fill: var(--color-mint);
+  }
+
+  /* У мобільному макеті статусу немає */
+  .chart__status {
+    display: none;
+    align-items: center;
+    gap: var(--space-xs);
+    justify-self: start;
+    padding: var(--space-xs) var(--space-s);
+    border: 1px solid var(--color-white);
+    border-radius: var(--space-s);
+    background: color-mix(in srgb, var(--color-grey-bg) 70%, transparent);
+    backdrop-filter: blur(var(--space-2xs));
+    letter-spacing: -0.02em;
+  }
+
+  .chart__star {
+    flex-shrink: 0;
+    width: var(--space-s);
+  }
+
+  .points {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .point {
+    position: absolute;
+    display: grid;
+    padding: var(--space-xs) var(--space-s);
+    border-radius: var(--space-xs);
+    background: color-mix(in srgb, var(--color-white) 80%, transparent);
+    backdrop-filter: blur(var(--space-2xs));
+  }
+
+  .point:nth-child(1) {
+    top: 36.4%;
+    left: 14.5%;
+  }
+
+  .point:nth-child(2) {
+    top: 39.4%;
+    left: 30.2%;
+  }
+
+  .point:nth-child(3) {
+    top: 35.9%;
+    left: 50.3%;
+  }
+
+  .point:nth-child(4) {
+    top: 9.3%;
+    left: 69.3%;
+  }
+
+  .point:nth-child(5) {
+    top: 22.2%;
+    left: 84.2%;
+  }
+
+  .point__value {
+    font-size: var(--text-item);
+    line-height: var(--leading-button);
+  }
+
+  .point__label {
+    color: var(--color-text-muted);
+    font-size: clamp(var(--text-subtitle), 0.75vw, var(--text-base));
+    line-height: var(--leading-button);
+  }
+
+  .axis {
+    position: absolute;
+    top: 85.1%;
+    right: 2.5%;
+    left: 4.1%;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .tick {
+    padding-inline: var(--space-s);
+    border-radius: var(--space-m);
+    font-size: clamp(var(--text-subtitle), 0.73vw, var(--text-base));
+    font-weight: var(--weight-medium);
+    line-height: var(--leading-lg);
+    letter-spacing: -0.05em;
+  }
+
+  .tick--low {
+    background: var(--color-mist);
+  }
+
+  .tick--mid {
+    background: var(--color-white);
+  }
+
+  .tick--high {
+    background: var(--color-mint);
+  }
+
+  /* Великі телефони й малі планшети: заголовки й тексти на всю ширину, без порожнього місця праворуч */
+  @container (min-width: 30rem) {
+    .health__title-light {
+      display: inline;
+    }
+
+    .health__copy :global(.bullets),
+    .chart__title {
+      max-width: none;
+    }
+
+    /* Праворуч лишається місце для сфери */
+    .chart__text {
+      max-width: calc(100% - 9.5rem);
+    }
+  }
+
+  /* Десктоп: позиції у % від макета (сцена 1564, картка графіка 1046×505) */
+  @media (min-width: 48rem) {
+    .health {
+      overflow-x: visible;
+      color: var(--color-obsidian-light);
+    }
+
+    .health__stage {
+      container-type: normal;
+      grid-template-rows: none;
+      grid-template-columns: 1046fr 430fr;
+      gap: 0 5.63%;
+    }
+
+    .health__image {
+      grid-row: auto;
+      top: 0;
+      right: auto;
+      bottom: auto;
+      left: 52%;
+      width: 58.12%;
+      transform: none;
+    }
+
+    .health__title {
+      margin-block: var(--space-l) var(--space-2xl);
+    }
+
+    .health__copy :global(.bullets) {
+      gap: var(--space-m);
+      max-width: none;
+      margin-left: 0;
+      font-size: var(--text-item);
+      letter-spacing: inherit;
+    }
+
+    .health__copy :global(.bullets__item) {
+      gap: var(--space-xs);
+    }
+
+    .health__copy {
+      grid-column: 1 / -1;
+      padding-top: var(--space-2xl);
+    }
+
+    .chart {
+      display: block;
+      justify-self: stretch;
+      aspect-ratio: 1046 / 505;
+      margin-top: 9.4%;
+      padding: 4.78%;
+      border-radius: var(--radius-card);
+      background: color-mix(in srgb, var(--color-grey-light) 90%, transparent);
+      backdrop-filter: blur(var(--space-xs));
+    }
+
+    /* Без власної рамки: позиції рахуються від .chart */
+    .chart__card,
+    .chart__plot {
+      display: contents;
+    }
+
+    .chart__title {
+      max-width: none;
+      font-size: var(--text-amount-title);
+      line-height: var(--leading-button);
+      letter-spacing: -0.02em;
+    }
+
+    .chart__text {
+      max-width: 40%;
+      margin-top: 0;
+      font-size: clamp(var(--text-subtitle), 0.89vw, var(--text-item));
+    }
+
+    .chart__bars {
+      top: auto;
+      bottom: 19.3%;
+      left: 4.78%;
+      width: 90.32%;
+      height: auto;
+      aspect-ratio: 945 / 358;
+    }
+
+    .chart__status {
+      position: absolute;
+      display: flex;
+      top: 9.9%;
+      right: 4.83%;
+      font-size: clamp(var(--text-subtitle), 0.73vw, var(--text-base));
+    }
+
+    .axis {
+      top: 84.75%;
+      right: 4.78%;
+      left: 4.78%;
+    }
+
+    .point {
+      padding: clamp(var(--space-2xs), 0.9vw, var(--space-m)) clamp(var(--space-xs), 1.2vw, var(--space-l));
+      border-radius: var(--space-s);
+    }
+
+    .point__value {
+      font-size: clamp(var(--text-base), 1.2vw, var(--text-h5));
+    }
+
+    .tick {
+      padding-inline: clamp(var(--space-2xs), 0.82vw, var(--space-s));
+    }
+
+    .point:nth-child(1) {
+      top: 61.2%;
+      left: 9.56%;
+    }
+
+    .point:nth-child(2) {
+      top: 56.8%;
+      left: 31.17%;
+    }
+
+    .point:nth-child(3) {
+      top: 55%;
+      left: 47.7%;
+    }
+
+    .point:nth-child(4) {
+      top: 26.9%;
+      left: 68.6%;
+    }
+
+    .point:nth-child(5) {
+      top: 35.6%;
+      left: 82.9%;
+    }
+
+    .health__text {
+      align-self: end;
+      margin-top: 0;
+    }
+  }
+</style>

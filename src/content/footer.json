@@ -1,0 +1,136 @@
+{
+  "logo": {
+    "src": "../assets/logo-footer.svg",
+    "alt": "Keel",
+    "href": "/"
+  },
+  "tagline": "Cash forecasting and financial health for companies that outgrew the spreadsheet.",
+  "newsletter": {
+    "label": "Subscribe to updates",
+    "placeholder": "you@company.com",
+    "submit": "Subscribe"
+  },
+  "social": [
+    {
+      "src": "../assets/social/youtube.svg",
+      "alt": "YouTube",
+      "href": "#"
+    },
+    {
+      "src": "../assets/social/instagram.svg",
+      "alt": "Instagram",
+      "href": "#"
+    },
+    {
+      "src": "../assets/social/facebook.svg",
+      "alt": "Facebook",
+      "href": "#"
+    },
+    {
+      "src": "../assets/social/linkedin.svg",
+      "alt": "LinkedIn",
+      "href": "#"
+    }
+  ],
+  "legal": "© 2026 Keel Inc.  ·  SOC 2 Type II  ·  Registered in Delaware",
+  "title": "Stop forecasting\nlast\u00a0month.",
+  "text": "Connect one account and see your 90-day curve before your coffee goes cold.",
+  "cta": {
+    "label": "Get early access",
+    "href": "#booking"
+  },
+  "image": {
+    "src": "../assets/sundial.png",
+    "alt": ""
+  },
+  "columns": [
+    {
+      "title": "Product",
+      "links": [
+        {
+          "label": "Forecast",
+          "href": "#"
+        },
+        {
+          "label": "Health score",
+          "href": "#"
+        },
+        {
+          "label": "Keel AI",
+          "href": "#"
+        },
+        {
+          "label": "Integrations",
+          "href": "#"
+        },
+        {
+          "label": "Changelog",
+          "href": "#"
+        }
+      ]
+    },
+    {
+      "title": "Resources",
+      "links": [
+        {
+          "label": "Docs",
+          "href": "#"
+        },
+        {
+          "label": "Benchmarks report",
+          "href": "#"
+        },
+        {
+          "label": "Templates",
+          "href": "#"
+        },
+        {
+          "label": "Support",
+          "href": "#"
+        }
+      ]
+    },
+    {
+      "title": "Legal",
+      "links": [
+        {
+          "label": "Privacy",
+          "href": "#"
+        },
+        {
+          "label": "Terms",
+          "href": "#"
+        },
+        {
+          "label": "Security",
+          "href": "#"
+        },
+        {
+          "label": "DPA",
+          "href": "#"
+        }
+      ]
+    },
+    {
+      "title": "Company",
+      "links": [
+        {
+          "label": "About",
+          "href": "#"
+        },
+        {
+          "label": "Customers",
+          "href": "#"
+        },
+        {
+          "label": "Careers",
+          "href": "#"
+        },
+        {
+          "label": "Press kit",
+          "href": "#"
+        }
+      ]
+    }
+  ]
+}
