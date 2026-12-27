@@ -2,6 +2,7 @@
 import { Image } from 'astro:assets';
 import { getEntry } from 'astro:content';
 import Button from '../Button.astro';
+import { withBase } from '../../utils/url';
 
 const { logo, tagline, newsletter, social, legal, title, text, cta, image, columns } =
   (await getEntry('footer', 'footer'))!.data;
@@ -18,7 +19,7 @@ const { logo, tagline, newsletter, social, legal, title, text, cta, image, colum
   />
 
   <div class="footer__brand">
-    <a class="footer__logo" data-reveal href={logo.href}><Image src={logo.src} alt={logo.alt} /></a>
+    <a class="footer__logo" data-reveal href={withBase(logo.href)}><Image src={logo.src} alt={logo.alt} /></a>
     <p class="footer__tagline" data-reveal>{tagline}</p>
 
     <form class="newsletter" data-reveal>

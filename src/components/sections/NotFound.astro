@@ -2,6 +2,7 @@
 import { Image } from 'astro:assets';
 import { getEntry } from 'astro:content';
 import Button from '../Button.astro';
+import { withBase } from '../../utils/url';
 
 const { title, cta, image } = (await getEntry('not-found', 'not-found'))!.data;
 const { logo } = (await getEntry('header', 'header'))!.data;
@@ -10,11 +11,11 @@ const { logo } = (await getEntry('header', 'header'))!.data;
 <section class="missing">
   <div class="missing__frame">
     <div class="missing__copy" data-reveal>
-      <a class="missing__logo" href="/">
+      <a class="missing__logo" href={withBase('/')}>
         <Image class="missing__mark" src={logo.src} alt={logo.alt} loading="eager" />
       </a>
       <h1 class="missing__title">{title}</h1>
-      <Button href={cta.href}>{cta.label}</Button>
+      <Button href={withBase(cta.href)}>{cta.label}</Button>
     </div>
     <div class="missing__visual" data-reveal>
       <Image

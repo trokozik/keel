@@ -9,8 +9,6 @@ export const collections = {
   site: defineCollection({
     loader: file('site'),
     schema: z.object({
-      // Адреса опублікованого сайту, напр. https://keel.com. Порожня, доки домену немає
-      url: z.union([z.url(), z.literal('')]),
       lang: z.string(),
       locale: z.string(),
       name: z.string(),

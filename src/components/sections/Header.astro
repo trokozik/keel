@@ -3,12 +3,13 @@ import { Image } from 'astro:assets';
 import { getEntry } from 'astro:content';
 import Button from '../Button.astro';
 import MobileMenu from '../MobileMenu.astro';
+import { withBase } from '../../utils/url';
 
 const { logo, navLabel, menuLabel, nav, login, cta } = (await getEntry('header', 'header'))!.data;
 ---
 
 <header class="header">
-  <a class="header__logo" href={logo.href}>
+  <a class="header__logo" href={withBase(logo.href)}>
     <Image class="header__mark" src={logo.src} alt={logo.alt} loading="eager" />
   </a>
 

@@ -4,6 +4,7 @@ import BookingForm from '../components/BookingForm.astro';
 import Footer from '../components/sections/Footer.astro';
 import Header from '../components/sections/Header.astro';
 import '../styles/global.css';
+import { withBase } from '../utils/url';
 
 interface Props {
   title?: string;
@@ -15,9 +16,9 @@ const { bare = false, ...props } = Astro.props;
 const site = (await getEntry('site', 'site'))!.data;
 const title = props.title ?? site.title;
 const { socialImage } = site;
-// Соцмережі приймають лише повні адреси, тому після публікації потрібен url у site.json
-const canonical = site.url && new URL(Astro.url.pathname, site.url).href;
-const imageUrl = new URL(socialImage.src, site.url || Astro.url.origin).href;
+// Соцмережі приймають лише повні адреси: вони складаються із site і base в astro.config
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const imageUrl = new URL(withBase(socialImage.src), Astro.site).href;
 ---
 
 <!doctype html>
@@ -34,8 +35,8 @@ const imageUrl = new URL(socialImage.src, site.url || Astro.url.origin).href;
       ) : (
         <Fragment>
           <meta name="robots" content="index, follow, max-image-preview:large" />
-          {canonical && <link rel="canonical" href={canonical} />}
-          {canonical && <meta property="og:url" content={canonical} />}
+          <link rel="canonical" href={canonical} />
+          <meta property="og:url" content={canonical} />
           <meta property="og:type" content="website" />
           <meta property="og:site_name" content={site.name} />
           <meta property="og:locale" content={site.locale} />
@@ -63,8 +64,8 @@ const imageUrl = new URL(socialImage.src, site.url || Astro.url.origin).href;
         setTimeout(() => root.classList.remove('reveal-pending'), 3000);
       }
     </script>
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="icon" href={withBase('/favicon.svg')} type="image/svg+xml" />
+    <link rel="apple-touch-icon" href={withBase('/apple-touch-icon.png')} />
   </head>
   <body>
     {!bare && <Header />}

@@ -2,6 +2,7 @@
 import { Image } from 'astro:assets';
 import { getEntry } from 'astro:content';
 import Button from './Button.astro';
+import { withBase } from '../utils/url';
 
 // Пункти й кнопки ті самі, що в хедері; колонки, підписка й соцмережі — що у футері
 const { logo, nav, login, cta } = (await getEntry('header', 'header'))!.data;
@@ -13,7 +14,7 @@ const { columns, newsletter, social, legal } = (await getEntry('footer', 'footer
   <div class="menu__scroll">
     <div class="menu__top">
       <div class="menu__bar">
-        <a class="menu__home" href={logo.href}>
+        <a class="menu__home" href={withBase(logo.href)}>
           <Image class="menu__logo" src={logo.src} alt={logo.alt} />
         </a>
         <button
