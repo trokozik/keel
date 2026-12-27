@@ -90,11 +90,11 @@ const days = Array.from({ length: time.workdays }, (_, i) => time.days[i % time.
     <div class="days" data-days>
       {
         days.map((slots, day) => (
-          <fieldset class="day" data-day>
-            <legend class="day__name">
+          <div class="day" role="group" aria-labelledby={`booking-day-${day}`} data-day>
+            <p class="day__name" id={`booking-day-${day}`}>
               <span class="day__date" data-date />
               <span class="day__weekday" data-weekday />
-            </legend>
+            </p>
             {slots.map((slot) => (
               <label class="slot">
                 <input
@@ -107,7 +107,7 @@ const days = Array.from({ length: time.workdays }, (_, i) => time.days[i % time.
                 <span data-slot-time>{slot}</span>
               </label>
             ))}
-          </fieldset>
+          </div>
         ))
       }
     </div>
@@ -598,8 +598,7 @@ const days = Array.from({ length: time.workdays }, (_, i) => time.days[i % time.
     color: var(--color-red);
   }
 
-  .accounting,
-  .day {
+  .accounting {
     min-width: 0;
     margin: 0;
     padding: 0;
@@ -829,6 +828,7 @@ const days = Array.from({ length: time.workdays }, (_, i) => time.days[i % time.
 
   .day {
     display: flex;
+    min-width: 0;
     flex: 0 0 calc((100% - (var(--visible) - 1) * var(--gap)) / var(--visible));
     scroll-snap-align: start;
     flex-direction: column;
@@ -838,12 +838,8 @@ const days = Array.from({ length: time.workdays }, (_, i) => time.days[i % time.
     border-radius: var(--space-m);
   }
 
-  /* float повертає legend усередину рамки */
   .day__name {
     display: grid;
-    float: left;
-    width: 100%;
-    padding: 0;
     line-height: 1.4;
   }
 
