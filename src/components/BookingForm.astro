@@ -206,8 +206,6 @@ const days = Array.from({ length: time.workdays }, (_, i) => time.days[i % time.
   const { placeholder } = email;
   /** Скільки варіантів часу можна запропонувати */
   const SEVERAL = 3;
-  /** Скільки днів видно одразу */
-  const PAGE = 3;
   const HOUR = 36e5;
   const DAY = 24 * HOUR;
 
@@ -307,13 +305,19 @@ const days = Array.from({ length: time.workdays }, (_, i) => time.days[i % time.
   };
 
   // Підпис «28 Dec – 30 Dec» і стрілки відповідають дням, які зараз видно
+  /** Ширина дня з відступом. Нуль, доки крок схований */
+  const dayWidth = () => dayCards[1].offsetLeft - dayCards[0].offsetLeft;
+  /** Скільки днів видно одразу: 2 на телефоні, 3 на ширших екранах */
+  const visibleDays = () => Math.round(daysList.clientWidth / dayWidth()) || 1;
+
   const updatePager = () => {
-    const width = dayCards[1].offsetLeft - dayCards[0].offsetLeft;
+    const width = dayWidth();
     if (!width) return;
-    const last = dayCards.length - PAGE;
+    const visible = visibleDays();
+    const last = dayCards.length - visible;
     const first = Math.min(Math.round(daysList.scrollLeft / width), last);
     const dateOf = (i: number) => dayCards[i].querySelector('[data-date]')!.textContent;
-    const range = `${dateOf(first)} – ${dateOf(first + PAGE - 1)}`;
+    const range = `${dateOf(first)} – ${dateOf(first + visible - 1)}`;
     const label = find('[data-range]');
     if (label.textContent !== range) label.textContent = range;
     pageButtons.forEach((button) =>
@@ -324,7 +328,7 @@ const days = Array.from({ length: time.workdays }, (_, i) => time.days[i % time.
   // Відкриває ту трійку днів, де стоїть вибраний час
   const showSelectedDay = () => {
     const day = Number(selectedSlots()[0]?.value.split(' ')[0] ?? 0);
-    daysList.scrollLeft = dayCards[day - (day % PAGE)].offsetLeft - dayCards[0].offsetLeft;
+    daysList.scrollLeft = dayCards[day - (day % visibleDays())].offsetLeft - dayCards[0].offsetLeft;
     updatePager();
   };
 
@@ -417,11 +421,13 @@ const days = Array.from({ length: time.workdays }, (_, i) => time.days[i % time.
   steps[1].addEventListener('change', showSlots);
 
   daysList.addEventListener('scroll', updatePager, { passive: true });
+  // Поворот телефона змінює кількість видимих днів
+  window.addEventListener('resize', updatePager);
   pageButtons.forEach((button) =>
     button.addEventListener('click', () => {
       const width = dayCards[1].offsetLeft - dayCards[0].offsetLeft;
       daysList.scrollBy({
-        left: Number(button.dataset.page) * PAGE * width,
+        left: Number(button.dataset.page) * visibleDays() * width,
         behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
       });
     }),
@@ -475,8 +481,10 @@ const days = Array.from({ length: time.workdays }, (_, i) => time.days[i % time.
     color: var(--color-obsidian);
   }
 
+  /* minmax(0, …): стрічка днів гортається всередині картки, а не розтягує її за екран */
   .booking[open] {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .booking__close {
@@ -802,8 +810,9 @@ const days = Array.from({ length: time.workdays }, (_, i) => time.days[i % time.
     width: var(--space-m);
   }
 
-  /* Видно три дні, решта місяця гортається вбік */
+  /* Видно два дні на телефоні або три, решта місяця гортається вбік */
   .days {
+    --visible: 2;
     --gap: var(--space-2xs);
     display: flex;
     gap: var(--gap);
@@ -820,7 +829,7 @@ const days = Array.from({ length: time.workdays }, (_, i) => time.days[i % time.
 
   .day {
     display: flex;
-    flex: 0 0 calc((100% - 2 * var(--gap)) / 3);
+    flex: 0 0 calc((100% - (var(--visible) - 1) * var(--gap)) / var(--visible));
     scroll-snap-align: start;
     flex-direction: column;
     gap: var(--space-xs);
@@ -961,6 +970,62 @@ const days = Array.from({ length: time.workdays }, (_, i) => time.days[i % time.
     margin: 0;
     font-weight: var(--weight-medium);
     overflow-wrap: anywhere;
+  }
+
+  @media (min-width: 30rem) {
+    .days {
+      --visible: 3;
+    }
+  }
+
+  /* Телефон: кнопки на всю ширину, чекбокс окремим рядком під датами й стрілками */
+  @media (max-width: 47.99rem) {
+    .step__text {
+      margin-bottom: var(--space-l);
+    }
+
+    /* Менший за 16px текст змушує iPhone збільшувати сторінку при фокусі */
+    .email,
+    .zone__select {
+      font-size: 1rem;
+    }
+
+    .pager {
+      flex-wrap: wrap;
+    }
+
+    .pager__info {
+      display: contents;
+    }
+
+    .pager__range {
+      margin-right: auto;
+    }
+
+    .several {
+      order: 1;
+      width: 100%;
+      padding-block: var(--space-2xs);
+    }
+
+    .slot {
+      text-align: center;
+    }
+
+    .zone__field {
+      max-width: 100%;
+    }
+
+    .step__actions,
+    .booked__actions {
+      flex-direction: column;
+      width: 100%;
+    }
+
+    .step :global(.button) {
+      justify-content: center;
+      width: 100%;
+    }
   }
 
   @media (prefers-reduced-motion: no-preference) {
