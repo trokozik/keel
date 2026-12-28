@@ -5,7 +5,7 @@ import { getEntry } from 'astro:content';
 const { text, logos } = (await getEntry('integrations', 'integrations'))!.data;
 ---
 
-<section class="container">
+<section class="container" id="integrations">
   <div class="integrations">
     <p class="integrations__text" data-reveal>{text}</p>
     <ul class="logos" data-reveal-group>

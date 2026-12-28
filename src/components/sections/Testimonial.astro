@@ -6,7 +6,7 @@ import Button from '../Button.astro';
 const { quote, name, role, photo, cta } = (await getEntry('testimonial', 'testimonial'))!.data;
 ---
 
-<section class="testimonial">
+<section class="testimonial" id="customers">
   <div class="container testimonial__content">
     <figure class="testimonial__figure">
       <blockquote class="testimonial__quote" data-reveal>
@@ -139,6 +139,7 @@ const { quote, name, role, photo, cta } = (await getEntry('testimonial', 'testim
     }
 
     .testimonial__role {
+      color: inherit;
       font-size: inherit;
       line-height: inherit;
     }

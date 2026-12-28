@@ -2,6 +2,9 @@ import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
+// Без href пункт лишається текстом: сторінки, на яку він веде, ще немає
+const optionalLink = z.object({ label: z.string(), href: z.string().optional() });
+
 // Один JSON у src/content/ = одна колекція зі своєю схемою.
 const file = (name: string) => glob({ pattern: `${name}.json`, base: './src/content' });
 
@@ -14,6 +17,7 @@ export const collections = {
       name: z.string(),
       title: z.string(),
       description: z.string(),
+      skipLink: z.string(),
       themeColor: z.string(),
       socialImage: z.object({
         src: z.string(),
@@ -32,7 +36,7 @@ export const collections = {
         navLabel: z.string(),
         menuLabel: z.string(),
         nav: z.array(link.extend({ active: z.boolean().optional() })),
-        login: link,
+        login: optionalLink,
         cta: link,
       });
     },
@@ -51,6 +55,7 @@ export const collections = {
         cta: z.object({ label: z.string(), href: z.string() }),
         text: z.string(),
         image: z.object({ src: image(), alt: z.string() }),
+        cardsLabel: z.string(),
         confidence: z.object({
           title: z.string(),
           value: z.string(),
@@ -173,6 +178,7 @@ export const collections = {
         title: z.string(),
         text: z.string(),
         bullets: z.array(z.string()),
+        previewLabel: z.string(),
         tools: card,
         confidence: card.extend({ badge: z.string() }),
       });
@@ -320,14 +326,25 @@ export const collections = {
       return z.object({
         logo: picture.extend({ href: z.string() }),
         tagline: z.string(),
-        newsletter: z.object({ label: z.string(), placeholder: z.string(), submit: z.string() }),
-        social: z.array(picture.extend({ href: z.string() })),
+        newsletter: z.object({
+          label: z.string(),
+          placeholder: z.string(),
+          submit: z.string(),
+          error: z.string(),
+          sending: z.string(),
+          success: z.string(),
+          failure: z.string(),
+          demo: z.string(),
+          // Куди надсилати email (POST, JSON). Без адреси форма працює як демо
+          endpoint: z.string().optional(),
+        }),
+        social: z.array(picture.extend({ href: z.string().optional() })),
         legal: z.string(),
         title: z.string(),
         text: z.string(),
         cta: link,
         image: picture,
-        columns: z.array(z.object({ title: z.string(), links: z.array(link) })),
+        columns: z.array(z.object({ title: z.string(), links: z.array(optionalLink) })),
       });
     },
   }),

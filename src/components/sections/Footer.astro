@@ -2,9 +2,10 @@
 import { Image } from 'astro:assets';
 import { getEntry } from 'astro:content';
 import Button from '../Button.astro';
+import SignupForm from '../SignupForm.astro';
 import { withBase } from '../../utils/url';
 
-const { logo, tagline, newsletter, social, legal, title, text, cta, image, columns } =
+const { logo, tagline, social, legal, title, text, cta, image, columns } =
   (await getEntry('footer', 'footer'))!.data;
 ---
 
@@ -22,24 +23,9 @@ const { logo, tagline, newsletter, social, legal, title, text, cta, image, colum
     <a class="footer__logo" data-reveal href={withBase(logo.href)}><Image src={logo.src} alt={logo.alt} /></a>
     <p class="footer__tagline" data-reveal>{tagline}</p>
 
-    <form class="newsletter" data-reveal>
-      <label class="footer__label" for="newsletter-email">{newsletter.label}</label>
-      <div class="newsletter__field">
-        <input
-          class="newsletter__input"
-          id="newsletter-email"
-          type="email"
-          autocomplete="email"
-          placeholder={newsletter.placeholder}
-          required
-        />
-        <button class="newsletter__submit" type="submit" aria-label={newsletter.submit}>
-          <svg class="newsletter__icon" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-            <path d="M12.1675 13.9898C12.3883 13.9898 12.6001 13.9021 12.7562 13.7459C12.9123 13.5898 13 13.3781 13 13.1573V4.83248C13 4.61169 12.9123 4.39995 12.7562 4.24383C12.6001 4.08771 12.3883 4 12.1675 4H3.84271C3.62192 4 3.41018 4.08771 3.25406 4.24383C3.09794 4.39995 3.01023 4.61169 3.01023 4.83248C3.01023 5.05327 3.09794 5.26501 3.25406 5.42113C3.41018 5.57725 3.62192 5.66496 3.84271 5.66496H10.1579L3.25415 12.5687C3.17464 12.6455 3.11122 12.7374 3.06759 12.8389C3.02396 12.9405 3.00099 13.0497 3.00003 13.1603C2.99907 13.2708 3.02013 13.3804 3.06199 13.4828C3.10385 13.5851 3.16566 13.678 3.24383 13.7562C3.32199 13.8343 3.41494 13.8962 3.51725 13.938C3.61956 13.9799 3.72918 14.0009 3.83971 14C3.95025 13.999 4.05949 13.976 4.16105 13.9324C4.26262 13.8888 4.35448 13.8254 4.43127 13.7459L11.335 6.84209V13.1573C11.335 13.3781 11.4227 13.5898 11.5789 13.7459C11.735 13.9021 11.9467 13.9898 12.1675 13.9898Z" />
-          </svg>
-        </button>
-      </div>
-    </form>
+    <div class="footer__signup" data-reveal>
+      <SignupForm id="newsletter-email" dark />
+    </div>
 
     <ul class="social" data-reveal>
       {
@@ -86,13 +72,6 @@ const { logo, tagline, newsletter, social, legal, title, text, cta, image, colum
     </div>
   </div>
 </footer>
-
-<script>
-  // Сервіс розсилки ще не підключено: форма перевіряє email, але нікуди його не надсилає
-  document
-    .querySelector('.newsletter')
-    ?.addEventListener('submit', (event) => event.preventDefault());
-</script>
 
 <style>
   /* Мобільний порядок: логотип, заклик, посилання, підписка, соцмережі, юридичний рядок */
@@ -147,68 +126,9 @@ const { logo, tagline, newsletter, social, legal, title, text, cta, image, colum
     text-transform: uppercase;
   }
 
-  .newsletter {
-    display: grid;
+  .footer__signup {
     order: 3;
-    gap: var(--space-xs);
     margin-block: calc(var(--space-l) * 2) var(--space-2xl);
-  }
-
-  .newsletter__field {
-    display: flex;
-    padding: var(--space-2xs);
-    border: 1px solid var(--color-white);
-    border-radius: var(--space-s);
-  }
-
-  .newsletter__field:has(.newsletter__input:focus) {
-    border-color: var(--color-mint);
-  }
-
-  .newsletter__input {
-    flex: 1;
-    min-width: 0;
-    padding: 0 var(--space-m);
-    border: 0;
-    outline: 0;
-    background: none;
-    color: inherit;
-    font: inherit;
-    font-size: var(--text-input);
-  }
-
-  /* Автозаповнення браузера: лишаємо прозоре тло й білий текст, як у стані Filled */
-  .newsletter__input:autofill {
-    -webkit-text-fill-color: var(--color-white);
-    caret-color: var(--color-white);
-    transition: background-color 9999s;
-  }
-
-  .newsletter__input::placeholder {
-    color: var(--color-mist);
-    opacity: 0.7;
-  }
-
-  .newsletter__submit {
-    display: grid;
-    flex-shrink: 0;
-    place-items: center;
-    width: 3.0625rem;
-    height: 3.0625rem;
-    border: 0;
-    border-radius: var(--space-xs);
-    background: var(--color-white);
-    color: var(--color-obsidian);
-    cursor: pointer;
-  }
-
-  .newsletter__submit:hover {
-    background: var(--color-mint);
-  }
-
-  .newsletter__icon {
-    width: 1rem;
-    height: 1rem;
   }
 
   .social {
@@ -224,7 +144,7 @@ const { logo, tagline, newsletter, social, legal, title, text, cta, image, colum
     display: flex;
   }
 
-  .social__link:hover {
+  .social__link[href]:hover {
     opacity: 0.7;
   }
 
@@ -291,11 +211,12 @@ const { logo, tagline, newsletter, social, legal, title, text, cta, image, colum
   }
 
   .footer__link {
+    display: inline-block;
     color: inherit;
     text-decoration: none;
   }
 
-  .footer__link:hover {
+  .footer__link[href]:hover {
     color: var(--color-mint);
   }
 
@@ -333,21 +254,11 @@ const { logo, tagline, newsletter, social, legal, title, text, cta, image, colum
       letter-spacing: var(--tracking-subtitle);
     }
 
-    .newsletter {
+    .footer__signup {
       order: 0;
-      gap: var(--space-m);
       width: 100%;
       max-width: 19.8125rem;
       margin-block: calc(var(--space-xl) + var(--space-m)) var(--space-section);
-    }
-
-    .newsletter__field {
-      padding: calc(var(--space-2xs) / 2);
-    }
-
-    .newsletter__submit {
-      width: 4rem;
-      height: 4rem;
     }
 
     .social {

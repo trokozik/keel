@@ -3,7 +3,7 @@ import { getEntry } from 'astro:content';
 import Bullets from '../Bullets.astro';
 import Eyebrow from '../Eyebrow.astro';
 
-const { eyebrow, title, text, bullets, tools, confidence } = (await getEntry('advice', 'advice'))!
+const { eyebrow, title, text, bullets, previewLabel, tools, confidence } = (await getEntry('advice', 'advice'))!
   .data;
 
 // Дуги діаграми з Figma: кути в градусах, 180 = лівий край, 270 = верх
@@ -16,7 +16,7 @@ const arc = (from: number, to: number) => {
 };
 ---
 
-<section class="container advice">
+<section class="container advice" id="keel-ai">
   <div class="advice__copy" data-reveal-group>
     <Eyebrow>{eyebrow}</Eyebrow>
     <h2 class="advice__title" data-reveal-title>{title}</h2>
@@ -24,11 +24,11 @@ const arc = (from: number, to: number) => {
     <Bullets items={bullets} dark />
   </div>
 
-  <div class="preview">
+  <div class="preview" role="region" aria-label={previewLabel} data-scrollable>
     <div class="insight insight--tools" data-reveal-custom>
       <p class="insight__question">{tools.question.split(' ').map((word) => <><span class="char">{word}</span>{' '}</>)}</p>
       <p class="insight__value">
-        <span class="insight__spoken">{tools.value}</span>
+        <span class="visually-hidden">{tools.value}</span>
         <span aria-hidden="true">{[...tools.value].map((char) => <span class="char">{char}</span>)}</span>
       </p>
       <p class="insight__label">{tools.label}</p>
@@ -47,7 +47,7 @@ const arc = (from: number, to: number) => {
     <div class="insight insight--confidence" data-reveal-custom>
       <p class="insight__question">{confidence.question}</p>
       <p class="insight__value">
-        <span class="insight__spoken">{confidence.value}</span>
+        <span class="visually-hidden">{confidence.value}</span>
         <span aria-hidden="true">{[...confidence.value].map((char) => <span class="char">{char}</span>)}</span>
       </p>
       <p class="insight__label">{confidence.label}</p>
@@ -208,14 +208,6 @@ const arc = (from: number, to: number) => {
   /* Окремий блок на кожен знак або слово, щоб вони з'являлися по черзі; скрінрідер читає ціле значення */
   .char {
     display: inline-block;
-  }
-
-  .insight__spoken {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
   }
 
   .insight__label {

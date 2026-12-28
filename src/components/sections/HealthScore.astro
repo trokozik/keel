@@ -21,7 +21,7 @@ const width = (bars.length - 1) * STEP + BAR;
       data-reveal
       src={image.src}
       alt={image.alt}
-      widths={[909, 1364, 1818]}
+      widths={[640, 909, 1364, 1818]}
       sizes="(min-width: 120rem) 909px, (min-width: 48rem) 48vw, 90vw"
     />
 
@@ -37,7 +37,7 @@ const width = (bars.length - 1) * STEP + BAR;
         <p class="chart__text">{chart.text}</p>
       </div>
 
-      <div class="chart__card" role="region" aria-label={chart.title} tabindex="0">
+      <div class="chart__card" role="region" aria-label={chart.title} data-scrollable>
         <div class="chart__plot">
           <svg class="chart__bars" viewBox={`0 0 ${width} ${HEIGHT}`} preserveAspectRatio="none" aria-hidden="true">
             {

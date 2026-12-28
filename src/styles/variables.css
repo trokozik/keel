@@ -14,19 +14,18 @@
   --color-mint: #71fc8f;
   --color-mint-dark: #05d732;
   --color-red: #e74400;
+  --color-red-dark: #a83200; /* дрібний текст: контраст AA */
+  --color-green-dark: #077a22; /* дрібний текст: контраст AA */
   --color-red-light: #f7cdd1;
 
   /* Кольори: ролі */
   --color-bg: var(--color-white);
   --color-text: var(--color-obsidian);
   --color-text-muted: var(--color-grey-dirty);
-  --color-accent: var(--color-mint);
-  --color-on-accent: var(--color-obsidian);
 
   /* Градієнти: кут green-radial наближений до Figma */
   --gradient-black: linear-gradient(163deg, #181c25 48%, #3e434f 100%);
   --gradient-green: linear-gradient(180deg, #71fc8f 0%, #71fc8f00 100%);
-  --gradient-green-radial: radial-gradient(79% 154% at 100% 105%, #71fc8fb3 0%, #f6f5f8b3 100%);
   --gradient-white: linear-gradient(180deg, #ffffff 0%, #ffffff00 100%);
   --gradient-grey: linear-gradient(180deg, #ababab 0%, #f6f5f800 100%);
   --gradient-outline: linear-gradient(180deg, #ffffff 0%, #e8e9ec 100%);
@@ -66,7 +65,6 @@
   --text-form-title: 1.75rem; /* 28 */
   --text-form-date: 1.25rem; /* 20 */
   --text-form-note: 0.8125rem; /* 13 */
-  --text-display: var(--text-h1);
 
   /* Міжрядкові інтервали */
   --leading-h1: 1.07;
@@ -81,7 +79,6 @@
   --leading-item: 1.5;
   --leading-button: 1.45;
   --leading-subtitle: 1.5;
-  --leading-tight: var(--leading-h1);
   --leading-body: var(--leading-base);
 
   /* Міжлітерні інтервали */

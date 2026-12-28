@@ -10,7 +10,7 @@ const { eyebrow, lead, title, text, bullets, image, invoices } = (await getEntry
 ))!.data;
 ---
 
-<section class="timing">
+<section class="timing" id="payment-timing">
   <div class="timing__bg"></div>
   <Image
     class="timing__image"
@@ -24,14 +24,14 @@ const { eyebrow, lead, title, text, bullets, image, invoices } = (await getEntry
   <div class="container timing__content">
     <div class="timing__main" data-reveal-group>
       <Eyebrow light>{eyebrow}</Eyebrow>
-      <h2 class="timing__title" data-reveal-title><span class="timing__lead">{lead}</span>{title}</h2>
+      <h2 class="timing__title" data-reveal-title><span class="timing__lead">{lead}</span>{' ' + title}</h2>
 
       <div class="invoices">
         <div class="invoices__head">
           <h3 class="invoices__title">{invoices.title}</h3>
           <span class="invoices__status">{invoices.status}</span>
         </div>
-        <div class="invoices__scroll">
+        <div class="invoices__scroll" role="region" aria-label={invoices.title} data-scrollable>
           <table class="invoices__table">
             <thead>
               <tr>
@@ -254,11 +254,11 @@ const { eyebrow, lead, title, text, bullets, image, invoices } = (await getEntry
   }
 
   .confidence--good {
-    color: var(--color-mint-dark);
+    color: var(--color-green-dark);
   }
 
   .confidence--bad {
-    color: var(--color-red);
+    color: var(--color-red-dark);
   }
 
   .invoices__note {

@@ -14,7 +14,7 @@ const { eyebrow, titleLight, title, text, card, feature } = (await getEntry('for
     <p class="intro__text">{text}</p>
   </div>
 
-  <div class="forecast__row">
+  <div class="forecast__row" id="forecast">
     <div class="cash" data-reveal>
       <div class="cash__bg"></div>
       <p class="cash__title">{card.title}</p>
@@ -214,12 +214,12 @@ const { eyebrow, titleLight, title, text, card, feature } = (await getEntry('for
 
   .kpi__change--bad {
     background: var(--color-red-light);
-    color: var(--color-red);
+    color: var(--color-red-dark);
   }
 
   .kpi__change--good {
     background: var(--color-mint);
-    color: var(--color-grey-dirty);
+    color: var(--color-obsidian-light);
   }
 
   .kpi__label {

@@ -8,7 +8,7 @@
     "email": {
       "label": "Work email",
       "placeholder": "you@company.com",
-      "error": "please enter correct email"
+      "error": "Please enter a valid email"
     },
     "accounting": {
       "label": "What do you run accounting in?",

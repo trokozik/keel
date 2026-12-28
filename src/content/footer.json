@@ -8,28 +8,29 @@
   "newsletter": {
     "label": "Subscribe to updates",
     "placeholder": "you@company.com",
-    "submit": "Subscribe"
+    "submit": "Subscribe",
+    "error": "Please enter a valid email",
+    "sending": "Sending…",
+    "success": "Thanks, you are on the list.",
+    "failure": "Something went wrong. Please try again.",
+    "demo": "Email looks good. This is a demo, so nothing was sent."
   },
   "social": [
     {
       "src": "../assets/social/youtube.svg",
-      "alt": "YouTube",
-      "href": "#"
+      "alt": "YouTube"
     },
     {
       "src": "../assets/social/instagram.svg",
-      "alt": "Instagram",
-      "href": "#"
+      "alt": "Instagram"
     },
     {
       "src": "../assets/social/facebook.svg",
-      "alt": "Facebook",
-      "href": "#"
+      "alt": "Facebook"
     },
     {
       "src": "../assets/social/linkedin.svg",
-      "alt": "LinkedIn",
-      "href": "#"
+      "alt": "LinkedIn"
     }
   ],
   "legal": "© 2026 Keel Inc.  ·  SOC 2 Type II  ·  Registered in Delaware",
@@ -49,23 +50,22 @@
       "links": [
         {
           "label": "Forecast",
-          "href": "#"
+          "href": "#forecast"
         },
         {
           "label": "Health score",
-          "href": "#"
+          "href": "#health-score"
         },
         {
           "label": "Keel AI",
-          "href": "#"
+          "href": "#keel-ai"
         },
         {
           "label": "Integrations",
-          "href": "#"
+          "href": "#integrations"
         },
         {
-          "label": "Changelog",
-          "href": "#"
+          "label": "Changelog"
         }
       ]
     },
@@ -73,20 +73,16 @@
       "title": "Resources",
       "links": [
         {
-          "label": "Docs",
-          "href": "#"
+          "label": "Docs"
         },
         {
-          "label": "Benchmarks report",
-          "href": "#"
+          "label": "Benchmarks report"
         },
         {
-          "label": "Templates",
-          "href": "#"
+          "label": "Templates"
         },
         {
-          "label": "Support",
-          "href": "#"
+          "label": "Support"
         }
       ]
     },
@@ -94,20 +90,16 @@
       "title": "Legal",
       "links": [
         {
-          "label": "Privacy",
-          "href": "#"
+          "label": "Privacy"
         },
         {
-          "label": "Terms",
-          "href": "#"
+          "label": "Terms"
         },
         {
-          "label": "Security",
-          "href": "#"
+          "label": "Security"
         },
         {
-          "label": "DPA",
-          "href": "#"
+          "label": "DPA"
         }
       ]
     },
@@ -115,20 +107,17 @@
       "title": "Company",
       "links": [
         {
-          "label": "About",
-          "href": "#"
+          "label": "About"
         },
         {
           "label": "Customers",
-          "href": "#"
+          "href": "#customers"
         },
         {
-          "label": "Careers",
-          "href": "#"
+          "label": "Careers"
         },
         {
-          "label": "Press kit",
-          "href": "#"
+          "label": "Press kit"
         }
       ]
     }

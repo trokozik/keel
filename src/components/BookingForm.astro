@@ -182,6 +182,7 @@ const days = Array.from({ length: time.workdays }, (_, i) => time.days[i % time.
 <script>
   import { gsap } from 'gsap';
   import { NATURAL, reveal, slideIn, SMOOTH } from '../scripts/motion';
+  import { isEmail } from '../utils/email';
 
   const dialog = document.querySelector<HTMLDialogElement>('#booking')!;
   const find = <T extends HTMLElement>(selector: string) => dialog.querySelector<T>(selector)!;
@@ -413,7 +414,7 @@ const days = Array.from({ length: time.workdays }, (_, i) => time.days[i % time.
     event.preventDefault();
     if (email.hasAttribute('aria-invalid')) return email.focus();
     email.value = email.value.trim();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value) || !email.checkValidity()) return showError();
+    if (!isEmail(email.value) || !email.checkValidity()) return showError();
     go(2);
   });
 
@@ -504,16 +505,6 @@ const days = Array.from({ length: time.workdays }, (_, i) => time.days[i % time.
     height: 1.8125rem;
   }
 
-  .visually-hidden {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    margin: 0;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-
   .step {
     position: relative;
     display: flex;
@@ -555,7 +546,7 @@ const days = Array.from({ length: time.workdays }, (_, i) => time.days[i % time.
 
   .step__text {
     margin: var(--space-2xs) 0 var(--space-xl);
-    color: var(--color-mist-dark);
+    color: var(--color-text-muted);
     font-size: var(--text-input);
     line-height: 1.4;
   }
@@ -587,7 +578,8 @@ const days = Array.from({ length: time.workdays }, (_, i) => time.days[i % time.
   }
 
   .email:focus {
-    border-color: var(--color-mint);
+    border-color: var(--color-obsidian);
+    box-shadow: 0 0 0 3px var(--color-mint);
   }
 
   .email[aria-invalid] {
@@ -595,7 +587,7 @@ const days = Array.from({ length: time.workdays }, (_, i) => time.days[i % time.
   }
 
   .email[aria-invalid]::placeholder {
-    color: var(--color-red);
+    color: var(--color-red-dark);
   }
 
   .accounting {
@@ -730,7 +722,7 @@ const days = Array.from({ length: time.workdays }, (_, i) => time.days[i % time.
     border: 0;
     border-bottom: 1px solid var(--color-mist-dark);
     background: none;
-    color: var(--color-mist-dark);
+    color: var(--color-text-muted);
     font: inherit;
     font-size: var(--text-base);
     font-weight: var(--weight-medium);
@@ -958,7 +950,7 @@ const days = Array.from({ length: time.workdays }, (_, i) => time.days[i % time.
 
   .details__name {
     flex-shrink: 0;
-    color: var(--color-mist-dark);
+    color: var(--color-text-muted);
   }
 
   .details__value {

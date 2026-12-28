@@ -167,7 +167,7 @@ const { logo, navLabel, menuLabel, nav, login, cta } = (await getEntry('header',
     color: var(--color-obsidian-light);
   }
 
-  .header__login:hover {
+  .header__login[href]:hover {
     color: var(--color-mint-dark);
   }
 
@@ -187,7 +187,7 @@ const { logo, navLabel, menuLabel, nav, login, cta } = (await getEntry('header',
     color: var(--color-white);
   }
 
-  .header__login[data-on-dark]:hover {
+  .header__login[data-on-dark][href]:hover {
     color: var(--color-mint);
   }
 

@@ -1,0 +1,228 @@
+---
+// Підписка: одна форма для футера (темна) і мобільного меню
+import { getEntry } from 'astro:content';
+import ArrowIcon from './ArrowIcon.astro';
+
+interface Props {
+  /** Поле email: на сторінці дві форми, тож id різні */
+  id: string;
+  dark?: boolean;
+}
+
+const { id, dark = false } = Astro.props;
+const { label, placeholder, submit, error, sending, success, failure, demo, endpoint } = (await getEntry(
+  'footer',
+  'footer',
+))!.data.newsletter;
+---
+
+<form
+  class:list={['signup', { 'signup--dark': dark }]}
+  action={endpoint}
+  method="post"
+  data-error={error}
+  data-sending={sending}
+  data-success={endpoint ? success : demo}
+  data-failure={failure}
+>
+  <label class="signup__label" for={id}>{label}</label>
+  <div class="signup__field">
+    <input
+      class="signup__input"
+      id={id}
+      name="email"
+      type="email"
+      autocomplete="email"
+      placeholder={placeholder}
+      aria-describedby={`${id}-status`}
+      required
+    />
+    <button class="signup__submit" type="submit" aria-label={submit}>
+      <ArrowIcon />
+    </button>
+  </div>
+  <p class="signup__status" id={`${id}-status`} role="status"></p>
+</form>
+
+<script>
+  import { isEmail } from '../utils/email';
+
+  document.querySelectorAll<HTMLFormElement>('.signup').forEach((form) => {
+    // Без JS email перевіряє браузер, зі скриптом помилка показується під полем
+    form.noValidate = true;
+    const input = form.querySelector<HTMLInputElement>('.signup__input')!;
+    const status = form.querySelector<HTMLElement>('.signup__status')!;
+    const endpoint = form.getAttribute('action');
+
+    const show = (state: 'error' | 'sending' | 'success' | 'failure') => {
+      form.dataset.state = state;
+      status.textContent = form.dataset[state]!;
+      if (state === 'error') input.setAttribute('aria-invalid', 'true');
+      else input.removeAttribute('aria-invalid');
+    };
+
+    input.addEventListener('input', () => {
+      if (form.dataset.state === 'sending') return;
+      delete form.dataset.state;
+      status.textContent = '';
+      input.removeAttribute('aria-invalid');
+    });
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (form.dataset.state === 'sending') return;
+      const email = input.value.trim();
+      if (!isEmail(email)) {
+        show('error');
+        input.focus();
+        return;
+      }
+      if (endpoint) {
+        show('sending');
+        try {
+          const response = await fetch(endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email }),
+          });
+          if (!response.ok) throw new Error(String(response.status));
+        } catch {
+          show('failure');
+          return;
+        }
+      }
+      show('success');
+      input.value = '';
+    });
+  });
+</script>
+
+<style>
+  .signup {
+    --signup-line: var(--color-obsidian);
+    --signup-muted: var(--color-text-muted);
+    --signup-error: var(--color-red-dark);
+    --signup-button: var(--color-obsidian);
+    --signup-icon: var(--color-white);
+    color: var(--signup-line);
+  }
+
+  .signup--dark {
+    --signup-line: var(--color-white);
+    --signup-muted: var(--color-mist);
+    --signup-error: var(--color-red-light);
+    --signup-button: var(--color-white);
+    --signup-icon: var(--color-obsidian);
+  }
+
+  .signup__label {
+    display: block;
+    margin-bottom: var(--space-xs);
+    color: var(--signup-muted);
+    font-size: var(--text-subtitle);
+    font-weight: var(--weight-medium);
+    line-height: var(--leading-subtitle);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .signup__field {
+    display: flex;
+    padding: var(--space-2xs);
+    border: 1px solid var(--signup-line);
+    border-radius: var(--space-s);
+  }
+
+  .signup__field:has(.signup__input:focus) {
+    border-color: var(--color-mint-dark);
+    box-shadow: 0 0 0 1px var(--signup-line);
+  }
+
+  .signup__field:has(.signup__input[aria-invalid]) {
+    border-color: var(--signup-error);
+  }
+
+  .signup__input {
+    flex: 1;
+    min-width: 0;
+    padding: 0 var(--space-s);
+    border: 0;
+    outline: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-size: var(--text-input);
+  }
+
+  /* Автозаповнення браузера: лишаємо прозоре тло й колір тексту, як у стані Filled */
+  .signup__input:autofill {
+    -webkit-text-fill-color: var(--signup-line);
+    caret-color: var(--signup-line);
+    transition: background-color 9999s;
+  }
+
+  .signup__input::placeholder {
+    color: var(--signup-muted);
+    opacity: 1;
+  }
+
+  .signup__submit {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 3.0625rem;
+    height: 3.0625rem;
+    padding: 0;
+    border: 0;
+    border-radius: var(--space-xs);
+    background: var(--signup-button);
+    color: var(--signup-icon);
+    font-size: 1rem;
+    cursor: pointer;
+  }
+
+  .signup__submit:hover {
+    background: var(--color-mint);
+    color: var(--color-obsidian);
+  }
+
+  .signup[data-state='sending'] .signup__submit {
+    opacity: 0.5;
+    cursor: default;
+  }
+
+  .signup__status {
+    color: var(--signup-muted);
+    font-size: var(--text-form-note);
+    line-height: var(--leading-button);
+  }
+
+  .signup__status:not(:empty) {
+    padding-top: var(--space-xs);
+  }
+
+  .signup:is([data-state='error'], [data-state='failure']) .signup__status {
+    color: var(--signup-error);
+  }
+
+  @media (min-width: 48rem) {
+    .signup__label {
+      margin-bottom: var(--space-m);
+      font-weight: var(--weight-bold);
+      letter-spacing: var(--tracking-subtitle);
+    }
+
+    .signup__field {
+      padding: calc(var(--space-2xs) / 2);
+    }
+
+    .signup__input {
+      padding-inline: var(--space-m);
+    }
+
+    .signup__submit {
+      width: 4rem;
+      height: 4rem;
+    }
+  }
+</style>

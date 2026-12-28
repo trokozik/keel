@@ -7,6 +7,7 @@
     "Traceable to source: click through to the transaction",
     "Never initiates a payment — read-only, by design"
   ],
+  "previewLabel": "Keel AI survey results",
   "tools": {
     "question": "Which tool do you primarily use for financial management today?",
     "value": "56%",

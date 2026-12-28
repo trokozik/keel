@@ -72,6 +72,33 @@ img {
   outline-offset: 3px;
 }
 
+/* Лише для скрінрідерів */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Перше посилання сторінки, видно лише з клавіатури */
+.skip-link {
+  position: fixed;
+  z-index: 20;
+  top: var(--space-xs);
+  left: var(--space-xs);
+  padding: var(--space-s) var(--space-m);
+  border-radius: var(--space-xs);
+  background: var(--color-obsidian);
+  color: var(--color-white);
+}
+
+.skip-link:not(:focus) {
+  transform: translateY(-200%);
+}
+
 .container {
   width: 100%;
   max-width: var(--page-width);

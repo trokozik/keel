@@ -1,4 +1,6 @@
 ---
+import ArrowIcon from './ArrowIcon.astro';
+
 // UI-кіт: Main button (Default / Hover)
 interface Props {
   /** Без href це <button> */
@@ -24,13 +26,7 @@ const Tag = href ? 'a' : 'button';
   {...data}
 >
   <slot />
-  {
-    arrow && (
-      <svg class="button__icon" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-        <path d="M12.1675 13.9898C12.3883 13.9898 12.6001 13.9021 12.7562 13.7459C12.9123 13.5898 13 13.3781 13 13.1573V4.83248C13 4.61169 12.9123 4.39995 12.7562 4.24383C12.6001 4.08771 12.3883 4 12.1675 4H3.84271C3.62192 4 3.41018 4.08771 3.25406 4.24383C3.09794 4.39995 3.01023 4.61169 3.01023 4.83248C3.01023 5.05327 3.09794 5.26501 3.25406 5.42113C3.41018 5.57725 3.62192 5.66496 3.84271 5.66496H10.1579L3.25415 12.5687C3.17464 12.6455 3.11122 12.7374 3.06759 12.8389C3.02396 12.9405 3.00099 13.0497 3.00003 13.1603C2.99907 13.2708 3.02013 13.3804 3.06199 13.4828C3.10385 13.5851 3.16566 13.678 3.24383 13.7562C3.32199 13.8343 3.41494 13.8962 3.51725 13.938C3.61956 13.9799 3.72918 14.0009 3.83971 14C3.95025 13.999 4.05949 13.976 4.16105 13.9324C4.26262 13.8888 4.35448 13.8254 4.43127 13.7459L11.335 6.84209V13.1573C11.335 13.3781 11.4227 13.5898 11.5789 13.7459C11.735 13.9021 11.9467 13.9898 12.1675 13.9898Z" />
-      </svg>
-    )
-  }
+  {arrow && <ArrowIcon />}
 </Tag>
 
 <script>
@@ -68,9 +64,7 @@ const Tag = href ? 'a' : 'button';
     cursor: pointer;
   }
 
-  .button__icon {
-    width: 1em;
-    height: 1em;
+  .button :global(.arrow-icon) {
     color: var(--color-mint);
   }
 
@@ -80,7 +74,7 @@ const Tag = href ? 'a' : 'button';
     color: var(--color-obsidian-light);
   }
 
-  .button--outline .button__icon {
+  .button--outline :global(.arrow-icon) {
     color: inherit;
   }
 
@@ -95,7 +89,7 @@ const Tag = href ? 'a' : 'button';
     letter-spacing: 0;
   }
 
-  .button--light .button__icon {
+  .button--light :global(.arrow-icon) {
     color: inherit;
   }
 
@@ -109,7 +103,7 @@ const Tag = href ? 'a' : 'button';
     color: var(--color-obsidian);
   }
 
-  .button:hover .button__icon {
+  .button:hover :global(.arrow-icon) {
     color: var(--color-mint-dark);
   }
 
@@ -117,7 +111,7 @@ const Tag = href ? 'a' : 'button';
     color: var(--color-obsidian-light);
   }
 
-  .button--outline:hover .button__icon {
+  .button--outline:hover :global(.arrow-icon) {
     color: inherit;
   }
 
@@ -125,7 +119,7 @@ const Tag = href ? 'a' : 'button';
     background: var(--color-mint);
   }
 
-  .button--light:hover .button__icon {
+  .button--light:hover :global(.arrow-icon) {
     color: inherit;
   }
 
@@ -167,13 +161,13 @@ const Tag = href ? 'a' : 'button';
     transform: translate(-50%, -50%) scale(1);
   }
 
-  .button--ripple:hover .button__icon {
+  .button--ripple:hover :global(.arrow-icon) {
     color: inherit;
   }
 
   @media (prefers-reduced-motion: no-preference) {
     .button--ripple,
-    .button--ripple .button__icon {
+    .button--ripple :global(.arrow-icon) {
       transition: color 0.3s;
     }
 

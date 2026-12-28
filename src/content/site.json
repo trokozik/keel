@@ -4,6 +4,7 @@
   "name": "Keel",
   "title": "Keel — Cash flow forecasting, 90 days ahead",
   "description": "Keel turns your bank feed, invoices and payroll into one live cash forecast, 90 days ahead, with a financial health score your whole team can act on.",
+  "skipLink": "Skip to content",
   "themeColor": "#ffffff",
   "socialImage": {
     "src": "/og-image.jpg",

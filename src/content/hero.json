@@ -8,8 +8,9 @@
     "src": "../assets/statue.png",
     "alt": "Classical statue of a bearded man holding an astrolabe"
   },
+  "cardsLabel": "Key figures",
   "confidence": {
-    "title": "Forecast Confidance",
+    "title": "Forecast Confidence",
     "value": "67%",
     "label": "Confident",
     "badge": "8.65%",

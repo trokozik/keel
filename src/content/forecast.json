@@ -26,6 +26,6 @@
       "An alert before the dip, not a post-mortem after it"
     ],
     "cta": { "label": "Book a 20-min demo", "href": "#booking" },
-    "link": { "label": "See how the forecast is built →", "href": "#" }
+    "link": { "label": "See how the forecast is built →", "href": "#payment-timing" }
   }
 }

@@ -1,5 +1,6 @@
 ---
 import { getEntry } from 'astro:content';
+import fontUrl from '@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2?url';
 import BookingForm from '../components/BookingForm.astro';
 import Footer from '../components/sections/Footer.astro';
 import Header from '../components/sections/Header.astro';
@@ -64,16 +65,19 @@ const imageUrl = new URL(withBase(socialImage.src), Astro.site).href;
         setTimeout(() => root.classList.remove('reveal-pending'), 3000);
       }
     </script>
+    <link rel="preload" href={fontUrl} as="font" type="font/woff2" crossorigin />
     <link rel="icon" href={withBase('/favicon.svg')} type="image/svg+xml" />
     <link rel="apple-touch-icon" href={withBase('/apple-touch-icon.png')} />
   </head>
   <body>
+    {!bare && <a class="skip-link" href="#main">{site.skipLink}</a>}
     {!bare && <Header />}
-    <main><slot /></main>
+    <main id="main"><slot /></main>
     {!bare && <Footer />}
     {!bare && <BookingForm />}
     <script>
       import '../scripts/reveal';
+      import '../scripts/scrollable';
     </script>
   </body>
 </html>

@@ -4,7 +4,7 @@ import { getEntry } from 'astro:content';
 import Button from '../Button.astro';
 import { runwayShape } from '../../scripts/runway';
 
-const { titleLight, title, subtitle, cta, text, image, confidence, runway } = (await getEntry(
+const { titleLight, title, subtitle, cta, text, image, cardsLabel, confidence, runway } = (await getEntry(
   'hero',
   'hero',
 ))!.data;
@@ -22,18 +22,18 @@ const words = (line: string) => line.split(' ').map((group) => group.split('\u00
         class="hero__image"
         src={image.src}
         alt={image.alt}
-        widths={[1086, 2172]}
+        widths={[720, 1086, 1629, 2172]}
         sizes="(min-width: 48rem) 58vw, 149vw"
         loading="eager"
         fetchpriority="high"
       />
     </div>
 
-    <div class="cards">
+    <div class="cards" role="region" aria-label={cardsLabel} data-scrollable>
       <div class="card card--confidence" data-reveal-custom>
         <p class="card__title">{confidence.title}</p>
         <p class="card__value">
-          <span class="card__spoken">{confidence.value}</span>
+          <span class="visually-hidden">{confidence.value}</span>
           <span aria-hidden="true">{[...confidence.value].map((char) => <span class="char">{char}</span>)}</span>
         </p>
         <p class="card__label">{confidence.label}</p>
@@ -52,7 +52,7 @@ const words = (line: string) => line.split(' ').map((group) => group.split('\u00
       <div class="card card--runway" data-reveal-custom>
         <p class="card__title">{runway.title}</p>
         <p class="card__value">
-          <span class="card__spoken">{runway.value}</span>
+          <span class="visually-hidden">{runway.value}</span>
           <span aria-hidden="true">{[...runway.value].map((char) => <span class="char">{char}</span>)}</span>
         </p>
         <p class="card__label">{runway.label}</p>
@@ -330,14 +330,6 @@ const words = (line: string) => line.split(' ').map((group) => group.split('\u00
   .char {
     display: inline-block;
     white-space: pre;
-  }
-
-  .card__spoken {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
   }
 
   .card__label {

@@ -8,6 +8,6 @@
     { "label": "Health score", "href": "#health-score" },
     { "label": "Pricing", "href": "#pricing" }
   ],
-  "login": { "label": "Log In", "href": "#" },
+  "login": { "label": "Log In" },
   "cta": { "label": "Book a demo", "href": "#booking" }
 }

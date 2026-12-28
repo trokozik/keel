@@ -42,7 +42,7 @@ const ticks = bands
 const tips = [points[0], points[2], points[3]];
 ---
 
-<div class="tiles" data-reveal-group role="region" aria-label={label} tabindex="0">
+<div class="tiles" data-reveal-group role="region" aria-label={label} data-scrollable>
   <article class="slide">
     <div class="slide__head">
       <h2 class="slide__title">{market.title}</h2>
@@ -390,12 +390,12 @@ const tips = [points[0], points[2], points[3]];
 
   .kpi__change--bad {
     background: var(--color-red-light);
-    color: var(--color-red);
+    color: var(--color-red-dark);
   }
 
   .kpi__change--good {
     background: var(--color-mint);
-    color: var(--color-grey-dirty);
+    color: var(--color-obsidian-light);
   }
 
   .kpi__label {
