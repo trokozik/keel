@@ -38,6 +38,7 @@
     "next": "Later days",
     "selected": { "day": 1, "time": "13:30" },
     "timeZone": "Europe/Kiev",
+    "leadTimeZone": "America/Toronto",
     "note": "Times shown in",
     "zoneLabel": "Time zone",
     "zones": [
