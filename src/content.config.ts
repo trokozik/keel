@@ -263,10 +263,8 @@ export const collections = {
         previous: z.string(),
         next: z.string(),
         selected: z.object({ day: z.number(), time: z.string() }),
-        // Пояс, у якому записано days. Europe/Kiev, а не Kyiv: стару назву розуміють усі браузери
+        // Пояс офісу: у ньому записано days і час заявок у таблиці. Для Києва пиши Europe/Kiev: стару назву розуміють усі браузери
         timeZone: z.string(),
-        // Пояс, у якому час заявки записується в таблицю
-        leadTimeZone: z.string(),
         note: z.string(),
         zoneLabel: z.string(),
         zones: z.array(z.object({ id: z.string(), label: z.string() })),

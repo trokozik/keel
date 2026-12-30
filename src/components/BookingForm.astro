@@ -19,7 +19,6 @@ const days = Array.from({ length: time.workdays }, (_, i) => time.days[i % time.
   id="booking"
   aria-label={label}
   data-time-zone={time.timeZone}
-  data-lead-time-zone={time.leadTimeZone}
   data-confirm={time.submit}
   data-progress={time.several.progress}
   data-send={time.several.submit}
@@ -222,7 +221,7 @@ const days = Array.from({ length: time.workdays }, (_, i) => time.days[i % time.
     one: el.textContent!,
     many: el.dataset.severalText!,
   }));
-  const { timeZone, leadTimeZone, confirm, progress, send, summary, sending, failure, endpoint } = dialog.dataset as Record<
+  const { timeZone, confirm, progress, send, summary, sending, failure, endpoint } = dialog.dataset as Record<
     string,
     string
   >;
@@ -477,12 +476,12 @@ const days = Array.from({ length: time.workdays }, (_, i) => time.days[i % time.
     }),
   );
 
-  // Час для таблиці: у поясі власника
+  // Час для таблиці: у поясі офісу
   const leadTime = (slot: HTMLInputElement) =>
     format(
       startTime(slot),
       { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' },
-      leadTimeZone,
+      timeZone,
     );
 
   steps[1].addEventListener('submit', async (event) => {
@@ -494,7 +493,7 @@ const days = Array.from({ length: time.workdays }, (_, i) => time.days[i % time.
       dialog.getAttribute('aria-label') + (isSent ? ' (new time)' : ''),
       email.value,
       find<HTMLInputElement>('[name="accounting"]:checked').value,
-      `${selected.map(leadTime).join(' / ')} (${leadTimeZone})`,
+      `${selected.map(leadTime).join(' / ')} (${timeZone})`,
       `Client: ${zone.value}`,
     ].join(' | ');
 

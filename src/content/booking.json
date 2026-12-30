@@ -37,8 +37,7 @@
     "previous": "Earlier days",
     "next": "Later days",
     "selected": { "day": 1, "time": "13:30" },
-    "timeZone": "Europe/Kiev",
-    "leadTimeZone": "America/Toronto",
+    "timeZone": "America/Toronto",
     "note": "Times shown in",
     "zoneLabel": "Time zone",
     "zones": [
@@ -46,6 +45,7 @@
       { "id": "America/Denver", "label": "America / Denver" },
       { "id": "America/Chicago", "label": "America / Chicago" },
       { "id": "America/New_York", "label": "America / New York" },
+      { "id": "America/Toronto", "label": "America / Toronto" },
       { "id": "America/Sao_Paulo", "label": "America / Sao Paulo" },
       { "id": "Europe/London", "label": "Europe / London" },
       { "id": "Europe/Berlin", "label": "Europe / Berlin" },
