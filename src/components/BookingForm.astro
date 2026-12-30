@@ -27,167 +27,169 @@ const days = Array.from({ length: time.workdays }, (_, i) => time.days[i % time.
   data-failure={time.failure}
   data-endpoint={leadsEndpoint}
 >
-  <button class="booking__close" type="button" aria-label={close} data-close>
-    <svg class="booking__close-icon" viewBox="0 0 29 29" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
-      <path d="m6 6 17 17M23 6 6 23" />
-    </svg>
-  </button>
+  <div class="card">
+    <button class="booking__close" type="button" aria-label={close} data-close>
+      <svg class="booking__close-icon" viewBox="0 0 29 29" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
+        <path d="m6 6 17 17M23 6 6 23" />
+      </svg>
+    </button>
 
-  <form class="step" data-step="1" novalidate>
-    <p class="step__count">{questions.step}</p>
-    <h2 class="step__title" tabindex="-1">{questions.title}</h2>
-    <p class="step__text">{questions.text}</p>
+    <form class="step" data-step="1" novalidate>
+      <p class="step__count">{questions.step}</p>
+      <h2 class="step__title" tabindex="-1">{questions.title}</h2>
+      <p class="step__text">{questions.text}</p>
 
-    <div class="fields">
-      {
-        fields.map(({ id, type, autocomplete, label, placeholder, error }) => (
-          <div class:list={['fields__item', `fields__item--${id}`]}>
-            <label class="step__label" for={`booking-${id}`}>
-              {label}
-            </label>
-            <input
-              class="field"
-              id={`booking-${id}`}
-              type={type}
-              autocomplete={autocomplete}
-              placeholder={placeholder}
-              maxlength="100"
-              data-error={error}
-              aria-describedby={`booking-${id}-error`}
-            />
-            <p class="visually-hidden" id={`booking-${id}-error`} role="alert" />
-          </div>
-        ))
-      }
-    </div>
-    <div class="visually-hidden" aria-hidden="true">
-      <input name="website" type="text" tabindex="-1" autocomplete="off" data-trap />
-    </div>
-
-    <fieldset class="accounting">
-      <legend class="step__label">{questions.accounting.label}</legend>
-      <div class="accounting__options">
+      <div class="fields">
         {
-          questions.accounting.options.map((option, i) => (
-            <label class="chip">
-              <input class="visually-hidden" type="radio" name="accounting" value={option} checked={i === 0} />
-              {option}
-            </label>
+          fields.map(({ id, type, autocomplete, label, placeholder, error }) => (
+            <div class:list={['fields__item', `fields__item--${id}`]}>
+              <label class="step__label" for={`booking-${id}`}>
+                {label}
+              </label>
+              <input
+                class="field"
+                id={`booking-${id}`}
+                type={type}
+                autocomplete={autocomplete}
+                placeholder={placeholder}
+                maxlength="100"
+                data-error={error}
+                aria-describedby={`booking-${id}-error`}
+              />
+              <p class="visually-hidden" id={`booking-${id}-error`} role="alert" />
+            </div>
           ))
         }
       </div>
-    </fieldset>
-    <p class="step__note">{questions.note}</p>
-
-    <div class="step__actions">
-      <Button type="submit" arrow={false} data-submit>{questions.submit}</Button>
-    </div>
-    <p class="step__footnote">{questions.footnote}</p>
-  </form>
-
-  <form class="step" data-step="2" hidden>
-    <p class="step__count">{time.step}</p>
-    <h2 class="step__title" tabindex="-1">{time.title}</h2>
-    <p class="step__text">{time.text}</p>
-
-    <div class="pager">
-      <div class="pager__info">
-        <p class="pager__range" aria-live="polite" data-range></p>
-        <label class="several">
-          <input class="several__input" type="checkbox" data-several />
-          {time.several.label}
-        </label>
+      <div class="visually-hidden" aria-hidden="true">
+        <input name="website" type="text" tabindex="-1" autocomplete="off" data-trap />
       </div>
-      <button class="pager__button" type="button" aria-label={time.previous} data-page="-1">
-        <svg class="pager__icon" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="m7.5 3-3 3 3 3" />
-        </svg>
-      </button>
-      <button class="pager__button" type="button" aria-label={time.next} data-page="1">
-        <svg class="pager__icon" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="m4.5 3 3 3-3 3" />
-        </svg>
-      </button>
-    </div>
 
-    <div class="days" data-days>
-      {
-        days.map((slots, day) => (
-          <div class="day" role="group" aria-labelledby={`booking-day-${day}`} data-day>
-            <p class="day__name" id={`booking-day-${day}`}>
-              <span class="day__date" data-date />
-              <span class="day__weekday" data-weekday />
-            </p>
-            {slots.map((slot) => (
-              <label class="slot">
-                <input
-                  class="visually-hidden"
-                  type="radio"
-                  name="slot"
-                  value={`${day} ${slot}`}
-                  checked={day === time.selected.day && slot === time.selected.time}
-                />
-                <span data-slot-time>{slot}</span>
-              </label>
-            ))}
-          </div>
-        ))
-      }
-    </div>
-    <div class="step__note zone">
-      {time.note}
-      <span class="zone__field">
-        <select class="zone__select" aria-label={time.zoneLabel} data-zone>
+      <fieldset class="accounting">
+        <legend class="step__label">{questions.accounting.label}</legend>
+        <div class="accounting__options">
           {
-            time.zones.map(({ id, label }) => (
-              <option value={id} selected={id === time.timeZone}>
-                {label}
-              </option>
+            questions.accounting.options.map((option, i) => (
+              <label class="chip">
+                <input class="visually-hidden" type="radio" name="accounting" value={option} checked={i === 0} />
+                {option}
+              </label>
             ))
           }
-        </select>
-        <svg class="zone__icon" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="m3 4.5 3 3 3-3" />
-        </svg>
-      </span>
-    </div>
+        </div>
+      </fieldset>
+      <p class="step__note">{questions.note}</p>
 
-    <div class="step__actions">
-      <Button type="submit" arrow={false} data-confirm-label />
-      <button class="link" type="button" data-go="1">{time.back}</button>
-    </div>
-    <p class="step__failure" role="alert" data-failure-text></p>
-  </form>
-
-  <div class="step step--booked" data-step="3" hidden>
-    <div class="booked__head">
-      <p class="status" data-several-text={booked.several.status}>{booked.status}</p>
-      <p class="step__count step__count--booked">{booked.step}</p>
-    </div>
-
-    <div class="picture">
-      <svg class="picture__logo" viewBox="0 0 560 300" fill="currentColor" aria-hidden="true">
-        <path d="M261 0h104.9v106.3H261zM261 193.7l104.9-88.1V300H261zM454.7 193.7h104.9V300H454.7zM487 0h72.6v106.3H365.3zM396.9 134.5h57.8v59.2h-57.8z" />
-      </svg>
-      <div class="picture__statue">
-        <Image
-          class="picture__image"
-          src={booked.image.src}
-          alt={booked.image.alt}
-          widths={[540, 1080]}
-          sizes="(min-width: 48rem) 540px, 90vw"
-          data-booked-image
-        />
+      <div class="step__actions">
+        <Button type="submit" arrow={false} data-submit>{questions.submit}</Button>
       </div>
-    </div>
+      <p class="step__footnote">{questions.footnote}</p>
+    </form>
 
-    <h2 class="step__title" tabindex="-1" data-several-text={booked.several.title}>{booked.title}</h2>
-    <p class="summary" data-booked-time></p>
-    <p class="booked__text" data-several-text={booked.several.text}>{booked.text}</p>
+    <form class="step" data-step="2" hidden>
+      <p class="step__count">{time.step}</p>
+      <h2 class="step__title" tabindex="-1">{time.title}</h2>
+      <p class="step__text">{time.text}</p>
 
-    <div class="booked__actions">
-      <Button arrow={false} data-close>{booked.done}</Button>
-      <button class="link link--dark" type="button" data-go="2">{booked.reschedule}</button>
+      <div class="pager">
+        <div class="pager__info">
+          <p class="pager__range" aria-live="polite" data-range></p>
+          <label class="several">
+            <input class="several__input" type="checkbox" data-several />
+            {time.several.label}
+          </label>
+        </div>
+        <button class="pager__button" type="button" aria-label={time.previous} data-page="-1">
+          <svg class="pager__icon" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m7.5 3-3 3 3 3" />
+          </svg>
+        </button>
+        <button class="pager__button" type="button" aria-label={time.next} data-page="1">
+          <svg class="pager__icon" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m4.5 3 3 3-3 3" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="days" data-days>
+        {
+          days.map((slots, day) => (
+            <div class="day" role="group" aria-labelledby={`booking-day-${day}`} data-day>
+              <p class="day__name" id={`booking-day-${day}`}>
+                <span class="day__date" data-date />
+                <span class="day__weekday" data-weekday />
+              </p>
+              {slots.map((slot) => (
+                <label class="slot">
+                  <input
+                    class="visually-hidden"
+                    type="radio"
+                    name="slot"
+                    value={`${day} ${slot}`}
+                    checked={day === time.selected.day && slot === time.selected.time}
+                  />
+                  <span data-slot-time>{slot}</span>
+                </label>
+              ))}
+            </div>
+          ))
+        }
+      </div>
+      <div class="step__note zone">
+        {time.note}
+        <span class="zone__field">
+          <select class="zone__select" aria-label={time.zoneLabel} data-zone>
+            {
+              time.zones.map(({ id, label }) => (
+                <option value={id} selected={id === time.timeZone}>
+                  {label}
+                </option>
+              ))
+            }
+          </select>
+          <svg class="zone__icon" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m3 4.5 3 3 3-3" />
+          </svg>
+        </span>
+      </div>
+
+      <div class="step__actions">
+        <Button type="submit" arrow={false} data-confirm-label />
+        <button class="link" type="button" data-go="1">{time.back}</button>
+      </div>
+      <p class="step__failure" role="alert" data-failure-text></p>
+    </form>
+
+    <div class="step step--booked" data-step="3" hidden>
+      <div class="booked__head">
+        <p class="status" data-several-text={booked.several.status}>{booked.status}</p>
+        <p class="step__count step__count--booked">{booked.step}</p>
+      </div>
+
+      <div class="picture">
+        <svg class="picture__logo" viewBox="0 0 560 300" fill="currentColor" aria-hidden="true">
+          <path d="M261 0h104.9v106.3H261zM261 193.7l104.9-88.1V300H261zM454.7 193.7h104.9V300H454.7zM487 0h72.6v106.3H365.3zM396.9 134.5h57.8v59.2h-57.8z" />
+        </svg>
+        <div class="picture__statue">
+          <Image
+            class="picture__image"
+            src={booked.image.src}
+            alt={booked.image.alt}
+            widths={[540, 1080]}
+            sizes="(min-width: 48rem) 540px, 90vw"
+            data-booked-image
+          />
+        </div>
+      </div>
+
+      <h2 class="step__title" tabindex="-1" data-several-text={booked.several.title}>{booked.title}</h2>
+      <p class="summary" data-booked-time></p>
+      <p class="booked__text" data-several-text={booked.several.text}>{booked.text}</p>
+
+      <div class="booked__actions">
+        <Button arrow={false} data-close>{booked.done}</Button>
+        <button class="link link--dark" type="button" data-go="2">{booked.reschedule}</button>
+      </div>
     </div>
   </div>
 </dialog>
@@ -544,7 +546,7 @@ const days = Array.from({ length: time.workdays }, (_, i) => time.days[i % time.
     height: 100%;
     max-height: none;
     margin: 0;
-    padding: calc(var(--space-section) + var(--space-2xs)) var(--page-gutter) var(--space-m);
+    padding: var(--space-m) var(--page-gutter);
     overflow-y: auto;
     border: 0;
     background: color-mix(in srgb, var(--color-grey-bg) 60%, transparent);
@@ -559,12 +561,32 @@ const days = Array.from({ length: time.workdays }, (_, i) => time.days[i % time.
     grid-template-columns: minmax(0, 1fr);
   }
 
+  /* --head-center: спільна середня лінія «Step 1 of 3» і хрестика */
+  .card {
+    --pad-x: var(--space-m);
+    /* Половина висоти плашки Booked */
+    --status-half: calc(var(--space-s) + var(--text-subtitle) * 0.6);
+    --head-center: calc(var(--space-l) + var(--space-xs));
+    position: relative;
+    width: 100%;
+    max-width: 40rem;
+    margin: auto;
+  }
+
+  /* На останньому кроці вони на рівні плашки Booked */
+  .card:has(.step--booked:not([hidden])) {
+    --head-center: calc(var(--space-l) + var(--status-half));
+  }
+
+  /* Відступ навколо іконки збільшує площу натискання до 44px, а сам хрестик стоїть по краю тексту */
   .booking__close {
-    position: fixed;
-    top: var(--space-m);
-    right: var(--space-m);
+    position: absolute;
+    z-index: 1;
+    top: var(--head-center);
+    right: calc(var(--pad-x) - var(--space-xs) - var(--space-2xs));
     display: flex;
-    padding: 0;
+    padding: var(--space-xs);
+    transform: translateY(-50%);
     border: 0;
     background: none;
     color: inherit;
@@ -572,8 +594,8 @@ const days = Array.from({ length: time.workdays }, (_, i) => time.days[i % time.
   }
 
   .booking__close-icon {
-    width: 1.8125rem;
-    height: 1.8125rem;
+    width: var(--space-l);
+    height: var(--space-l);
   }
 
   .step {
@@ -581,10 +603,7 @@ const days = Array.from({ length: time.workdays }, (_, i) => time.days[i % time.
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    width: 100%;
-    max-width: 40rem;
-    margin: auto;
-    padding: var(--space-l) var(--space-m);
+    padding: var(--space-l) var(--pad-x);
     border-radius: var(--radius-form);
     background: var(--color-white);
   }
@@ -595,8 +614,9 @@ const days = Array.from({ length: time.workdays }, (_, i) => time.days[i % time.
 
   .step__count {
     position: absolute;
-    top: calc(var(--space-l) + var(--space-2xs) / 2);
-    right: var(--space-m);
+    top: var(--head-center);
+    right: calc(var(--pad-x) + var(--space-l));
+    transform: translateY(-50%);
     color: var(--color-text-muted);
     font-size: var(--text-subtitle);
     font-weight: var(--weight-medium);
@@ -605,10 +625,11 @@ const days = Array.from({ length: time.workdays }, (_, i) => time.days[i % time.
 
   .step__count--booked {
     position: static;
+    transform: none;
   }
 
   .step__title {
-    padding-right: calc(var(--space-section) + var(--space-m));
+    padding-right: calc(var(--space-section) + var(--space-l));
     outline: 0;
     font-size: var(--text-form-title);
     font-weight: var(--weight-semibold);
@@ -955,6 +976,7 @@ const days = Array.from({ length: time.workdays }, (_, i) => time.days[i % time.
     justify-content: space-between;
     width: 100%;
     margin-bottom: var(--space-m);
+    padding-right: var(--space-l);
   }
 
   /* Статуя на зеленому тлі зі знаком Keel, позиції у % від поля 560×300 */
@@ -1106,13 +1128,17 @@ const days = Array.from({ length: time.workdays }, (_, i) => time.days[i % time.
       padding-block: var(--space-2xl);
     }
 
-    .step {
-      padding: var(--space-2xl);
+    .card {
+      --pad-x: var(--space-2xl);
+      --head-center: calc(var(--space-2xl) + var(--space-xs));
     }
 
-    .step__count {
-      top: calc(var(--space-2xl) + var(--space-2xs) / 2);
-      right: var(--space-2xl);
+    .card:has(.step--booked:not([hidden])) {
+      --head-center: calc(var(--space-m) + var(--status-half));
+    }
+
+    .step {
+      padding: var(--space-2xl);
     }
 
     .step--booked {
