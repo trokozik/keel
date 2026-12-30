@@ -3,19 +3,6 @@
   "titleLight": "Priced on your ledger,",
   "title": "not your headcount",
   "text": "Every plan includes the 90-day forecast, the health score and read-only bank sync. 14 days free, cancel in one click.",
-  "billing": {
-    "label": "Billing period",
-    "monthly": "Monthly",
-    "annually": "Annually",
-    "discount": 20,
-    "saving": "Save {amount}",
-    "currency": "USD",
-    "custom": "Custom",
-    "interval": {
-      "monthly": "/month",
-      "annually": "/year"
-    }
-  },
   "reviews": {
     "avatars": [
       {
@@ -43,6 +30,19 @@
     "ratingLabel": "Rated 5 out of 5 stars",
     "text": "from 4,000+ reviews"
   },
+  "billing": {
+    "label": "Billing period",
+    "monthly": "Monthly",
+    "annually": "Annually",
+    "saving": "Save {amount}",
+    "currency": "USD",
+    "custom": "Custom",
+    "interval": {
+      "monthly": "/month",
+      "annually": "/year"
+    },
+    "discount": 20
+  },
   "plans": [
     {
       "name": "Starter",
@@ -67,7 +67,7 @@
       "badge": "Most popular",
       "price": {
         "monthly": 149,
-        "annually": 1430
+        "annually": 2000
       },
       "text": "For teams who plan, hire and negotiate against the number.",
       "features": [
