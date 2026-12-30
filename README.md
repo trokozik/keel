@@ -2,7 +2,7 @@
 
 Лендінг фінансового сервісу: прогноз грошового потоку на 90 днів. Дизайн і верстка: Max.
 
-**Сайт:** https://trokozik.github.io/keel/
+**Сайт:** https://keelfin.shop/
 
 ## Стек
 
@@ -17,7 +17,7 @@
 
 ```sh
 npm ci
-npm run dev      # http://localhost:4321/keel/
+npm run dev      # http://localhost:4321/
 npm run build    # перевірка типів і збірка в dist/
 npm run preview  # перегляд збірки
 ```

@@ -5,7 +5,7 @@ media:
   name: images
   label: Images
   input: public/images
-  # Без /keel: base додає сайт (src/utils/image.ts)
+  # Шлях від кореня сайту, його читає src/utils/image.ts
   output: /images
   extensions: [svg, png, jpg, jpeg, webp]
   rename: safe
