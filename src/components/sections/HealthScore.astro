@@ -14,7 +14,7 @@ const bars = chart.bands.flatMap(({ tone, bars }) => bars.map((height) => ({ ton
 const width = (bars.length - 1) * STEP + BAR;
 ---
 
-<section class="container health">
+<section class="container health" data-block="Health score">
   <div class="health__stage" id="health-score">
     <Image
       class="health__image"

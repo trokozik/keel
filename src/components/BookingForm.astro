@@ -200,6 +200,7 @@ const days = Array.from({ length: time.workdays }, (_, i) => time.days[i % time.
   import { isEmail } from '../utils/email';
   import { sendLead } from '../utils/lead';
   import { isPhone } from '../utils/phone';
+  import { sourceOf } from '../utils/source';
 
   const dialog = document.querySelector<HTMLDialogElement>('#booking')!;
   const find = <T extends HTMLElement>(selector: string) => dialog.querySelector<T>(selector)!;
@@ -234,6 +235,8 @@ const days = Array.from({ length: time.workdays }, (_, i) => time.days[i % time.
 
   let step = 1;
   let isSending = false;
+  /** Кнопка, якою форму відкрили востаннє */
+  let source = '';
   /** Заявку вже надіслано, тож наступна — це зміна часу через Reschedule */
   let isSent = false;
   let dates: number[] = [];
@@ -436,8 +439,10 @@ const days = Array.from({ length: time.workdays }, (_, i) => time.days[i % time.
 
   // Усі посилання на #booking відкривають форму
   document.addEventListener('click', (event) => {
-    if (!(event.target instanceof Element) || !event.target.closest('a[href="#booking"]')) return;
+    const link = event.target instanceof Element && event.target.closest('a[href="#booking"]');
+    if (!link) return;
     event.preventDefault();
+    source = sourceOf(link);
     if (step === 3) {
       steps.forEach((el) => el instanceof HTMLFormElement && el.reset());
       updateMode();
@@ -506,7 +511,7 @@ const days = Array.from({ length: time.workdays }, (_, i) => time.days[i % time.
     confirmButton.setAttribute('aria-disabled', 'true');
     isSending = true;
     try {
-      await sendLead(endpoint, { name: name.value, phone: phone.value, service, call, website: trap.value });
+      await sendLead(endpoint, { name: name.value, phone: phone.value, service, call, source, website: trap.value });
       isSent = true;
     } catch {
       failureText.textContent = failure;
@@ -654,6 +659,7 @@ const days = Array.from({ length: time.workdays }, (_, i) => time.days[i % time.
 
   .fields {
     display: grid;
+    width: 100%;
     gap: var(--space-s);
     margin-bottom: calc(var(--space-s) * 2);
   }
@@ -1053,6 +1059,18 @@ const days = Array.from({ length: time.workdays }, (_, i) => time.days[i % time.
 
   /* Телефон: кнопки на всю ширину, чекбокс окремим рядком під датами й стрілками */
   @media (max-width: 47.99rem) {
+    /* Номер кроку над заголовком, на рівні хрестика */
+    .step__count:not(.step__count--booked) {
+      position: static;
+      margin-bottom: var(--space-xs);
+      line-height: var(--space-m);
+      transform: none;
+    }
+
+    .step__title {
+      padding-right: 0;
+    }
+
     .step__text {
       margin-bottom: var(--space-l);
     }

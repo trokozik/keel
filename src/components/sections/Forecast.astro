@@ -7,7 +7,7 @@ import Eyebrow from '../Eyebrow.astro';
 const { eyebrow, titleLight, title, text, card, feature } = (await getEntry('forecast', 'forecast'))!.data;
 ---
 
-<section class="container forecast">
+<section class="container forecast" data-block="Forecast">
   <div class="intro" data-reveal-group id="how-it-works">
     <Eyebrow>{eyebrow}</Eyebrow>
     <h2 class="intro__title" data-reveal-title><span class="intro__title-light">{titleLight}</span>{' ' + title}</h2>

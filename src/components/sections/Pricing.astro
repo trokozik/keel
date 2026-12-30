@@ -8,7 +8,7 @@ const { eyebrow, titleLight, title, text, billing, reviews, plans } = (await get
   .data;
 ---
 
-<section class="pricing" id="pricing">
+<section class="pricing" id="pricing" data-block="Pricing">
   <div class="container">
     <div class="pricing__head" data-reveal-group>
       <Eyebrow>{eyebrow}</Eyebrow>
@@ -62,7 +62,7 @@ const { eyebrow, titleLight, title, text, billing, reviews, plans } = (await get
     <ul class="plans" data-reveal-group>
       {
         plans.map(({ name, badge, price, saving, interval, text, features, cta }) => (
-          <li class:list={['plan', { 'plan--featured': badge }]}>
+          <li class:list={['plan', { 'plan--featured': badge }]} data-source={`Pricing: ${name}`}>
             <div class="plan__head">
               <h3 class="plan__name">{name}</h3>
               {badge && <span class="plan__badge">{badge}</span>}

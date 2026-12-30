@@ -11,7 +11,7 @@ const { label, close } = (await getEntry('menu', 'menu'))!.data;
 const { columns, social, legal } = (await getEntry('footer', 'footer'))!.data;
 ---
 
-<div class="menu" id="menu" popover role="dialog" aria-label={label}>
+<div class="menu" id="menu" data-source="Mobile menu" popover role="dialog" aria-label={label}>
   <div class="menu__scroll">
     <div class="menu__top">
       <div class="menu__bar">

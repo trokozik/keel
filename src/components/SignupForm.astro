@@ -49,6 +49,7 @@ const { leadsEndpoint } = (await getEntry('site', 'site'))!.data;
 <script>
   import { isEmail } from '../utils/email';
   import { sendLead } from '../utils/lead';
+  import { sourceOf } from '../utils/source';
 
   document.querySelectorAll<HTMLFormElement>('.signup').forEach((form) => {
     // Без JS email перевіряє браузер, зі скриптом помилка показується під полем
@@ -84,7 +85,13 @@ const { leadsEndpoint } = (await getEntry('site', 'site'))!.data;
       show('sending');
       try {
         // Скрипт вимагає ім'я й телефон, а тут є лише email: він стає контактом
-        await sendLead(endpoint, { name: 'Newsletter', phone: email, service, website: trap.value });
+        await sendLead(endpoint, {
+          name: 'Newsletter',
+          phone: email,
+          service,
+          source: sourceOf(form),
+          website: trap.value,
+        });
       } catch {
         show('failure');
         return;
