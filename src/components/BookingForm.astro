@@ -491,11 +491,13 @@ const days = Array.from({ length: time.workdays }, (_, i) => time.days[i % time.
     const selected = selectedSlots();
     if (isSending || (several.checked && selected.length < SEVERAL)) return;
     const times = selected.map((slot) => fill(summary, slot)).join('\n');
+    const call = `${selected.map(leadTime).join(' / ')} (${timeZone})`;
+    // Час є і в service: старі версії скрипта не знають поля call
     const service = [
       dialog.getAttribute('aria-label') + (isSent ? ' (new time)' : ''),
       email.value,
       find<HTMLInputElement>('[name="accounting"]:checked').value,
-      `${selected.map(leadTime).join(' / ')} (${timeZone})`,
+      call,
       `Client: ${zone.value}`,
     ].join(' | ');
 
@@ -504,7 +506,7 @@ const days = Array.from({ length: time.workdays }, (_, i) => time.days[i % time.
     confirmButton.setAttribute('aria-disabled', 'true');
     isSending = true;
     try {
-      await sendLead(endpoint, { name: name.value, phone: phone.value, service, website: trap.value });
+      await sendLead(endpoint, { name: name.value, phone: phone.value, service, call, website: trap.value });
       isSent = true;
     } catch {
       failureText.textContent = failure;
