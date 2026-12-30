@@ -272,7 +272,7 @@ const days = Array.from({ length: time.workdays }, (_, i) => time.days[i % time.
     new Intl.DateTimeFormat('en-GB', { ...options, timeZone }).format(ms);
   const dayMonth = (ms: number) => format(ms, { day: 'numeric', month: 'short' });
   const weekday = (ms: number) => format(ms, { weekday: 'long' });
-  const clock = (ms: number) => format(ms, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+  const clock = (ms: number) => format(ms, { hour: 'numeric', minute: '2-digit', hourCycle: 'h12' });
   // Календарний день у вибраному поясі як північ UTC
   const calendarDay = (ms: number, timeZone = zone.value) =>
     Date.parse(`${new Intl.DateTimeFormat('en-CA', { timeZone }).format(ms)}T00:00:00Z`);
@@ -480,7 +480,7 @@ const days = Array.from({ length: time.workdays }, (_, i) => time.days[i % time.
   const leadTime = (slot: HTMLInputElement) =>
     format(
       startTime(slot),
-      { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' },
+      { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit', hourCycle: 'h12' },
       timeZone,
     );
 
