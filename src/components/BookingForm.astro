@@ -5,13 +5,20 @@ import { getEntry } from 'astro:content';
 import Button from './Button.astro';
 
 const { label, close, questions, time, booked } = (await getEntry('booking', 'booking'))!.data;
+const messages = (await getEntry('messages', 'messages'))!.data.booking;
 const { leadsEndpoint } = (await getEntry('site', 'site'))!.data;
 const fields = [
-  { id: 'name', type: 'text', autocomplete: 'name', ...questions.name },
-  { id: 'phone', type: 'tel', autocomplete: 'tel', ...questions.phone },
-  { id: 'email', type: 'email', autocomplete: 'email', ...questions.email },
+  { id: 'name', type: 'text', autocomplete: 'name', ...questions.name, error: messages.name },
+  { id: 'phone', type: 'tel', autocomplete: 'tel', ...questions.phone, error: messages.phone },
+  { id: 'email', type: 'email', autocomplete: 'email', ...questions.email, error: messages.email },
 ] as const;
-const days = Array.from({ length: time.workdays }, (_, i) => time.days[i % time.days.length]);
+// Години могли додати в адмінці в будь-якому порядку або двічі
+const hours = time.days.map(({ slots }) => [...new Set(slots)].sort());
+const days = Array.from({ length: time.workdays }, (_, i) => hours[i % hours.length]);
+const { selected } = time;
+const preselected = days[selected.day]?.includes(selected.time) ? selected : { day: 0, time: days[0][0] };
+// Останнє слово заголовка не лишається саме в рядку
+const heading = (text: string) => text.replace(/ (\S+)$/, '\u00a0$1');
 ---
 
 <dialog
@@ -24,7 +31,7 @@ const days = Array.from({ length: time.workdays }, (_, i) => time.days[i % time.
   data-send={time.several.submit}
   data-summary={booked.summary}
   data-sending={time.sending}
-  data-failure={time.failure}
+  data-failure={messages.failure}
   data-endpoint={leadsEndpoint}
 >
   <div class="card">
@@ -126,7 +133,7 @@ const days = Array.from({ length: time.workdays }, (_, i) => time.days[i % time.
                     type="radio"
                     name="slot"
                     value={`${day} ${slot}`}
-                    checked={day === time.selected.day && slot === time.selected.time}
+                    checked={day === preselected.day && slot === preselected.time}
                   />
                   <span data-slot-time>{slot}</span>
                 </label>
@@ -162,7 +169,7 @@ const days = Array.from({ length: time.workdays }, (_, i) => time.days[i % time.
 
     <div class="step step--booked" data-step="3" hidden>
       <div class="booked__head">
-        <p class="status" data-several-text={booked.several.status}>{booked.status}</p>
+        <p class="status" data-several-text={messages.several.status}>{messages.booked.status}</p>
         <p class="step__count step__count--booked">{booked.step}</p>
       </div>
 
@@ -182,9 +189,9 @@ const days = Array.from({ length: time.workdays }, (_, i) => time.days[i % time.
         </div>
       </div>
 
-      <h2 class="step__title" tabindex="-1" data-several-text={booked.several.title}>{booked.title}</h2>
+      <h2 class="step__title" tabindex="-1" data-several-text={heading(messages.several.title)}>{heading(messages.booked.title)}</h2>
       <p class="summary" data-booked-time></p>
-      <p class="booked__text" data-several-text={booked.several.text}>{booked.text}</p>
+      <p class="booked__text" data-several-text={messages.several.text}>{messages.booked.text}</p>
 
       <div class="booked__actions">
         <Button arrow={false} data-close>{booked.done}</Button>

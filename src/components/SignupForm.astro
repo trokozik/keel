@@ -10,8 +10,8 @@ interface Props {
 }
 
 const { id, dark = false } = Astro.props;
-const { label, placeholder, submit, error, sending, success, failure } = (await getEntry('footer', 'footer'))!.data
-  .newsletter;
+const { label, placeholder, submit, sending } = (await getEntry('footer', 'footer'))!.data.newsletter;
+const { error, success, failure } = (await getEntry('messages', 'messages'))!.data.newsletter;
 const { leadsEndpoint } = (await getEntry('site', 'site'))!.data;
 ---
 

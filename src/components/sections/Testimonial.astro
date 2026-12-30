@@ -1,19 +1,22 @@
 ---
-import { Image } from 'astro:assets';
 import { getEntry } from 'astro:content';
 import Button from '../Button.astro';
+import { publicImage } from '../../utils/image';
 
 const { quote, name, role, photo, cta } = (await getEntry('testimonial', 'testimonial'))!.data;
+const { src } = await publicImage(photo.src);
+// Непарні частини стояли між **
+const parts = quote.split('**');
 ---
 
 <section class="testimonial" id="customers" data-block="Testimonial">
   <div class="container testimonial__content">
     <figure class="testimonial__figure">
       <blockquote class="testimonial__quote" data-reveal>
-        {quote.map(({ text, strong }) => (strong ? <strong>{text}</strong> : <Fragment>{text}</Fragment>))}
+        {parts.map((text, i) => (i % 2 ? <strong>{text}</strong> : <Fragment>{text}</Fragment>))}
       </blockquote>
       <figcaption class="testimonial__author" data-reveal>
-        <Image class="testimonial__photo" src={photo.src} alt={photo.alt} width={345} />
+        <img class="testimonial__photo" src={src} alt={photo.alt} width="345" height="345" loading="lazy" decoding="async" />
         <span class="testimonial__name">{name}</span>
         <span class="testimonial__role">{role}</span>
       </figcaption>
@@ -67,6 +70,8 @@ const { quote, name, role, photo, cta } = (await getEntry('testimonial', 'testim
 
   .testimonial__photo {
     width: 7.1875rem;
+    aspect-ratio: 1;
+    object-fit: cover;
     border-radius: var(--space-xs);
     background: var(--color-white);
   }

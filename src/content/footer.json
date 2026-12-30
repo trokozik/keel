@@ -9,31 +9,28 @@
     "label": "Subscribe to updates",
     "placeholder": "you@company.com",
     "submit": "Subscribe",
-    "error": "Please enter a valid email",
-    "sending": "Sending…",
-    "success": "Thanks, you are on the list.",
-    "failure": "Something went wrong. Please try again."
+    "sending": "Sending…"
   },
-  "social": [
-    {
+  "social": {
+    "youtube": {
       "src": "../assets/social/youtube.svg",
       "alt": "YouTube"
     },
-    {
+    "instagram": {
       "src": "../assets/social/instagram.svg",
       "alt": "Instagram"
     },
-    {
+    "facebook": {
       "src": "../assets/social/facebook.svg",
       "alt": "Facebook"
     },
-    {
+    "linkedin": {
       "src": "../assets/social/linkedin.svg",
       "alt": "LinkedIn"
     }
-  ],
+  },
   "legal": "© 2026 Keel Inc.  ·  SOC 2 Type II  ·  Registered in Delaware",
-  "title": "Stop forecasting\nlast\u00a0month.",
+  "title": "Stop forecasting\nlast month.",
   "text": "Connect one account and see your 90-day curve before your coffee goes cold.",
   "cta": {
     "label": "Get early access",

@@ -32,6 +32,8 @@ npm run preview  # перегляд збірки
 | `src/components/sections/` | Одна секція = один компонент |
 | `src/components/` | Спільне: кнопка, іконка, форми, мобільне меню |
 | `src/content/` | Усі тексти й шляхи до зображень, JSON на секцію |
+| `public/images/` | Зображення, які змінюють в адмінці |
+| `.pages.yml` | Поля адмінки [Pages CMS](https://pagescms.org) |
 | `src/content.config.ts` | Схеми контенту: помилка в JSON зупиняє збірку |
 | `src/styles/variables.css` | Токени: кольори, шрифти, відступи |
 | `src/scripts/` | Спільні анімації та дрібна поведінка |

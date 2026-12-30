@@ -1,11 +1,33 @@
 {
   "text": "Connects to the tools your books already live in — read-only, both directions verified",
   "logos": [
-    { "src": "../assets/logos/plaid.svg", "alt": "Plaid" },
-    { "src": "../assets/logos/sage.svg", "alt": "Sage" },
-    { "src": "../assets/logos/netsuite.svg", "alt": "Oracle NetSuite" },
-    { "src": "../assets/logos/xero.svg", "alt": "Xero" },
-    { "src": "../assets/logos/quickbooks.svg", "alt": "Intuit QuickBooks" },
-    { "src": "../assets/logos/stripe.svg", "alt": "Stripe" }
+    {
+      "src": "/images/logos/plaid.svg",
+      "alt": "Plaid"
+    },
+    {
+      "src": "/images/logos/sage.svg",
+      "alt": "Sage",
+      "mobileWidth": 5.53
+    },
+    {
+      "src": "/images/logos/netsuite.svg",
+      "alt": "Oracle NetSuite",
+      "mobileWidth": 7.025
+    },
+    {
+      "src": "/images/logos/xero.svg",
+      "alt": "Xero"
+    },
+    {
+      "src": "/images/logos/quickbooks.svg",
+      "alt": "Intuit QuickBooks",
+      "mobileWidth": 8.03
+    },
+    {
+      "src": "/images/logos/stripe.svg",
+      "alt": "Stripe",
+      "mobileWidth": 5.31
+    }
   ]
 }

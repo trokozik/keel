@@ -5,6 +5,7 @@ import BookingForm from '../components/BookingForm.astro';
 import Footer from '../components/sections/Footer.astro';
 import Header from '../components/sections/Header.astro';
 import '../styles/global.css';
+import { publicImage } from '../utils/image';
 import { withBase } from '../utils/url';
 
 interface Props {
@@ -19,7 +20,8 @@ const title = props.title ?? site.title;
 const { socialImage } = site;
 // Соцмережі приймають лише повні адреси: вони складаються із site і base в astro.config
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
-const imageUrl = new URL(withBase(socialImage.src), Astro.site).href;
+const image = await publicImage(socialImage.src);
+const imageUrl = new URL(image.src, Astro.site).href;
 ---
 
 <!doctype html>
@@ -44,9 +46,9 @@ const imageUrl = new URL(withBase(socialImage.src), Astro.site).href;
           <meta property="og:title" content={title} />
           <meta property="og:description" content={site.description} />
           <meta property="og:image" content={imageUrl} />
-          <meta property="og:image:type" content="image/jpeg" />
-          <meta property="og:image:width" content={String(socialImage.width)} />
-          <meta property="og:image:height" content={String(socialImage.height)} />
+          <meta property="og:image:type" content={`image/${image.format === 'jpg' ? 'jpeg' : image.format}`} />
+          <meta property="og:image:width" content={String(image.width)} />
+          <meta property="og:image:height" content={String(image.height)} />
           <meta property="og:image:alt" content={socialImage.alt} />
           <meta name="twitter:card" content="summary_large_image" />
           <meta name="twitter:title" content={title} />

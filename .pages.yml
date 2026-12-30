@@ -1,0 +1,299 @@
+# Адмінка Pages CMS: https://app.pagescms.org
+# Кожне збереження — це коміт у main, після нього сайт публікується сам.
+
+media:
+  name: images
+  label: Зображення
+  input: public/images
+  # Без /keel: base додає сайт (src/utils/image.ts)
+  output: /images
+  extensions: [svg, png, jpg, jpeg, webp]
+  rename: safe
+  maxsize: 2MB
+
+settings:
+  content:
+    # Обов'язково: зберігає в JSON усе, чого немає у формах (адресу скрипта заявок, решту текстів)
+    merge: true
+
+components:
+  booked:
+    type: object
+    fields:
+      - { name: status, label: Плашка, type: string, required: true, options: { maxlength: 20 } }
+      - { name: title, label: Заголовок, type: string, required: true, options: { maxlength: 30 } }
+      - { name: text, label: Текст, type: text, required: true, options: { maxlength: 220 } }
+  social:
+    type: object
+    fields:
+      - name: href
+        label: Посилання
+        type: string
+        description: Повна адреса, наприклад https://www.youtube.com/@keel. Порожнє поле — іконка не клікається.
+        pattern:
+          regex: '^(https://[^\s]+\.[^\s]+)?$'
+          message: Адреса має починатися з https://
+
+content:
+  - name: pricing
+    label: Тарифи
+    type: file
+    path: src/content/pricing.json
+    icon: DollarCircle
+    operations: false
+    fields:
+      - name: billing
+        label: Знижка за рік
+        type: object
+        fields:
+          - name: discount
+            label: Відсоток знижки
+            type: number
+            description: Показується на перемикачі «Annually». Лише число, без знака «%». Ціни від нього не змінюються.
+            options: { min: 0, max: 99 }
+      - name: plans
+        label: Тарифи
+        type: object
+        list:
+          min: 3
+          max: 3
+          collapsible: { collapsed: true, summary: '{fields.name}' }
+        fields:
+          - { name: name, label: Назва, type: string, required: true, options: { maxlength: 16 } }
+          - name: badge
+            label: Плашка
+            type: string
+            description: Наприклад «Most popular». Тариф із плашкою виділяється кольором, тож заповнюйте лише в одному.
+            options: { maxlength: 16 }
+          - name: price
+            label: Ціна, $
+            type: object
+            fields:
+              - name: monthly
+                label: За місяць
+                type: number
+                description: Лише число. Якщо не заповнити хоча б одну з цін, тариф покаже «Custom».
+                options: { min: 0, max: 99999 }
+              - name: annually
+                label: За рік
+                type: number
+                description: Повна сума за рік. Економія «Save $…» рахується сама.
+                options: { min: 0, max: 999999 }
+          - { name: text, label: Опис, type: text, required: true, options: { maxlength: 90 } }
+          - name: features
+            label: Можливості
+            type: string
+            required: true
+            list: { min: 1, max: 6 }
+            options: { maxlength: 40 }
+          - name: cta
+            label: Кнопка
+            type: object
+            fields:
+              - { name: label, label: Текст кнопки, type: string, required: true, options: { maxlength: 24 } }
+              # Кнопка завжди відкриває форму запису
+              - { name: href, type: string, hidden: true, default: '#booking' }
+
+  - name: booking
+    label: Запис на дзвінок
+    type: file
+    path: src/content/booking.json
+    icon: Calendar03
+    operations: false
+    fields:
+      - name: time
+        label: Час
+        type: object
+        fields:
+          - name: days
+            label: Вільні години
+            type: object
+            description: Графік повторюється по колу. Перший день — це найближчий робочий день, далі другий, третій і знову перший.
+            list:
+              min: 1
+              max: 10
+              collapsible: { summary: 'День {index}' }
+            fields:
+              - name: slots
+                label: Години
+                type: string
+                required: true
+                description: У 24-годинному форматі, наприклад 09:30 або 16:00. Відвідувач побачить їх у своєму поясі.
+                list: { min: 1, max: 6 }
+                pattern:
+                  regex: '^([01][0-9]|2[0-3]):[0-5][0-9]$'
+                  message: Потрібен формат ГГ:ХХ, наприклад 09:30
+          - name: workdays
+            label: На скільки робочих днів наперед
+            type: number
+            required: true
+            description: Ціле число. 22 робочі дні — це приблизно місяць.
+            options: { min: 3, max: 66 }
+          - name: timeZone
+            label: Часовий пояс
+            type: select
+            required: true
+            description: У ньому вказані вільні години. У ньому ж час записується в таблицю заявок.
+            options:
+              values:
+                - { value: America/Los_Angeles, label: America / Los Angeles }
+                - { value: America/Denver, label: America / Denver }
+                - { value: America/Chicago, label: America / Chicago }
+                - { value: America/New_York, label: America / New York }
+                - { value: America/Toronto, label: America / Toronto }
+                - { value: America/Sao_Paulo, label: America / Sao Paulo }
+                - { value: Europe/London, label: Europe / London }
+                - { value: Europe/Berlin, label: Europe / Berlin }
+                - { value: Europe/Paris, label: Europe / Paris }
+                - { value: Europe/Warsaw, label: Europe / Warsaw }
+                - { value: Europe/Kiev, label: Europe / Kyiv }
+                - { value: Europe/Istanbul, label: Europe / Istanbul }
+                - { value: Asia/Dubai, label: Asia / Dubai }
+                - { value: Asia/Calcutta, label: Asia / Kolkata }
+                - { value: Asia/Singapore, label: Asia / Singapore }
+                - { value: Asia/Tokyo, label: Asia / Tokyo }
+                - { value: Australia/Sydney, label: Australia / Sydney }
+      - name: questions
+        label: Питання у формі
+        type: object
+        fields:
+          - name: accounting
+            label: Системи обліку
+            type: object
+            fields:
+              - name: options
+                label: Варіанти
+                type: string
+                required: true
+                description: Перший варіант вибраний одразу.
+                list: { min: 1, max: 10 }
+                options: { maxlength: 20 }
+
+  - name: testimonial
+    label: Відгук
+    type: file
+    path: src/content/testimonial.json
+    icon: QuoteUp
+    operations: false
+    fields:
+      - name: quote
+        label: Цитата
+        type: text
+        required: true
+        description: 'Щоб виділити частину жирним, візьміть її у подвійні зірочки: \*\*ось так\*\*.'
+        options: { maxlength: 280 }
+      - { name: name, label: "Ім'я", type: string, required: true, options: { maxlength: 40 } }
+      - { name: role, label: Посада, type: string, required: true, options: { maxlength: 70 } }
+      - name: photo
+        label: Фото
+        type: object
+        fields:
+          - name: src
+            label: Файл
+            type: image
+            required: true
+            description: Квадратне фото, щонайменше 345×345 px. Інше обріжеться по центру.
+            options: { path: public/images/testimonial, extensions: [png, jpg, jpeg, webp] }
+          - name: alt
+            label: Опис фото
+            type: string
+            description: Для людей, які не бачать екран. Наприклад «Portrait of Dana Whitfield».
+            options: { maxlength: 100 }
+
+  - name: integrations
+    label: Логотипи інтеграцій
+    type: file
+    path: src/content/integrations.json
+    icon: Plug01
+    operations: false
+    fields:
+      - name: logos
+        label: Логотипи
+        type: object
+        description: Найкраще виглядають 6 логотипів. На телефоні вони стоять по два в ряд, тож краще парна кількість.
+        list:
+          min: 1
+          max: 8
+          collapsible: { collapsed: true, summary: '{fields.alt}' }
+        fields:
+          - name: src
+            label: Файл
+            type: image
+            required: true
+            description: SVG або PNG з прозорим фоном.
+            options: { path: public/images/logos }
+          - { name: alt, label: Назва компанії, type: string, required: true, options: { maxlength: 40 } }
+          # Ширина на телефоні з макета. Для нових логотипів порожня
+          - { name: mobileWidth, type: number, hidden: true }
+
+  - name: social
+    label: Соцмережі у футері
+    type: file
+    path: src/content/footer.json
+    icon: Share01
+    operations: false
+    fields:
+      - name: social
+        label: Соцмережі
+        type: object
+        fields:
+          - { name: youtube, label: YouTube, component: social }
+          - { name: instagram, label: Instagram, component: social }
+          - { name: facebook, label: Facebook, component: social }
+          - { name: linkedin, label: LinkedIn, component: social }
+
+  - name: seo
+    label: SEO
+    type: file
+    path: src/content/site.json
+    icon: Search01
+    operations: false
+    fields:
+      - name: title
+        label: Title
+        type: string
+        required: true
+        description: Заголовок у Google і на вкладці браузера. До 60 символів.
+        options: { maxlength: 60 }
+      - name: description
+        label: Description
+        type: text
+        required: true
+        description: Опис у Google і соцмережах. До 160 символів.
+        options: { maxlength: 160 }
+      - name: socialImage
+        label: Картинка для соцмереж
+        type: object
+        fields:
+          - name: src
+            label: Файл
+            type: image
+            required: true
+            description: JPG або PNG, 1200×630 px.
+            options: { path: public/images/seo, extensions: [jpg, jpeg, png] }
+          - { name: alt, label: Опис картинки, type: string, options: { maxlength: 150 } }
+
+  - name: messages
+    label: Повідомлення форм
+    type: file
+    path: src/content/messages.json
+    icon: Message01
+    operations: false
+    fields:
+      - name: booking
+        label: Запис на дзвінок
+        type: object
+        fields:
+          - { name: name, label: "Помилка: ім'я", type: string, required: true, options: { maxlength: 40 } }
+          - { name: phone, label: 'Помилка: телефон', type: string, required: true, options: { maxlength: 40 } }
+          - { name: email, label: 'Помилка: email', type: string, required: true, options: { maxlength: 40 } }
+          - { name: failure, label: Не вдалося надіслати, type: string, required: true, options: { maxlength: 80 } }
+          - { name: booked, label: "Успіх: «You're booked»", component: booked }
+          - { name: several, label: 'Успіх: запропоновано три варіанти часу', component: booked }
+      - name: newsletter
+        label: Підписка
+        type: object
+        fields:
+          - { name: error, label: 'Помилка: email', type: string, required: true, options: { maxlength: 50 } }
+          - { name: success, label: 'Успіх: «Thanks, you are on the list»', type: string, required: true, options: { maxlength: 50 } }
+          - { name: failure, label: Не вдалося надіслати, type: string, required: true, options: { maxlength: 80 } }

@@ -69,7 +69,7 @@ const { columns, social, legal } = (await getEntry('footer', 'footer'))!.data;
 
     <ul class="menu__social">
       {
-        social.map(({ src, alt, href }) => (
+        Object.values(social).map(({ src, alt, href }) => (
           <li>
             <a class="menu__social-link" href={href} style={`--icon: url("${src.src}")`}>
               <span class="visually-hidden">{alt}</span>

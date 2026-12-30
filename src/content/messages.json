@@ -1,0 +1,23 @@
+{
+  "booking": {
+    "name": "Please enter your name",
+    "phone": "Please enter a valid phone",
+    "email": "Please enter a valid email",
+    "failure": "Something went wrong. Please try again.",
+    "booked": {
+      "status": "Booked",
+      "title": "You're booked.",
+      "text": "We'll connect a read-only feed at the start and build your forecast live. You'll leave the call with a number for your own business, not a demo account."
+    },
+    "several": {
+      "status": "Times sent",
+      "title": "We'll take one.",
+      "text": "We'll pick one of these three and email you the confirmation. We'll connect a read-only feed at the start and build your forecast live."
+    }
+  },
+  "newsletter": {
+    "error": "Please enter a valid email",
+    "success": "Thanks, you are on the list.",
+    "failure": "Something went wrong. Please try again."
+  }
+}

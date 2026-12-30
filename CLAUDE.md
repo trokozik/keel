@@ -17,6 +17,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - `src/content/`: тексти й шляхи до зображень, окремий JSON на секцію; спільне для сторінки в `site.json`
 - `src/content.config.ts`: схема для кожного JSON
 - `src/assets/`: самі зображення
+- `public/images/`: зображення з адмінки; у JSON шлях `/images/…`, на сторінці лише через `publicImage()` з `src/utils/image.ts` (додає base)
+- `.pages.yml`: поля адмінки Pages CMS. Змінюєш структуру JSON, який там описаний, — онови й поля
 - `src/styles/variables.css`: усі CSS-змінні
 
 Нова секція: JSON у `src/content/`, колекція в `content.config.ts`, компонент із `getEntry()`, рядок в `index.astro`. Зразок: `Hero.astro`.

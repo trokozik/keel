@@ -8,9 +8,7 @@
   "themeColor": "#ffffff",
   "leadsEndpoint": "https://script.google.com/macros/s/AKfycbz-7qjcqhihSRz9TEdMuAFin_zCG2KFCPg7A7UkxamI2NTOZea8vAr2Pznhz3XvvlVx6w/exec",
   "socialImage": {
-    "src": "/og-image.jpg",
-    "alt": "Keel dashboard on a monitor: projected cash of $422,525.82, runway and financial health score",
-    "width": 1200,
-    "height": 630
+    "src": "/images/seo/og-image.jpg",
+    "alt": "Keel dashboard on a monitor: projected cash of $422,525.82, runway and financial health score"
   }
 }

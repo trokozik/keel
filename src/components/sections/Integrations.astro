@@ -1,8 +1,9 @@
 ---
-import { Image } from 'astro:assets';
 import { getEntry } from 'astro:content';
+import { publicImage } from '../../utils/image';
 
 const { text, logos } = (await getEntry('integrations', 'integrations'))!.data;
+const images = await Promise.all(logos.map(async (logo) => ({ ...logo, ...(await publicImage(logo.src)) })));
 ---
 
 <section class="container" id="integrations" data-block="Integrations">
@@ -10,9 +11,17 @@ const { text, logos } = (await getEntry('integrations', 'integrations'))!.data;
     <p class="integrations__text" data-reveal>{text}</p>
     <ul class="logos" data-reveal-group>
       {
-        logos.map(({ src, alt }) => (
+        images.map(({ src, alt, width, height, mobileWidth }) => (
           <li class="logos__item">
-            <Image src={src} alt={alt} />
+            <img
+              src={src}
+              alt={alt}
+              width={width}
+              height={height}
+              style={mobileWidth ? `--mobile-width: ${mobileWidth}rem` : undefined}
+              loading="lazy"
+              decoding="async"
+            />
           </li>
         ))
       }
@@ -51,20 +60,12 @@ const { text, logos } = (await getEntry('integrations', 'integrations'))!.data;
   }
 
   /* На мобільному частина логотипів менша, ніж у файлах */
-  .logos__item:nth-child(2) img {
-    width: 5.53rem;
-  }
-
-  .logos__item:nth-child(3) img {
-    width: 7.025rem;
-  }
-
-  .logos__item:nth-child(5) img {
-    width: 8.03rem;
-  }
-
-  .logos__item:nth-child(6) img {
-    width: 5.31rem;
+  .logos__item img {
+    width: var(--mobile-width, auto);
+    /* Межі для логотипів, завантажених в адмінці: не більші за найбільший із макета */
+    max-width: min(100%, max(11.25rem, 180px));
+    max-height: max(4rem, 64px);
+    object-fit: contain;
   }
 
   @media (min-width: 48rem) {
@@ -96,7 +97,7 @@ const { text, logos } = (await getEntry('integrations', 'integrations'))!.data;
       border-top: 0;
     }
 
-    .logos__item:nth-child(n) img {
+    .logos__item img {
       width: auto;
     }
   }

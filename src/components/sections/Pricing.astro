@@ -6,6 +6,26 @@ import Eyebrow from '../Eyebrow.astro';
 
 const { eyebrow, titleLight, title, text, billing, reviews, plans } = (await getEntry('pricing', 'pricing'))!
   .data;
+const { currency, custom } = billing;
+const money = (amount: number) =>
+  new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency,
+    minimumFractionDigits: Number.isInteger(amount) ? 0 : 2,
+  }).format(amount);
+const cards = plans.map(({ price: { monthly, annually }, ...plan }) => {
+  // Без однієї з цін тариф показує «Custom»
+  if (monthly === undefined || annually === undefined) {
+    return { ...plan, price: { monthly: custom, annually: custom }, interval: undefined, saving: undefined };
+  }
+  const saved = monthly * 12 - annually;
+  return {
+    ...plan,
+    price: { monthly: money(monthly), annually: money(annually) },
+    interval: billing.interval,
+    saving: saved > 0 ? billing.saving.replace('{amount}', money(saved)) : undefined,
+  };
+});
 ---
 
 <section class="pricing" id="pricing" data-block="Pricing">
@@ -27,7 +47,7 @@ const { eyebrow, titleLight, title, text, billing, reviews, plans } = (await get
           <input class="visually-hidden billing__input" type="radio" name="billing" value="annually" />
           <span class="billing__pill"></span>
           {billing.annually}
-          <span class="saving">{billing.discount}</span>
+          {billing.discount ? <span class="saving">−{billing.discount}%</span> : null}
         </label>
       </fieldset>
 
@@ -61,7 +81,7 @@ const { eyebrow, titleLight, title, text, billing, reviews, plans } = (await get
 
     <ul class="plans" data-reveal-group>
       {
-        plans.map(({ name, badge, price, saving, interval, text, features, cta }) => (
+        cards.map(({ name, badge, price, saving, interval, text, features, cta }) => (
           <li class:list={['plan', { 'plan--featured': badge }]} data-source={`Pricing: ${name}`}>
             <div class="plan__head">
               <h3 class="plan__name">{name}</h3>

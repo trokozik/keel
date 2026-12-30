@@ -5,6 +5,13 @@ import { z } from 'astro/zod';
 // Без href пункт лишається текстом: сторінки, на яку він веде, ще немає
 const optionalLink = z.object({ label: z.string(), href: z.string().optional() });
 
+// Очищене в адмінці поле може прийти як '' або null: це те саме, що немає значення
+const optional = <T extends z.ZodType>(schema: T) =>
+  z.preprocess((value) => (value === '' || value === null ? undefined : value), schema.optional());
+
+// Зображення з адмінки: файл у public/images, шлях без base. На сторінці — через publicImage()
+const publicImage = z.object({ src: z.string().startsWith('/images/'), alt: z.string().default('') });
+
 // Один JSON у src/content/ = одна колекція зі своєю схемою.
 const file = (name: string) => glob({ pattern: `${name}.json`, base: './src/content' });
 
@@ -21,12 +28,7 @@ export const collections = {
       themeColor: z.string(),
       // Google Apps Script, який записує заявки в таблицю й надсилає в Telegram
       leadsEndpoint: z.url(),
-      socialImage: z.object({
-        src: z.string(),
-        alt: z.string(),
-        width: z.number(),
-        height: z.number(),
-      }),
+      socialImage: publicImage,
     }),
   }),
   header: defineCollection({
@@ -100,11 +102,11 @@ export const collections = {
   }),
   integrations: defineCollection({
     loader: file('integrations'),
-    schema: ({ image }) =>
-      z.object({
-        text: z.string(),
-        logos: z.array(z.object({ src: image(), alt: z.string() })),
-      }),
+    schema: z.object({
+      text: z.string(),
+      // mobileWidth: ширина на телефоні в rem, якщо там логотип менший, ніж у файлі
+      logos: z.array(publicImage.extend({ mobileWidth: optional(z.number()) })),
+    }),
   }),
   forecast: defineCollection({
     loader: file('forecast'),
@@ -216,14 +218,14 @@ export const collections = {
   }),
   testimonial: defineCollection({
     loader: file('testimonial'),
-    schema: ({ image }) =>
-      z.object({
-        quote: z.array(z.object({ text: z.string(), strong: z.boolean().default(false) })),
-        name: z.string(),
-        role: z.string(),
-        photo: z.object({ src: image(), alt: z.string() }),
-        cta: z.object({ label: z.string(), href: z.string() }),
-      }),
+    schema: z.object({
+      // **Текст між подвійними зірочками** стає напівжирним
+      quote: z.string(),
+      name: z.string(),
+      role: z.string(),
+      photo: publicImage,
+      cta: z.object({ label: z.string(), href: z.string() }),
+    }),
   }),
   'not-found': defineCollection({
     loader: file('not-found'),
@@ -244,10 +246,10 @@ export const collections = {
         step: z.string(),
         title: z.string(),
         text: z.string(),
-        name: z.object({ label: z.string(), placeholder: z.string(), error: z.string() }),
-        phone: z.object({ label: z.string(), placeholder: z.string(), error: z.string() }),
-        email: z.object({ label: z.string(), placeholder: z.string(), error: z.string() }),
-        accounting: z.object({ label: z.string(), options: z.array(z.string()) }),
+        name: z.object({ label: z.string(), placeholder: z.string() }),
+        phone: z.object({ label: z.string(), placeholder: z.string() }),
+        email: z.object({ label: z.string(), placeholder: z.string() }),
+        accounting: z.object({ label: z.string(), options: z.array(z.string()).min(1) }),
         note: z.string(),
         submit: z.string(),
         footnote: z.string(),
@@ -257,11 +259,12 @@ export const collections = {
         title: z.string(),
         text: z.string(),
         // Вільний час по робочих днях, повторюється по колу; самі дати рахує скрипт
-        days: z.array(z.array(z.string())),
+        days: z.array(z.object({ slots: z.array(z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/)).min(1) })).min(1),
         // На скільки робочих днів наперед можна записатися: 22 — це місяць
-        workdays: z.number(),
+        workdays: z.number().int().min(3).max(66),
         previous: z.string(),
         next: z.string(),
+        // Вибраний одразу час. Якщо його прибрали з days, вибирається перший вільний
         selected: z.object({ day: z.number(), time: z.string() }),
         // Пояс офісу: у ньому записано days і час заявок у таблиці. Для Києва пиши Europe/Kiev: стару назву розуміють усі браузери
         timeZone: z.string(),
@@ -271,22 +274,36 @@ export const collections = {
         submit: z.string(),
         back: z.string(),
         sending: z.string(),
-        failure: z.string(),
         // Чекбокс: замість одного часу можна запропонувати три
         several: z.object({ label: z.string(), progress: z.string(), submit: z.string() }),
       }),
       booked: z.object({
         step: z.string(),
-        status: z.string(),
         image: z.object({ src: image(), alt: z.string() }),
-        title: z.string(),
         summary: z.string(),
-        text: z.string(),
-        several: z.object({ status: z.string(), title: z.string(), text: z.string() }),
         done: z.string(),
         reschedule: z.string(),
       }),
     }),
+  }),
+  // Повідомлення форм: запис на демо й підписка
+  messages: defineCollection({
+    loader: file('messages'),
+    schema: () => {
+      const booked = z.object({ status: z.string(), title: z.string(), text: z.string() });
+      return z.object({
+        booking: z.object({
+          name: z.string(),
+          phone: z.string(),
+          email: z.string(),
+          failure: z.string(),
+          booked,
+          // Коли людина запропонувала три варіанти часу
+          several: booked,
+        }),
+        newsletter: z.object({ error: z.string(), success: z.string(), failure: z.string() }),
+      });
+    },
   }),
   pricing: defineCollection({
     loader: file('pricing'),
@@ -300,7 +317,13 @@ export const collections = {
           label: z.string(),
           monthly: z.string(),
           annually: z.string(),
-          discount: z.string(),
+          // Відсоток на перемикачі. Сума «Save $…» рахується з цін
+          discount: optional(z.number()),
+          saving: z.string(),
+          currency: z.string(),
+          // Замість ціни, якщо її немає
+          custom: z.string(),
+          interval: z.object({ monthly: z.string(), annually: z.string() }),
         }),
         reviews: z.object({
           avatars: z.array(z.object({ src: image(), alt: z.string() })),
@@ -311,10 +334,11 @@ export const collections = {
         plans: z.array(
           z.object({
             name: z.string(),
-            badge: z.string().optional(),
-            price: z.object({ monthly: z.string(), annually: z.string() }),
-            saving: z.string().optional(),
-            interval: z.object({ monthly: z.string(), annually: z.string() }).optional(),
+            badge: optional(z.string()),
+            price: z
+              .object({ monthly: optional(z.number()), annually: optional(z.number()) })
+              .nullish()
+              .transform((price) => price ?? {}),
             text: z.string(),
             features: z.array(z.string()),
             cta: z.object({ label: z.string(), href: z.string() }),
@@ -327,6 +351,7 @@ export const collections = {
     schema: ({ image }) => {
       const link = z.object({ label: z.string(), href: z.string() });
       const picture = z.object({ src: image(), alt: z.string() });
+      const social = picture.extend({ href: optional(z.url()) });
       return z.object({
         logo: picture.extend({ href: z.string() }),
         tagline: z.string(),
@@ -334,12 +359,9 @@ export const collections = {
           label: z.string(),
           placeholder: z.string(),
           submit: z.string(),
-          error: z.string(),
           sending: z.string(),
-          success: z.string(),
-          failure: z.string(),
         }),
-        social: z.array(picture.extend({ href: z.string().optional() })),
+        social: z.object({ youtube: social, instagram: social, facebook: social, linkedin: social }),
         legal: z.string(),
         title: z.string(),
         text: z.string(),
