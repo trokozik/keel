@@ -1,8 +1,9 @@
 ---
-import { Image } from 'astro:assets';
+import { Picture } from 'astro:assets';
 import { getEntry } from 'astro:content';
 import Bullets from '../Bullets.astro';
 import Eyebrow from '../Eyebrow.astro';
+import { photo } from '../../utils/image';
 
 const { eyebrow, lead, title, text, bullets, image, invoices } = (await getEntry(
   'timing',
@@ -12,7 +13,8 @@ const { eyebrow, lead, title, text, bullets, image, invoices } = (await getEntry
 
 <section class="timing" id="payment-timing" data-block="Payment timing">
   <div class="timing__bg"></div>
-  <Image
+  <Picture
+    {...photo}
     class="timing__image"
     data-reveal
     src={image.src}

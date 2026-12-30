@@ -1,8 +1,9 @@
 ---
-import { Image } from 'astro:assets';
+import { Picture } from 'astro:assets';
 import { getEntry } from 'astro:content';
 import Button from '../Button.astro';
 import { runwayShape } from '../../scripts/runway';
+import { photo } from '../../utils/image';
 
 const { titleLight, title, subtitle, cta, text, image, cardsLabel, confidence, runway } = (await getEntry(
   'hero',
@@ -18,11 +19,12 @@ const words = (line: string) => line.split(' ').map((group) => group.split('\u00
 <section class="hero" id="product" data-block="Hero">
   <div class="hero__frame">
     <div class="hero__statue" data-reveal-custom>
-      <Image
+      <Picture
+        {...photo}
         class="hero__image"
         src={image.src}
         alt={image.alt}
-        widths={[720, 1086, 1629, 2172]}
+        widths={[720, 1086, 1440, 1800, 2172]}
         sizes="(min-width: 48rem) 58vw, 149vw"
         loading="eager"
         fetchpriority="high"

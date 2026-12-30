@@ -84,7 +84,8 @@ const { logo, navLabel, menuLabel, nav, login, cta } = (await getEntry('header',
   };
   addEventListener('scroll', queueUpdate, { passive: true });
   addEventListener('resize', queueUpdate);
-  update();
+  // Після першого кадру: розміри вже пораховані, і скрипт не змушує браузер рахувати їх окремо
+  requestAnimationFrame(() => setTimeout(update));
 </script>
 
 <style>

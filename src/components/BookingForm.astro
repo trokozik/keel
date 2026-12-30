@@ -1,8 +1,9 @@
 ---
 // UI-кіт: form (Default / Fill / Error), Pick a time, Confirmed
-import { Image } from 'astro:assets';
+import { Picture } from 'astro:assets';
 import { getEntry } from 'astro:content';
 import Button from './Button.astro';
+import { photo } from '../utils/image';
 
 const { label, close, questions, time, booked } = (await getEntry('booking', 'booking'))!.data;
 const messages = (await getEntry('messages', 'messages'))!.data.booking;
@@ -183,7 +184,8 @@ const heading = (text: string) => text.replace(/ (\S+)$/, '\u00a0$1');
           <path d="M261 0h104.9v106.3H261zM261 193.7l104.9-88.1V300H261zM454.7 193.7h104.9V300H454.7zM487 0h72.6v106.3H365.3zM396.9 134.5h57.8v59.2h-57.8z" />
         </svg>
         <div class="picture__statue">
-          <Image
+          <Picture
+            {...photo}
             class="picture__image"
             src={booked.image.src}
             alt={booked.image.alt}

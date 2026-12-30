@@ -1,16 +1,18 @@
 ---
-import { Image } from 'astro:assets';
+import { Image, Picture } from 'astro:assets';
 import { getEntry } from 'astro:content';
 import Button from '../Button.astro';
 import SignupForm from '../SignupForm.astro';
 import { withBase } from '../../utils/url';
+import { photo } from '../../utils/image';
 
 const { logo, tagline, social, legal, title, text, cta, image, columns } =
   (await getEntry('footer', 'footer'))!.data;
 ---
 
 <footer class="footer" data-block="Footer">
-  <Image
+  <Picture
+    {...photo}
     class="footer__image"
     data-reveal
     src={image.src}

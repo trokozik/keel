@@ -1,8 +1,9 @@
 ---
-import { Image } from 'astro:assets';
+import { Image, Picture } from 'astro:assets';
 import { getEntry } from 'astro:content';
 import Button from '../Button.astro';
 import { withBase } from '../../utils/url';
+import { photo } from '../../utils/image';
 
 const { title, cta, image } = (await getEntry('not-found', 'not-found'))!.data;
 const { logo } = (await getEntry('header', 'header'))!.data;
@@ -18,7 +19,8 @@ const { logo } = (await getEntry('header', 'header'))!.data;
       <Button href={withBase(cta.href)}>{cta.label}</Button>
     </div>
     <div class="missing__visual" data-reveal>
-      <Image
+      <Picture
+        {...photo}
         class="missing__image"
         src={image.src}
         alt={image.alt}

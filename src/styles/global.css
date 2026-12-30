@@ -39,6 +39,11 @@ html {
   }
 }
 
+/* Обгортка з форматами картинки: у розкладці бере участь сама картинка */
+picture {
+  display: contents;
+}
+
 /* До запуску src/scripts/reveal.ts. data-reveal-custom: поява описана в самому компоненті */
 .reveal-pending :is([data-reveal], [data-reveal-custom], [data-reveal-group] > *) {
   opacity: 0;
