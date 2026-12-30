@@ -1,73 +1,22 @@
 {
   "label": "Book a demo",
   "close": "Close the form",
-  "questions": {
-    "step": "Step 1 of 3",
-    "title": "Book a 20-minute call",
-    "text": "A few details so we come prepared.",
-    "name": {
-      "label": "Name",
-      "placeholder": "Your name"
+  "booked": {
+    "step": "Step 3 of 3",
+    "image": {
+      "src": "../assets/statue.png",
+      "alt": ""
     },
-    "phone": {
-      "label": "Phone",
-      "placeholder": "+1 555 000 0000"
-    },
-    "email": {
-      "label": "Work email",
-      "placeholder": "you@company.com"
-    },
-    "accounting": {
-      "label": "What do you run accounting in?",
-      "options": [
-        "Xero",
-        "QuickBooks",
-        "NetSuite",
-        "Sage",
-        "Spreadsheets",
-        "Other"
-      ]
-    },
-    "note": "We'll have your integration open before the call starts.",
-    "submit": "Pick a time",
-    "footnote": "Read-only access. No card. Cancel in one click."
+    "summary": "{weekday}, {date} · {time} · 20 min",
+    "done": "Got it",
+    "reschedule": "Reschedule"
   },
   "time": {
     "step": "Step 2 of 3",
     "title": "Pick a time",
     "text": "20 minutes, screen share. We'll call you.",
-    "schedule": {
-      "monday": [
-        "10:00",
-        "13:30",
-        "16:00"
-      ],
-      "tuesday": [
-        "13:30",
-        "16:00"
-      ],
-      "wednesday": [
-        "10:00",
-        "13:30",
-        "16:00"
-      ],
-      "thursday": [
-        "13:30",
-        "16:00"
-      ],
-      "friday": [
-        "10:00",
-        "13:30",
-        "16:00"
-      ],
-      "saturday": [],
-      "sunday": []
-    },
-    "dates": [],
-    "daysAhead": 30,
     "previous": "Earlier days",
     "next": "Later days",
-    "timeZone": "America/Toronto",
     "note": "Times shown in",
     "zoneLabel": "Time zone",
     "zones": [
@@ -147,16 +96,68 @@
       "label": "No slot that works? Send three that do and we'll take one.",
       "progress": "Pick 3 times ({count} of 3)",
       "submit": "Send 3 times"
-    }
-  },
-  "booked": {
-    "step": "Step 3 of 3",
-    "image": {
-      "src": "../assets/statue.png",
-      "alt": ""
     },
-    "summary": "{weekday}, {date} · {time} · 20 min",
-    "done": "Got it",
-    "reschedule": "Reschedule"
+    "schedule": {
+      "monday": [
+        "10:00",
+        "13:30",
+        "16:00",
+        "17:00"
+      ],
+      "tuesday": [
+        "13:30",
+        "16:00"
+      ],
+      "wednesday": [
+        "10:00",
+        "13:30",
+        "16:00"
+      ],
+      "thursday": [
+        "13:30",
+        "16:00"
+      ],
+      "friday": [
+        "10:00",
+        "13:30",
+        "16:00"
+      ],
+      "saturday": [],
+      "sunday": []
+    },
+    "dates": [],
+    "daysAhead": 30,
+    "timeZone": "America/Toronto"
+  },
+  "questions": {
+    "step": "Step 1 of 3",
+    "title": "Book a 20-minute call",
+    "text": "A few details so we come prepared.",
+    "name": {
+      "label": "Name",
+      "placeholder": "Your name"
+    },
+    "phone": {
+      "label": "Phone",
+      "placeholder": "+1 555 000 0000"
+    },
+    "email": {
+      "label": "Work email",
+      "placeholder": "you@company.com"
+    },
+    "note": "We'll have your integration open before the call starts.",
+    "submit": "Pick a time",
+    "footnote": "Read-only access. No card. Cancel in one click.",
+    "accounting": {
+      "label": "What do you run accounting in?",
+      "options": [
+        "Xero",
+        "QuickBooks",
+        "NetSuite",
+        "Sage",
+        "Spreadsheets",
+        "Other"
+      ]
+    }
   }
 }
