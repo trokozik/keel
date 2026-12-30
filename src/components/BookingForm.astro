@@ -12,29 +12,22 @@ const fields = [
   { id: 'phone', type: 'tel', autocomplete: 'tel', ...questions.phone, error: messages.phone },
   { id: 'email', type: 'email', autocomplete: 'email', ...questions.email, error: messages.email },
 ] as const;
+const minutes = (slots: string[]) =>
+  [...new Set(slots)].sort().map((slot) => Number(slot.slice(0, 2)) * 60 + Number(slot.slice(3)));
 const { schedule } = time;
-const minutes = (clock: string) => {
-  const [hours, rest] = clock.split(':').map(Number);
-  return hours * 60 + rest;
+// Початки дзвінків у хвилинах від півночі: для днів тижня, з неділі, як getUTCDay(), і для окремих дат
+const hours = {
+  week: [
+    schedule.sunday,
+    schedule.monday,
+    schedule.tuesday,
+    schedule.wednesday,
+    schedule.thursday,
+    schedule.friday,
+    schedule.saturday,
+  ].map(minutes),
+  dates: Object.fromEntries(time.dates.map(({ date, slots }) => [date, minutes(slots)])),
 };
-// Початки дзвінків у хвилинах від півночі для кожного дня тижня, з неділі, як getUTCDay()
-const week = [
-  schedule.sunday,
-  schedule.monday,
-  schedule.tuesday,
-  schedule.wednesday,
-  schedule.thursday,
-  schedule.friday,
-  schedule.saturday,
-].map(({ from, to }) => {
-  if (!from || !to) return [];
-  const count = Math.floor((minutes(to) - minutes(from)) / time.interval) + 1;
-  return Array.from({ length: Math.max(count, 0) }, (_, i) => minutes(from) + i * time.interval);
-});
-// Пн … Нд: 1 січня 2024 — понеділок
-const weekdays = Array.from({ length: 7 }, (_, i) =>
-  new Intl.DateTimeFormat('en-GB', { weekday: 'short', timeZone: 'UTC' }).format(Date.UTC(2024, 0, i + 1)),
-);
 // Останнє слово заголовка не лишається саме в рядку
 const heading = (text: string) => text.replace(/ (\S+)$/, '\u00a0$1');
 ---
@@ -44,15 +37,15 @@ const heading = (text: string) => text.replace(/ (\S+)$/, '\u00a0$1');
   id="booking"
   aria-label={label}
   data-time-zone={time.timeZone}
-  data-week={JSON.stringify(week)}
-  data-days-ahead={time.daysAhead}
   data-confirm={time.submit}
-  data-choose={time.choose}
   data-progress={time.several.progress}
   data-send={time.several.submit}
   data-summary={booked.summary}
   data-sending={time.sending}
   data-failure={messages.failure}
+  data-taken={messages.taken}
+  data-hours={JSON.stringify(hours)}
+  data-days-ahead={time.daysAhead}
   data-endpoint={leadsEndpoint}
 >
   <div class="card">
@@ -119,38 +112,41 @@ const heading = (text: string) => text.replace(/ (\S+)$/, '\u00a0$1');
       <h2 class="step__title" tabindex="-1">{time.title}</h2>
       <p class="step__text">{time.text}</p>
 
-      <label class="several">
-        <input class="several__input" type="checkbox" data-several />
-        {time.several.label}
-      </label>
-
-      <div class="schedule">
-        <div class="calendar">
-          <div class="pager">
-            <p class="pager__month" aria-live="polite" data-month></p>
-            <button class="pager__button" type="button" aria-label={time.previous} data-page="-1">
-              <svg class="pager__icon" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="m7.5 3-3 3 3 3" />
-              </svg>
-            </button>
-            <button class="pager__button" type="button" aria-label={time.next} data-page="1">
-              <svg class="pager__icon" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="m4.5 3 3 3-3 3" />
-              </svg>
-            </button>
-          </div>
-          <div class="calendar__weekdays" aria-hidden="true">
-            {weekdays.map((name) => <span>{name}</span>)}
-          </div>
-          <div class="calendar__dates" data-dates></div>
+      <div class="pager">
+        <div class="pager__info">
+          <p class="pager__range" aria-live="polite" data-range></p>
+          <label class="several">
+            <input class="several__input" type="checkbox" data-several />
+            {time.several.label}
+          </label>
         </div>
-        <div class="times" role="group" aria-labelledby="booking-day" data-times-group>
-          <p class="times__title" id="booking-day" aria-live="polite" data-day-title></p>
-          <div class="times__list" data-times></div>
-        </div>
-        <template data-date-template><button class="date" type="button"></button></template>
-        <template data-time-template><button class="slot" type="button"></button></template>
+        <button class="pager__button" type="button" aria-label={time.previous} data-page="-1">
+          <svg class="pager__icon" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m7.5 3-3 3 3 3" />
+          </svg>
+        </button>
+        <button class="pager__button" type="button" aria-label={time.next} data-page="1">
+          <svg class="pager__icon" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m4.5 3 3 3-3 3" />
+          </svg>
+        </button>
       </div>
+
+      <div class="days" data-days></div>
+      <template data-day-template>
+        <div class="day" role="group">
+          <p class="day__name">
+            <span class="day__date" data-date></span>
+            <span class="day__weekday" data-weekday></span>
+          </p>
+        </div>
+      </template>
+      <template data-slot-template>
+        <label class="slot">
+          <input class="visually-hidden" type="radio" name="slot" />
+          <span data-slot-time></span>
+        </label>
+      </template>
       <div class="step__note zone">
         {time.note}
         <span class="zone__field">
@@ -214,7 +210,7 @@ const heading = (text: string) => text.replace(/ (\S+)$/, '\u00a0$1');
   import { gsap } from 'gsap';
   import { NATURAL, reveal, slideIn, SMOOTH } from '../scripts/motion';
   import { isEmail } from '../utils/email';
-  import { sendLead } from '../utils/lead';
+  import { getTaken, sendLead, TakenError } from '../utils/lead';
   import { isPhone } from '../utils/phone';
   import { sourceOf } from '../utils/source';
 
@@ -228,12 +224,13 @@ const heading = (text: string) => text.replace(/ (\S+)$/, '\u00a0$1');
   const failureText = find('[data-failure-text]');
   const submit = find('[data-submit]');
   const zone = find<HTMLSelectElement>('[data-zone]');
-  const datesList = find('[data-dates]');
-  const timesList = find('[data-times]');
-  const newButton = (kind: 'date' | 'time') =>
-    find<HTMLTemplateElement>(`[data-${kind}-template]`).content.firstElementChild!.cloneNode() as HTMLButtonElement;
+  const daysList = find('[data-days]');
+  const copy = (template: string) =>
+    find<HTMLTemplateElement>(template).content.firstElementChild!.cloneNode(true) as HTMLElement;
+  let dayCards: HTMLElement[] = [];
   const pageButtons = [...dialog.querySelectorAll<HTMLElement>('[data-page]')];
   const several = find<HTMLInputElement>('[data-several]');
+  let slots: HTMLInputElement[] = [];
   const confirmButton = find('[data-confirm-label]');
   // Тексти підтвердження: один час або три на вибір
   const bookedTexts = [...dialog.querySelectorAll<HTMLElement>('[data-several-text]')].map((el) => ({
@@ -241,9 +238,9 @@ const heading = (text: string) => text.replace(/ (\S+)$/, '\u00a0$1');
     one: el.textContent!,
     many: el.dataset.severalText!,
   }));
-  const { timeZone, daysAhead, confirm, choose, progress, send, summary, sending, failure, endpoint } =
+  const { timeZone, daysAhead, confirm, progress, send, summary, sending, failure, endpoint } =
     dialog.dataset as Record<string, string>;
-  const week: number[][] = JSON.parse(dialog.dataset.week!);
+  const hours: { week: number[][]; dates: Record<string, number[]> } = JSON.parse(dialog.dataset.hours!);
   /** Скільки варіантів часу можна запропонувати */
   const SEVERAL = 3;
   const HOUR = 36e5;
@@ -255,15 +252,10 @@ const heading = (text: string) => text.replace(/ (\S+)$/, '\u00a0$1');
   let source = '';
   /** Заявку вже надіслано, тож наступна — це зміна часу через Reschedule */
   let isSent = false;
-  /** Усі вільні початки дзвінків */
-  let starts: number[] = [];
-  /** Вони ж за днями у вибраному поясі */
-  let days = new Map<number, number[]>();
-  /** Вибрані початки: один або до трьох */
-  let selected: number[] = [];
-  /** День, години якого показано, і місяць календаря: північ UTC */
-  let viewed = 0;
-  let month = 0;
+  /** Надісланий час: при його зміні скрипт звільняє старий */
+  let sentCall = '';
+  /** Час, який уже забронювали інші */
+  let taken = new Set<number>();
 
   // Статуя з'являється так само, як у Hero, знак за нею росте знизу, як стовпчики графіків
   let picture: gsap.core.Timeline | undefined;
@@ -289,7 +281,7 @@ const heading = (text: string) => text.replace(/ (\S+)$/, '\u00a0$1');
     steps.forEach((el) => (el.hidden = Number(el.dataset.step) !== next));
     dialog.scrollTop = 0;
     if (next === 2) {
-      show();
+      showSelectedDay();
       // Картинка останнього кроку завантажується заздалегідь
       find<HTMLImageElement>('[data-booked-image]').loading = 'eager';
     }
@@ -303,10 +295,8 @@ const heading = (text: string) => text.replace(/ (\S+)$/, '\u00a0$1');
   const weekday = (ms: number) => format(ms, { weekday: 'long' });
   const clock = (ms: number) => format(ms, { hour: 'numeric', minute: '2-digit', hourCycle: 'h12' });
   // Календарний день у вибраному поясі як північ UTC
-  const calendarDays = (timeZone: string) => {
-    const formatter = new Intl.DateTimeFormat('en-CA', { timeZone });
-    return (ms: number) => Date.parse(`${formatter.format(ms)}T00:00:00Z`);
-  };
+  const calendarDay = (ms: number, timeZone = zone.value) =>
+    Date.parse(`${new Intl.DateTimeFormat('en-CA', { timeZone }).format(ms)}T00:00:00Z`);
 
   // Відвідувач одразу бачить свій пояс. Якщо його немає у списку, додаємо
   const setupZones = () => {
@@ -329,101 +319,131 @@ const heading = (text: string) => text.replace(/ (\S+)$/, '\u00a0$1');
     }
   };
 
-  // Вільні початки в поясі офісу, починаючи із завтрашнього дня
-  const findStarts = () => {
-    const today = calendarDays(timeZone)(Date.now());
-    starts = Array.from({ length: Number(daysAhead) }, (_, i) => today + (i + 1) * DAY).flatMap((day) => {
-      const noon = day + 12 * HOUR;
-      const local = new Date(noon).toLocaleString('sv-SE', { timeZone });
-      const offset = Date.parse(`${local.replace(' ', 'T')}Z`) - noon;
-      return week[new Date(day).getUTCDay()].map((minutes) => day + minutes * 6e4 - offset);
-    });
-    selected = selected.filter((start) => starts.includes(start));
+  const startOf = (slot: HTMLInputElement) => Number(slot.value);
+  const firstFree = () => slots.find((slot) => !taken.has(startOf(slot)));
+
+  // Картки днів із годинами, починаючи із завтрашнього дня в поясі офісу
+  const fillDays = () => {
+    const chosen = selectedSlots().map(startOf);
+    const today = calendarDay(Date.now(), timeZone);
+    dayCards = [];
+    slots = [];
+    for (let day = today + DAY; day <= today + Number(daysAhead) * DAY; day += DAY) {
+      const date = new Date(day);
+      const minutes = hours.dates[date.toISOString().slice(0, 10)] ?? hours.week[date.getUTCDay()];
+      if (!minutes.length) continue;
+      const card = copy('[data-day-template]');
+      const title = card.querySelector('.day__name')!;
+      title.id = `booking-day-${dayCards.length}`;
+      card.setAttribute('aria-labelledby', title.id);
+      dayCards.push(card);
+      for (const minute of minutes) {
+        const label = copy('[data-slot-template]');
+        const slot = label.querySelector('input')!;
+        // День і час офісу → точний момент
+        const wall = day + minute * 6e4;
+        const local = new Date(wall).toLocaleString('sv-SE', { timeZone });
+        const start = wall - (Date.parse(`${local.replace(' ', 'T')}Z`) - wall);
+        slot.type = several.checked ? 'checkbox' : 'radio';
+        slot.value = String(start);
+        slot.checked = chosen.includes(start);
+        slots.push(slot);
+        card.append(label);
+      }
+    }
+    daysList.replaceChildren(...dayCards);
+    dropTaken();
   };
 
-  const monthOf = (day: number, shift = 0) => {
-    const date = new Date(day);
-    return Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + shift);
+  // Знімає вибір із зайнятого часу. Повертає true, якщо такий був
+  const dropTaken = () => {
+    const lost = selectedSlots().filter((slot) => taken.has(startOf(slot)));
+    lost.forEach((slot) => (slot.checked = false));
+    const free = firstFree();
+    if (!several.checked && !selectedSlots().length && free) free.checked = true;
+    return lost.length > 0;
   };
 
-  const fill = (template: string, start: number) =>
-    template
+  const selectedSlots = () => slots.filter(({ checked }) => checked);
+
+  const fill = (template: string, slot: HTMLInputElement) => {
+    const start = startOf(slot);
+    return template
       .replace('{weekday}', weekday(start))
       .replace('{date}', dayMonth(start))
       .replace('{time}', clock(start));
-
-  const renderMonth = () => {
-    find('[data-month]').textContent = format(month, { month: 'long', year: 'numeric' }, 'UTC');
-    const buttons: HTMLButtonElement[] = [];
-    for (let day = month; day < monthOf(month, 1); day += DAY) {
-      const button = newButton('date');
-      button.value = String(day);
-      button.textContent = String(new Date(day).getUTCDate());
-      button.ariaLabel = format(day, { weekday: 'long', day: 'numeric', month: 'long' }, 'UTC');
-      button.disabled = !days.has(day);
-      buttons.push(button);
-    }
-    // Тиждень починається з понеділка
-    buttons[0].style.gridColumnStart = String(((new Date(month).getUTCDay() + 6) % 7) + 1);
-    datesList.replaceChildren(...buttons);
-    const open = [...days.keys()];
-    pageButtons.forEach((button) => {
-      const edge = button.dataset.page === '1' ? open.at(-1) : open[0];
-      button.setAttribute('aria-disabled', String(edge === undefined || month === monthOf(edge)));
-    });
   };
 
-  const renderTimes = () => {
-    const times = days.get(viewed) ?? [];
-    find('[data-day-title]').textContent = times.length
-      ? format(viewed, { weekday: 'long', day: 'numeric', month: 'long' }, 'UTC')
-      : '';
-    timesList.replaceChildren(
-      ...times.map((start) => {
-        const button = newButton('time');
-        button.value = String(start);
-        button.textContent = clock(start);
-        return button;
-      }),
+  // Підпис «28 Dec – 30 Dec» і стрілки відповідають дням, які зараз видно
+  /** Ширина дня з відступом. Нуль, доки крок схований */
+  const dayWidth = () => (dayCards.length > 1 ? dayCards[1].offsetLeft - dayCards[0].offsetLeft : daysList.clientWidth);
+  /** Скільки днів видно одразу: 2 на телефоні, 3 на ширших екранах */
+  const visibleDays = () => (dayWidth() ? Math.round(daysList.clientWidth / dayWidth()) || 1 : 1);
+
+  const updatePager = () => {
+    const width = dayWidth();
+    if (!width) return;
+    if (!dayCards.length) return;
+    const visible = Math.min(visibleDays(), dayCards.length);
+    const last = dayCards.length - visible;
+    const first = Math.min(Math.round(daysList.scrollLeft / width), last);
+    const dateOf = (i: number) => dayCards[i].querySelector('[data-date]')!.textContent;
+    const range = `${dateOf(first)} – ${dateOf(first + visible - 1)}`;
+    const label = find('[data-range]');
+    if (label.textContent !== range) label.textContent = range;
+    pageButtons.forEach((button) =>
+      button.setAttribute('aria-disabled', String(first === (button.dataset.page === '1' ? last : 0))),
     );
-    timesList.scrollTop = 0;
   };
 
-  // Стан дат, годин і кнопки. Коли вибрано три варіанти, решта годин недоступні, доки не зняти один
-  const update = () => {
-    const full = several.checked && selected.length === SEVERAL;
-    datesList.querySelectorAll('button').forEach((button) => {
-      const day = Number(button.value);
-      button.ariaPressed = String(day === viewed);
-      button.toggleAttribute('data-chosen', !!days.get(day)?.some((start) => selected.includes(start)));
-    });
-    timesList.querySelectorAll('button').forEach((button) => {
-      const isChosen = selected.includes(Number(button.value));
-      button.ariaPressed = String(isChosen);
-      button.disabled = full && !isChosen;
-    });
+  // Відкриває ту трійку днів, де стоїть вибраний час
+  const showSelectedDay = () => {
+    const [selected] = selectedSlots();
+    const day = Math.max(dayCards.findIndex((card) => card.contains(selected ?? null)), 0);
+    if (dayCards.length)
+      daysList.scrollLeft = dayCards[day - (day % visibleDays())].offsetLeft - dayCards[0].offsetLeft;
+    updatePager();
+  };
 
+  // Напис і стан кнопки. Коли вибрано три варіанти, решта годин недоступні, доки не зняти один
+  const updateConfirm = () => {
     if (isSending) return;
-    if (several.checked ? full : selected.length) confirmButton.removeAttribute('aria-disabled');
-    else confirmButton.setAttribute('aria-disabled', 'true');
-    if (several.checked) confirmButton.textContent = full ? send : progress.replace('{count}', String(selected.length));
-    else confirmButton.textContent = selected.length ? fill(confirm, selected[0]) : choose;
+    const selected = selectedSlots();
+    const full = selected.length === SEVERAL;
+    slots.forEach(
+      (slot) => (slot.disabled = taken.has(startOf(slot)) || (several.checked && full && !slot.checked)),
+    );
+    if (several.checked ? !full : !selected.length) confirmButton.setAttribute('aria-disabled', 'true');
+    else confirmButton.removeAttribute('aria-disabled');
+    if (!several.checked) confirmButton.textContent = selected.length ? fill(confirm, selected[0]) : find('[data-step="2"] .step__title').textContent;
+    else confirmButton.textContent = full ? send : progress.replace('{count}', String(selected.length));
   };
 
-  // Календар у вибраному поясі, відкритий на вибраному часі або найближчому вільному дні
-  const show = () => {
-    const dayOf = calendarDays(zone.value);
-    days = new Map();
-    starts.forEach((start) => {
-      const day = dayOf(start);
-      days.set(day, [...(days.get(day) ?? []), start]);
+  // Чекбокс: три варіанти вибирають з нуля, а при поверненні до одного лишається перший вибраний
+  const updateMode = () => {
+    const [first = firstFree()] = selectedSlots();
+    slots.forEach((slot) => {
+      slot.checked = false;
+      slot.type = several.checked ? 'checkbox' : 'radio';
     });
-    if (selected.length) viewed = dayOf(selected[0]);
-    else if (!days.has(viewed)) viewed = [...days.keys()][0] ?? dayOf(Date.now());
-    month = monthOf(viewed);
-    renderMonth();
-    renderTimes();
-    update();
+    if (first) first.checked = !several.checked;
+  };
+
+  // Години в поясі відвідувача. «+1», якщо час припадає вже на наступний день
+  const showSlots = () => {
+    dayCards.forEach((day) => {
+      const inputs = [...day.querySelectorAll<HTMLInputElement>('[name="slot"]')];
+      const first = startOf(inputs[0]);
+      day.querySelector('[data-date]')!.textContent = dayMonth(first);
+      day.querySelector('[data-weekday]')!.textContent = weekday(first);
+      inputs.forEach((input) => {
+        const start = startOf(input);
+        const nextDay = calendarDay(start) > calendarDay(first) ? ' +1' : '';
+        input.parentElement!.querySelector('[data-slot-time]')!.textContent = clock(start) + nextDay;
+      });
+    });
+    updateConfirm();
+    updatePager();
   };
 
   // Помилка показується в самому полі, як у макеті. Введене повертається при фокусі
@@ -472,15 +492,21 @@ const heading = (text: string) => text.replace(/ (\S+)$/, '\u00a0$1');
     source = sourceOf(link);
     if (step === 3) {
       steps.forEach((el) => el instanceof HTMLFormElement && el.reset());
-      selected = [];
-      viewed = 0;
+      slots.forEach((slot) => (slot.checked = false));
       isSent = false;
+      sentCall = '';
       go(1);
     }
-    findStarts();
-    show();
+    fillDays();
+    showSlots();
+    // Зайняті години приходять зі скрипта, поки людина заповнює перший крок
+    getTaken(endpoint).then((list) => {
+      if (isSending || step === 3) return;
+      updateTaken(list);
+    });
     dialog.showModal();
     if (step === 1) name.focus();
+    else showSelectedDay();
   });
 
   steps[0].addEventListener('submit', (event) => {
@@ -491,61 +517,45 @@ const heading = (text: string) => text.replace(/ (\S+)$/, '\u00a0$1');
     if (!invalidField()) go(2);
   });
 
-  // Три варіанти або один: при поверненні до одного лишається перший вибраний
-  several.addEventListener('change', () => {
-    if (!several.checked) selected = selected.slice(0, 1);
-    update();
+  several.addEventListener('change', updateMode);
+  steps[1].addEventListener('change', () => {
+    failureText.textContent = '';
+    showSlots();
   });
-  zone.addEventListener('change', show);
-  steps[1].addEventListener('change', () => (failureText.textContent = ''));
 
+  daysList.addEventListener('scroll', updatePager, { passive: true });
+  // Поворот телефона змінює кількість видимих днів
+  window.addEventListener('resize', updatePager);
   pageButtons.forEach((button) =>
     button.addEventListener('click', () => {
-      if (button.ariaDisabled === 'true') return;
-      month = monthOf(month, Number(button.dataset.page));
-      renderMonth();
-      update();
+      const width = dayCards[1].offsetLeft - dayCards[0].offsetLeft;
+      daysList.scrollBy({
+        left: Number(button.dataset.page) * visibleDays() * width,
+        behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+      });
     }),
   );
 
-  const clicked = ({ target }: Event) => (target instanceof Element ? target.closest('button') : null);
-  datesList.addEventListener('click', (event) => {
-    const button = clicked(event);
-    if (!button) return;
-    viewed = Number(button.value);
-    renderTimes();
-    update();
-    // На телефоні години стоять під календарем
-    find('[data-times-group]').scrollIntoView({
-      block: 'nearest',
-      behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
-    });
-  });
-  timesList.addEventListener('click', (event) => {
-    const button = clicked(event);
-    if (!button) return;
-    const start = Number(button.value);
-    if (!several.checked) selected = [start];
-    else if (selected.includes(start)) selected = selected.filter((item) => item !== start);
-    else selected = [...selected, start];
-    failureText.textContent = '';
-    update();
-  });
+  const updateTaken = (list: number[]) => {
+    taken = new Set(list);
+    if (dropTaken() && step === 2) failureText.textContent = dialog.dataset.taken!;
+    updateConfirm();
+  };
 
   // Час для таблиці: у поясі офісу
-  const leadTime = (start: number) =>
+  const leadTime = (slot: HTMLInputElement) =>
     format(
-      start,
+      startOf(slot),
       { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit', hourCycle: 'h12' },
       timeZone,
     );
 
   steps[1].addEventListener('submit', async (event) => {
     event.preventDefault();
+    const selected = selectedSlots();
     if (isSending || selected.length < (several.checked ? SEVERAL : 1)) return;
-    const chosen = selected.toSorted((a, b) => a - b);
-    const times = chosen.map((start) => fill(summary, start)).join('\n');
-    const call = `${chosen.map(leadTime).join(' / ')} (${timeZone})`;
+    const times = selected.map((slot) => fill(summary, slot)).join('\n');
+    const call = `${selected.map(leadTime).join(' / ')} (${timeZone})`;
     // Час є і в service: старі версії скрипта не знають поля call
     const service = [
       dialog.getAttribute('aria-label') + (isSent ? ' (new time)' : ''),
@@ -560,14 +570,26 @@ const heading = (text: string) => text.replace(/ (\S+)$/, '\u00a0$1');
     confirmButton.setAttribute('aria-disabled', 'true');
     isSending = true;
     try {
-      await sendLead(endpoint, { name: name.value, phone: phone.value, service, call, source, website: trap.value });
+      await sendLead(endpoint, {
+        name: name.value,
+        phone: phone.value,
+        service,
+        call,
+        replaces: sentCall || undefined,
+        source,
+        website: trap.value,
+      });
       isSent = true;
-    } catch {
-      failureText.textContent = failure;
+      sentCall = call;
+    } catch (error) {
+      if (error instanceof TakenError) {
+        updateTaken(error.taken);
+        failureText.textContent = dialog.dataset.taken!;
+      } else failureText.textContent = failure;
       return;
     } finally {
       isSending = false;
-      update();
+      updateConfirm();
     }
 
     find('[data-booked-time]').textContent = times;
@@ -771,19 +793,19 @@ const heading = (text: string) => text.replace(/ (\S+)$/, '\u00a0$1');
   }
 
   .chip:hover,
-  .slot:hover:enabled {
+  .slot:hover {
     border-color: var(--color-obsidian);
   }
 
   .chip:has(:checked),
-  .slot[aria-pressed='true'],
-  .date[aria-pressed='true'] {
+  .slot:has(:checked) {
     border-color: var(--color-obsidian);
     background: var(--color-obsidian);
     color: var(--color-white);
   }
 
   .chip:has(:focus-visible),
+  .slot:has(:focus-visible),
   .zone__select:focus-visible,
   .booking button:focus-visible {
     outline: 2px solid var(--color-mint-dark);
@@ -900,6 +922,21 @@ const heading = (text: string) => text.replace(/ (\S+)$/, '\u00a0$1');
     color: var(--color-obsidian);
   }
 
+  .pager {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2xs);
+    width: 100%;
+    margin-bottom: var(--space-xs);
+  }
+
+  .pager__info {
+    display: grid;
+    gap: var(--space-2xs);
+    margin-right: auto;
+    padding-right: var(--space-xs);
+  }
+
   .several {
     display: flex;
     gap: var(--space-2xs);
@@ -918,24 +955,9 @@ const heading = (text: string) => text.replace(/ (\S+)$/, '\u00a0$1');
     cursor: inherit;
   }
 
-  .schedule {
-    display: grid;
-    gap: var(--space-m);
-    width: 100%;
-    margin-top: var(--space-m);
-  }
-
-  .pager {
-    display: flex;
-    align-items: center;
-    gap: var(--space-2xs);
-    margin-bottom: var(--space-xs);
-  }
-
-  .pager__month {
-    margin-right: auto;
-    font-size: var(--text-item);
-    font-weight: var(--weight-semibold);
+  .pager__range {
+    font-size: var(--text-base);
+    font-weight: var(--weight-medium);
   }
 
   .pager__button {
@@ -967,81 +989,62 @@ const heading = (text: string) => text.replace(/ (\S+)$/, '\u00a0$1');
   }
 
   /* Видно два дні на телефоні або три, решта місяця гортається вбік */
-  .calendar__weekdays,
-  .calendar__dates {
-    display: grid;
-    grid-template-columns: repeat(7, minmax(0, 1fr));
-    gap: var(--space-2xs);
-    text-align: center;
+  .days {
+    --visible: 2;
+    --gap: var(--space-2xs);
+    display: flex;
+    gap: var(--gap);
+    width: 100%;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
   }
 
-  .calendar__weekdays {
-    margin-bottom: var(--space-2xs);
+  .days::-webkit-scrollbar {
+    display: none;
+  }
+
+  .day {
+    display: flex;
+    min-width: 0;
+    flex: 0 0 calc((100% - (var(--visible) - 1) * var(--gap)) / var(--visible));
+    scroll-snap-align: start;
+    flex-direction: column;
+    gap: var(--space-xs);
+    padding: var(--space-xs);
+    border: 1px solid var(--color-grey-bg);
+    border-radius: var(--space-m);
+  }
+
+  .day__name {
+    display: grid;
+    line-height: 1.4;
+  }
+
+  .day__date {
+    font-size: var(--text-base);
+    font-weight: var(--weight-semibold);
+  }
+
+  .day__weekday {
     color: var(--color-text-muted);
     font-size: var(--text-subtitle);
   }
 
-  /* Місце на шість тижнів, щоб вміст нижче не стрибав між місяцями */
-  .calendar__dates {
-    grid-template-rows: repeat(6, var(--space-2xl));
-  }
-
-  .date,
   .slot {
     position: relative;
-    padding: 0;
+    padding: var(--space-s) var(--space-xs);
     border: 1px solid var(--color-grey-bg);
     border-radius: var(--space-xs);
-    background: none;
-    color: var(--color-obsidian);
-    font: inherit;
     font-size: var(--text-base);
     font-weight: var(--weight-medium);
     line-height: 1.2;
     cursor: pointer;
   }
 
-  .date:hover:enabled {
-    border-color: var(--color-obsidian);
-  }
-
-  .date:disabled {
-    border-color: transparent;
-    color: var(--color-mist-dark);
-    font-weight: var(--weight-regular);
-    cursor: default;
-  }
-
-  /* У цей день уже вибрано час */
-  .date[data-chosen]::after {
-    content: '';
-    position: absolute;
-    bottom: var(--space-2xs);
-    left: 50%;
-    width: var(--space-2xs);
-    height: var(--space-2xs);
-    border-radius: 50%;
-    background: var(--color-mint-dark);
-    transform: translateX(-50%);
-  }
-
-  .times__title {
-    margin-bottom: var(--space-xs);
-    font-size: var(--text-base);
-    font-weight: var(--weight-semibold);
-  }
-
-  .times__list {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--space-2xs);
-  }
-
-  .slot {
-    min-height: var(--space-2xl);
-  }
-
-  .slot:disabled {
+  .slot:has(:disabled) {
+    border-color: var(--color-grey-bg);
     opacity: 0.4;
     cursor: default;
   }
@@ -1119,6 +1122,12 @@ const heading = (text: string) => text.replace(/ (\S+)$/, '\u00a0$1');
     line-height: 1.4;
   }
 
+  @media (min-width: 30rem) {
+    .days {
+      --visible: 3;
+    }
+  }
+
   /* Телефон: кнопки на всю ширину, чекбокс окремим рядком під датами й стрілками */
   @media (max-width: 47.99rem) {
     /* Номер кроку над заголовком, на рівні хрестика */
@@ -1141,6 +1150,28 @@ const heading = (text: string) => text.replace(/ (\S+)$/, '\u00a0$1');
     .field,
     .zone__select {
       font-size: 1rem;
+    }
+
+    .pager {
+      flex-wrap: wrap;
+    }
+
+    .pager__info {
+      display: contents;
+    }
+
+    .pager__range {
+      margin-right: auto;
+    }
+
+    .several {
+      order: 1;
+      width: 100%;
+      padding-block: var(--space-2xs);
+    }
+
+    .slot {
+      text-align: center;
     }
 
     .zone__field {
@@ -1220,23 +1251,16 @@ const heading = (text: string) => text.replace(/ (\S+)$/, '\u00a0$1');
       padding-right: 0;
     }
 
-    .schedule {
-      grid-template-columns: minmax(0, 1fr) 12.5rem;
-      gap: var(--space-l);
+    .days {
+      --gap: var(--space-xs);
     }
 
-    .times__title {
-      display: flex;
-      align-items: center;
-      min-height: var(--space-2xl);
+    .day {
+      padding: var(--space-s);
     }
 
-    .times__list {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      /* Висота календаря: довший список годин прокручується */
-      max-height: calc(var(--space-2xl) * 6 + var(--space-2xs) * 5 + var(--space-l));
-      padding: 2px;
-      overflow-y: auto;
+    .slot {
+      padding-block: calc(var(--space-xs) - 1px);
     }
   }
 </style>

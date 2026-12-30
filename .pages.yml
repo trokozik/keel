@@ -34,20 +34,11 @@ components:
           regex: '^(https://[^\s]+\.[^\s]+)?$'
           message: Адреса має починатися з https://
   hours:
-    type: object
-    fields:
-      - name: from
-        label: Перший дзвінок
-        type: string
-        pattern:
-          regex: '^(([01][0-9]|2[0-3]):[0-5][0-9])?$'
-          message: Потрібен формат ГГ:ХХ, наприклад 09:30
-      - name: to
-        label: Останній дзвінок
-        type: string
-        pattern:
-          regex: '^(([01][0-9]|2[0-3]):[0-5][0-9])?$'
-          message: Потрібен формат ГГ:ХХ, наприклад 09:30
+    type: string
+    list: { max: 12 }
+    pattern:
+      regex: '^([01][0-9]|2[0-3]):[0-5][0-9]$'
+      message: Потрібен формат ГГ:ХХ, наприклад 09:30
 
 content:
   - name: pricing
@@ -121,9 +112,9 @@ content:
         type: object
         fields:
           - name: schedule
-            label: Години роботи
+            label: Звичайний тиждень
             type: object
-            description: Час початку першого й останнього дзвінка, у форматі 09:30. Порожні поля — вихідний.
+            description: Години дзвінків для кожного дня, наприклад 09:30. День без годин — вихідний.
             fields:
               - { name: monday, label: "Понеділок", component: hours }
               - { name: tuesday, label: "Вівторок", component: hours }
@@ -132,17 +123,21 @@ content:
               - { name: friday, label: "П'ятниця", component: hours }
               - { name: saturday, label: "Субота", component: hours }
               - { name: sunday, label: "Неділя", component: hours }
-          - name: interval
-            label: Крок між дзвінками, хвилин
-            type: number
-            required: true
-            description: Наприклад, 30 — це 10:00, 10:30, 11:00 і так далі.
-            options: { min: 10, max: 240 }
+          - name: dates
+            label: Окремі дати
+            type: object
+            description: Виберіть дату в календарі й додайте години саме для неї. Дата без годин — вихідний, наприклад свято.
+            list:
+              max: 100
+              collapsible: { collapsed: true, summary: '{fields.date}' }
+            fields:
+              - { name: date, label: Дата, type: date, required: true }
+              - { name: slots, label: Години, component: hours }
           - name: daysAhead
             label: На скільки днів наперед
             type: number
             required: true
-            description: Календарні дні, ціле число. 90 — це приблизно три місяці.
+            description: Календарні дні, ціле число. 30 — це приблизно місяць.
             options: { min: 1, max: 365 }
           - name: timeZone
             label: Часовий пояс
@@ -303,6 +298,7 @@ content:
           - { name: phone, label: 'Помилка: телефон', type: string, required: true, options: { maxlength: 40 } }
           - { name: email, label: 'Помилка: email', type: string, required: true, options: { maxlength: 40 } }
           - { name: failure, label: Не вдалося надіслати, type: string, required: true, options: { maxlength: 80 } }
+          - { name: taken, label: Час уже зайнятий, type: string, required: true, options: { maxlength: 80 } }
           - { name: booked, label: "Успіх: «You're booked»", component: booked }
           - { name: several, label: 'Успіх: запропоновано три варіанти часу', component: booked }
       - name: newsletter

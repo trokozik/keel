@@ -37,39 +37,36 @@
     "title": "Pick a time",
     "text": "20 minutes, screen share. We'll call you.",
     "schedule": {
-      "monday": {
-        "from": "10:00",
-        "to": "16:00"
-      },
-      "tuesday": {
-        "from": "10:00",
-        "to": "16:00"
-      },
-      "wednesday": {
-        "from": "10:00",
-        "to": "16:00"
-      },
-      "thursday": {
-        "from": "10:00",
-        "to": "16:00"
-      },
-      "friday": {
-        "from": "10:00",
-        "to": "16:00"
-      },
-      "saturday": {
-        "from": "",
-        "to": ""
-      },
-      "sunday": {
-        "from": "",
-        "to": ""
-      }
+      "monday": [
+        "10:00",
+        "13:30",
+        "16:00"
+      ],
+      "tuesday": [
+        "13:30",
+        "16:00"
+      ],
+      "wednesday": [
+        "10:00",
+        "13:30",
+        "16:00"
+      ],
+      "thursday": [
+        "13:30",
+        "16:00"
+      ],
+      "friday": [
+        "10:00",
+        "13:30",
+        "16:00"
+      ],
+      "saturday": [],
+      "sunday": []
     },
-    "interval": 30,
-    "daysAhead": 90,
-    "previous": "Previous month",
-    "next": "Next month",
+    "dates": [],
+    "daysAhead": 30,
+    "previous": "Earlier days",
+    "next": "Later days",
     "timeZone": "America/Toronto",
     "note": "Times shown in",
     "zoneLabel": "Time zone",
@@ -144,7 +141,6 @@
       }
     ],
     "submit": "Confirm {date}, {time}",
-    "choose": "Choose a time",
     "back": "Back",
     "sending": "Sending…",
     "several": {

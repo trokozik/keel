@@ -4,6 +4,7 @@
     "phone": "Please enter a valid phone",
     "email": "Please enter a valid email",
     "failure": "Something went wrong. Please try again.",
+    "taken": "This time has just been taken. Please pick another.",
     "booked": {
       "status": "Booked",
       "title": "You're booked.",

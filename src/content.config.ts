@@ -12,9 +12,11 @@ const optional = <T extends z.ZodType>(schema: T) =>
 // Зображення з адмінки: файл у public/images, шлях без base. На сторінці — через publicImage()
 const publicImage = z.object({ src: z.string().startsWith('/images/'), alt: z.string().default('') });
 
-// Години роботи одного дня, «ГГ:ХХ»
-const clock = optional(z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/));
-const hours = z.object({ from: clock, to: clock });
+// Години дзвінків одного дня, «ГГ:ХХ». Порожній список — вихідний
+const hours = z
+  .array(z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/))
+  .nullish()
+  .transform((list) => list ?? []);
 
 // Один JSON у src/content/ = одна колекція зі своєю схемою.
 const file = (name: string) => glob({ pattern: `${name}.json`, base: './src/content' });
@@ -262,7 +264,7 @@ export const collections = {
         step: z.string(),
         title: z.string(),
         text: z.string(),
-        // Перший і останній початок дзвінка за часом офісу. Порожньо — вихідний
+        // Звичайний тиждень: години дзвінків за часом офісу
         schedule: z.object({
           monday: hours,
           tuesday: hours,
@@ -272,8 +274,11 @@ export const collections = {
           saturday: hours,
           sunday: hours,
         }),
-        // Крок між початками дзвінків, хв
-        interval: z.number().int().min(10),
+        // Окремі дати: інші години, ніж у звичайному тижні, або вихідний
+        dates: z
+          .array(z.object({ date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), slots: hours }))
+          .nullish()
+          .transform((list) => list ?? []),
         // На скільки календарних днів наперед можна записатися
         daysAhead: z.number().int().min(1).max(365),
         previous: z.string(),
@@ -284,7 +289,6 @@ export const collections = {
         zoneLabel: z.string(),
         zones: z.array(z.object({ id: z.string(), label: z.string() })),
         submit: z.string(),
-        choose: z.string(),
         back: z.string(),
         sending: z.string(),
         // Чекбокс: замість одного часу можна запропонувати три
@@ -310,6 +314,8 @@ export const collections = {
           phone: z.string(),
           email: z.string(),
           failure: z.string(),
+          // Цей час щойно забронював хтось інший
+          taken: z.string(),
           booked,
           // Коли людина запропонувала три варіанти часу
           several: booked,
