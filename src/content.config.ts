@@ -12,6 +12,10 @@ const optional = <T extends z.ZodType>(schema: T) =>
 // Зображення з адмінки: файл у public/images, шлях без base. На сторінці — через publicImage()
 const publicImage = z.object({ src: z.string().startsWith('/images/'), alt: z.string().default('') });
 
+// Години роботи одного дня, «ГГ:ХХ»
+const clock = optional(z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/));
+const hours = z.object({ from: clock, to: clock });
+
 // Один JSON у src/content/ = одна колекція зі своєю схемою.
 const file = (name: string) => glob({ pattern: `${name}.json`, base: './src/content' });
 
@@ -258,20 +262,29 @@ export const collections = {
         step: z.string(),
         title: z.string(),
         text: z.string(),
-        // Вільний час по робочих днях, повторюється по колу; самі дати рахує скрипт
-        days: z.array(z.object({ slots: z.array(z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/)).min(1) })).min(1),
-        // На скільки робочих днів наперед можна записатися: 22 — це місяць
-        workdays: z.number().int().min(3).max(66),
+        // Перший і останній початок дзвінка за часом офісу. Порожньо — вихідний
+        schedule: z.object({
+          monday: hours,
+          tuesday: hours,
+          wednesday: hours,
+          thursday: hours,
+          friday: hours,
+          saturday: hours,
+          sunday: hours,
+        }),
+        // Крок між початками дзвінків, хв
+        interval: z.number().int().min(10),
+        // На скільки календарних днів наперед можна записатися
+        daysAhead: z.number().int().min(1).max(365),
         previous: z.string(),
         next: z.string(),
-        // Вибраний одразу час. Якщо його прибрали з days, вибирається перший вільний
-        selected: z.object({ day: z.number(), time: z.string() }),
-        // Пояс офісу: у ньому записано days і час заявок у таблиці. Для Києва пиши Europe/Kiev: стару назву розуміють усі браузери
+        // Пояс офісу: у ньому записано schedule і час заявок у таблиці. Для Києва пиши Europe/Kiev: стару назву розуміють усі браузери
         timeZone: z.string(),
         note: z.string(),
         zoneLabel: z.string(),
         zones: z.array(z.object({ id: z.string(), label: z.string() })),
         submit: z.string(),
+        choose: z.string(),
         back: z.string(),
         sending: z.string(),
         // Чекбокс: замість одного часу можна запропонувати три

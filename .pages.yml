@@ -33,6 +33,21 @@ components:
         pattern:
           regex: '^(https://[^\s]+\.[^\s]+)?$'
           message: Адреса має починатися з https://
+  hours:
+    type: object
+    fields:
+      - name: from
+        label: Перший дзвінок
+        type: string
+        pattern:
+          regex: '^(([01][0-9]|2[0-3]):[0-5][0-9])?$'
+          message: Потрібен формат ГГ:ХХ, наприклад 09:30
+      - name: to
+        label: Останній дзвінок
+        type: string
+        pattern:
+          regex: '^(([01][0-9]|2[0-3]):[0-5][0-9])?$'
+          message: Потрібен формат ГГ:ХХ, наприклад 09:30
 
 content:
   - name: pricing
@@ -105,35 +120,35 @@ content:
         label: Час
         type: object
         fields:
-          - name: days
-            label: Вільні години
+          - name: schedule
+            label: Години роботи
             type: object
-            description: Графік повторюється по колу. Перший день — це найближчий робочий день, далі другий, третій і знову перший.
-            list:
-              min: 1
-              max: 10
-              collapsible: { summary: 'День {index}' }
+            description: Час початку першого й останнього дзвінка, у форматі 09:30. Порожні поля — вихідний.
             fields:
-              - name: slots
-                label: Години
-                type: string
-                required: true
-                description: У 24-годинному форматі, наприклад 09:30 або 16:00. Відвідувач побачить їх у своєму поясі.
-                list: { min: 1, max: 6 }
-                pattern:
-                  regex: '^([01][0-9]|2[0-3]):[0-5][0-9]$'
-                  message: Потрібен формат ГГ:ХХ, наприклад 09:30
-          - name: workdays
-            label: На скільки робочих днів наперед
+              - { name: monday, label: "Понеділок", component: hours }
+              - { name: tuesday, label: "Вівторок", component: hours }
+              - { name: wednesday, label: "Середа", component: hours }
+              - { name: thursday, label: "Четвер", component: hours }
+              - { name: friday, label: "П'ятниця", component: hours }
+              - { name: saturday, label: "Субота", component: hours }
+              - { name: sunday, label: "Неділя", component: hours }
+          - name: interval
+            label: Крок між дзвінками, хвилин
             type: number
             required: true
-            description: Ціле число. 22 робочі дні — це приблизно місяць.
-            options: { min: 3, max: 66 }
+            description: Наприклад, 30 — це 10:00, 10:30, 11:00 і так далі.
+            options: { min: 10, max: 240 }
+          - name: daysAhead
+            label: На скільки днів наперед
+            type: number
+            required: true
+            description: Календарні дні, ціле число. 90 — це приблизно три місяці.
+            options: { min: 1, max: 365 }
           - name: timeZone
             label: Часовий пояс
             type: select
             required: true
-            description: У ньому вказані вільні години. У ньому ж час записується в таблицю заявок.
+            description: У ньому вказані години роботи. У ньому ж час записується в таблицю заявок.
             options:
               values:
                 - { value: America/Los_Angeles, label: America / Los Angeles }
