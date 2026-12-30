@@ -283,8 +283,6 @@ export const collections = {
         summary: z.string(),
         text: z.string(),
         several: z.object({ status: z.string(), title: z.string(), text: z.string() }),
-        email: z.string(),
-        accounting: z.string(),
         done: z.string(),
         reschedule: z.string(),
       }),

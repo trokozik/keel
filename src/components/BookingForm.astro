@@ -185,17 +185,6 @@ const days = Array.from({ length: time.workdays }, (_, i) => time.days[i % time.
     <p class="summary" data-booked-time></p>
     <p class="booked__text" data-several-text={booked.several.text}>{booked.text}</p>
 
-    <dl class="details">
-      <div class="details__row">
-        <dt class="details__name">{booked.email}</dt>
-        <dd class="details__value" data-booked-email></dd>
-      </div>
-      <div class="details__row">
-        <dt class="details__name">{booked.accounting}</dt>
-        <dd class="details__value" data-booked-accounting></dd>
-      </div>
-    </dl>
-
     <div class="booked__actions">
       <Button arrow={false} data-close>{booked.done}</Button>
       <button class="link link--dark" type="button" data-go="2">{booked.reschedule}</button>
@@ -525,8 +514,6 @@ const days = Array.from({ length: time.workdays }, (_, i) => time.days[i % time.
 
     find('[data-booked-time]').textContent = times;
     bookedTexts.forEach(({ el, one, many }) => (el.textContent = several.checked ? many : one));
-    find('[data-booked-email]').textContent = email.value;
-    find('[data-booked-accounting]').textContent = find<HTMLInputElement>('[name="accounting"]:checked').value;
     go(3);
   });
 
@@ -1029,35 +1016,9 @@ const days = Array.from({ length: time.workdays }, (_, i) => time.days[i % time.
   }
 
   .booked__text {
+    margin-bottom: var(--space-l);
     font-size: var(--text-input);
     line-height: 1.4;
-  }
-
-  .details {
-    width: 100%;
-    margin: var(--space-2xl) 0 var(--space-s);
-  }
-
-  .details__row {
-    display: flex;
-    justify-content: space-between;
-    gap: var(--space-m);
-    padding-block: var(--space-xs);
-    border-top: 1px solid var(--color-grey-bg);
-    font-size: var(--text-form-note);
-    line-height: 1.4;
-  }
-
-  .details__name {
-    flex-shrink: 0;
-    color: var(--color-text-muted);
-  }
-
-  .details__value {
-    min-width: 0;
-    margin: 0;
-    font-weight: var(--weight-medium);
-    overflow-wrap: anywhere;
   }
 
   @media (min-width: 30rem) {
