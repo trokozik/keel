@@ -44,6 +44,11 @@ picture {
   display: contents;
 }
 
+/* Інакше <source> займає окрему клітинку в grid і flex */
+picture > source {
+  display: none;
+}
+
 /* До запуску src/scripts/reveal.ts. data-reveal-custom: поява описана в самому компоненті */
 .reveal-pending :is([data-reveal], [data-reveal-custom], [data-reveal-group] > *) {
   opacity: 0;
