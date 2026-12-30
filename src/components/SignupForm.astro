@@ -10,19 +10,18 @@ interface Props {
 }
 
 const { id, dark = false } = Astro.props;
-const { label, placeholder, submit, error, sending, success, failure, demo, endpoint } = (await getEntry(
-  'footer',
-  'footer',
-))!.data.newsletter;
+const { label, placeholder, submit, error, sending, success, failure } = (await getEntry('footer', 'footer'))!.data
+  .newsletter;
+const { leadsEndpoint } = (await getEntry('site', 'site'))!.data;
 ---
 
 <form
   class:list={['signup', { 'signup--dark': dark }]}
-  action={endpoint}
-  method="post"
+  data-endpoint={leadsEndpoint}
+  data-service={label}
   data-error={error}
   data-sending={sending}
-  data-success={endpoint ? success : demo}
+  data-success={success}
   data-failure={failure}
 >
   <label class="signup__label" for={id}>{label}</label>
@@ -41,18 +40,23 @@ const { label, placeholder, submit, error, sending, success, failure, demo, endp
       <ArrowIcon />
     </button>
   </div>
+  <div class="visually-hidden" aria-hidden="true">
+    <input name="website" type="text" tabindex="-1" autocomplete="off" data-trap />
+  </div>
   <p class="signup__status" id={`${id}-status`} role="status"></p>
 </form>
 
 <script>
   import { isEmail } from '../utils/email';
+  import { sendLead } from '../utils/lead';
 
   document.querySelectorAll<HTMLFormElement>('.signup').forEach((form) => {
     // Без JS email перевіряє браузер, зі скриптом помилка показується під полем
     form.noValidate = true;
     const input = form.querySelector<HTMLInputElement>('.signup__input')!;
     const status = form.querySelector<HTMLElement>('.signup__status')!;
-    const endpoint = form.getAttribute('action');
+    const trap = form.querySelector<HTMLInputElement>('[data-trap]')!;
+    const { endpoint, service } = form.dataset as Record<string, string>;
 
     const show = (state: 'error' | 'sending' | 'success' | 'failure') => {
       form.dataset.state = state;
@@ -77,19 +81,13 @@ const { label, placeholder, submit, error, sending, success, failure, demo, endp
         input.focus();
         return;
       }
-      if (endpoint) {
-        show('sending');
-        try {
-          const response = await fetch(endpoint, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ email }),
-          });
-          if (!response.ok) throw new Error(String(response.status));
-        } catch {
-          show('failure');
-          return;
-        }
+      show('sending');
+      try {
+        // Скрипт вимагає ім'я й телефон, а тут є лише email: він стає контактом
+        await sendLead(endpoint, { name: 'Newsletter', phone: email, service, website: trap.value });
+      } catch {
+        show('failure');
+        return;
       }
       show('success');
       input.value = '';

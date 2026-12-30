@@ -19,6 +19,8 @@ export const collections = {
       description: z.string(),
       skipLink: z.string(),
       themeColor: z.string(),
+      // Google Apps Script, який записує заявки в таблицю й надсилає в Telegram
+      leadsEndpoint: z.url(),
       socialImage: z.object({
         src: z.string(),
         alt: z.string(),
@@ -242,6 +244,8 @@ export const collections = {
         step: z.string(),
         title: z.string(),
         text: z.string(),
+        name: z.object({ label: z.string(), placeholder: z.string(), error: z.string() }),
+        phone: z.object({ label: z.string(), placeholder: z.string(), error: z.string() }),
         email: z.object({ label: z.string(), placeholder: z.string(), error: z.string() }),
         accounting: z.object({ label: z.string(), options: z.array(z.string()) }),
         note: z.string(),
@@ -266,6 +270,8 @@ export const collections = {
         zones: z.array(z.object({ id: z.string(), label: z.string() })),
         submit: z.string(),
         back: z.string(),
+        sending: z.string(),
+        failure: z.string(),
         // Чекбокс: замість одного часу можна запропонувати три
         several: z.object({ label: z.string(), progress: z.string(), submit: z.string() }),
       }),
@@ -334,9 +340,6 @@ export const collections = {
           sending: z.string(),
           success: z.string(),
           failure: z.string(),
-          demo: z.string(),
-          // Куди надсилати email (POST, JSON). Без адреси форма працює як демо
-          endpoint: z.string().optional(),
         }),
         social: z.array(picture.extend({ href: z.string().optional() })),
         legal: z.string(),

@@ -5,6 +5,12 @@ import { getEntry } from 'astro:content';
 import Button from './Button.astro';
 
 const { label, close, questions, time, booked } = (await getEntry('booking', 'booking'))!.data;
+const { leadsEndpoint } = (await getEntry('site', 'site'))!.data;
+const fields = [
+  { id: 'name', type: 'text', autocomplete: 'name', ...questions.name },
+  { id: 'phone', type: 'tel', autocomplete: 'tel', ...questions.phone },
+  { id: 'email', type: 'email', autocomplete: 'email', ...questions.email },
+] as const;
 const days = Array.from({ length: time.workdays }, (_, i) => time.days[i % time.days.length]);
 ---
 
@@ -17,6 +23,9 @@ const days = Array.from({ length: time.workdays }, (_, i) => time.days[i % time.
   data-progress={time.several.progress}
   data-send={time.several.submit}
   data-summary={booked.summary}
+  data-sending={time.sending}
+  data-failure={time.failure}
+  data-endpoint={leadsEndpoint}
 >
   <button class="booking__close" type="button" aria-label={close} data-close>
     <svg class="booking__close-icon" viewBox="0 0 29 29" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
@@ -29,17 +38,31 @@ const days = Array.from({ length: time.workdays }, (_, i) => time.days[i % time.
     <h2 class="step__title" tabindex="-1">{questions.title}</h2>
     <p class="step__text">{questions.text}</p>
 
-    <label class="step__label" for="booking-email">{questions.email.label}</label>
-    <input
-      class="email"
-      id="booking-email"
-      type="email"
-      autocomplete="email"
-      placeholder={questions.email.placeholder}
-      data-error={questions.email.error}
-      aria-describedby="booking-error"
-    />
-    <p class="visually-hidden" id="booking-error" role="alert"></p>
+    <div class="fields">
+      {
+        fields.map(({ id, type, autocomplete, label, placeholder, error }) => (
+          <div class:list={['fields__item', `fields__item--${id}`]}>
+            <label class="step__label" for={`booking-${id}`}>
+              {label}
+            </label>
+            <input
+              class="field"
+              id={`booking-${id}`}
+              type={type}
+              autocomplete={autocomplete}
+              placeholder={placeholder}
+              maxlength="100"
+              data-error={error}
+              aria-describedby={`booking-${id}-error`}
+            />
+            <p class="visually-hidden" id={`booking-${id}-error`} role="alert" />
+          </div>
+        ))
+      }
+    </div>
+    <div class="visually-hidden" aria-hidden="true">
+      <input name="website" type="text" tabindex="-1" autocomplete="off" data-trap />
+    </div>
 
     <fieldset class="accounting">
       <legend class="step__label">{questions.accounting.label}</legend>
@@ -133,6 +156,7 @@ const days = Array.from({ length: time.workdays }, (_, i) => time.days[i % time.
       <Button type="submit" arrow={false} data-confirm-label />
       <button class="link" type="button" data-go="1">{time.back}</button>
     </div>
+    <p class="step__failure" role="alert" data-failure-text></p>
   </form>
 
   <div class="step step--booked" data-step="3" hidden>
@@ -183,12 +207,17 @@ const days = Array.from({ length: time.workdays }, (_, i) => time.days[i % time.
   import { gsap } from 'gsap';
   import { NATURAL, reveal, slideIn, SMOOTH } from '../scripts/motion';
   import { isEmail } from '../utils/email';
+  import { sendLead } from '../utils/lead';
+  import { isPhone } from '../utils/phone';
 
   const dialog = document.querySelector<HTMLDialogElement>('#booking')!;
   const find = <T extends HTMLElement>(selector: string) => dialog.querySelector<T>(selector)!;
   const steps = [...dialog.querySelectorAll<HTMLElement>('[data-step]')];
+  const name = find<HTMLInputElement>('#booking-name');
+  const phone = find<HTMLInputElement>('#booking-phone');
   const email = find<HTMLInputElement>('#booking-email');
-  const emailError = find('#booking-error');
+  const trap = find<HTMLInputElement>('[data-trap]');
+  const failureText = find('[data-failure-text]');
   const submit = find('[data-submit]');
   const zone = find<HTMLSelectElement>('[data-zone]');
   const daysList = find('[data-days]');
@@ -203,15 +232,19 @@ const days = Array.from({ length: time.workdays }, (_, i) => time.days[i % time.
     one: el.textContent!,
     many: el.dataset.severalText!,
   }));
-  const { timeZone, confirm, progress, send, summary } = dialog.dataset as Record<string, string>;
-  const { placeholder } = email;
+  const { timeZone, confirm, progress, send, summary, sending, failure, endpoint } = dialog.dataset as Record<
+    string,
+    string
+  >;
   /** Скільки варіантів часу можна запропонувати */
   const SEVERAL = 3;
   const HOUR = 36e5;
   const DAY = 24 * HOUR;
 
   let step = 1;
-  let typedEmail = '';
+  let isSending = false;
+  /** Заявку вже надіслано, тож наступна — це зміна часу через Reschedule */
+  let isSent = false;
   let dates: number[] = [];
 
   // Статуя з'являється так само, як у Hero, знак за нею росте знизу, як стовпчики графіків
@@ -335,6 +368,7 @@ const days = Array.from({ length: time.workdays }, (_, i) => time.days[i % time.
 
   // Напис і стан кнопки. Коли вибрано три варіанти, решта годин недоступні, доки не зняти один
   const updateConfirm = () => {
+    if (isSending) return;
     const selected = selectedSlots();
     const full = selected.length === SEVERAL;
     slots.forEach((slot) => (slot.disabled = several.checked && full && !slot.checked));
@@ -371,24 +405,41 @@ const days = Array.from({ length: time.workdays }, (_, i) => time.days[i % time.
     updatePager();
   };
 
-  // Помилка показується в самому полі, як у макеті. Введений email повертається при фокусі
-  const showError = () => {
-    email.blur();
-    typedEmail = email.value;
-    email.value = '';
-    email.placeholder = emailError.textContent = email.dataset.error!;
-    email.setAttribute('aria-invalid', 'true');
-    submit.setAttribute('aria-disabled', 'true');
-  };
+  // Помилка показується в самому полі, як у макеті. Введене повертається при фокусі
+  const checks: [HTMLInputElement, (value: string) => boolean][] = [
+    [name, (value) => value.length > 1],
+    [phone, isPhone],
+    [email, isEmail],
+  ];
+  const invalidField = () => checks.find(([field]) => field.hasAttribute('aria-invalid'))?.[0];
 
-  const clearError = () => {
-    if (!email.hasAttribute('aria-invalid')) return;
-    email.value = typedEmail;
-    email.placeholder = placeholder;
-    emailError.textContent = '';
-    email.removeAttribute('aria-invalid');
-    submit.removeAttribute('aria-disabled');
-  };
+  const fields = checks.map(([field, isValid]) => {
+    const { placeholder } = field;
+    const errorText = find(`#${field.id}-error`);
+    let typed = '';
+
+    const clear = () => {
+      if (!field.hasAttribute('aria-invalid')) return;
+      field.value = typed;
+      field.placeholder = placeholder;
+      errorText.textContent = '';
+      field.removeAttribute('aria-invalid');
+      if (!invalidField()) submit.removeAttribute('aria-disabled');
+    };
+    field.addEventListener('focus', clear);
+
+    const check = () => {
+      field.value = field.value.trim();
+      if (isValid(field.value)) return;
+      field.blur();
+      typed = field.value;
+      field.value = '';
+      field.placeholder = errorText.textContent = field.dataset.error!;
+      field.setAttribute('aria-invalid', 'true');
+      submit.setAttribute('aria-disabled', 'true');
+    };
+    return { check };
+  });
 
   setupZones();
 
@@ -399,27 +450,29 @@ const days = Array.from({ length: time.workdays }, (_, i) => time.days[i % time.
     if (step === 3) {
       steps.forEach((el) => el instanceof HTMLFormElement && el.reset());
       updateMode();
+      isSent = false;
       go(1);
     }
     fillDates();
     showSlots();
     dialog.showModal();
-    if (step === 1) email.focus();
+    if (step === 1) name.focus();
     else showSelectedDay();
   });
 
-  email.addEventListener('focus', clearError);
-
   steps[0].addEventListener('submit', (event) => {
     event.preventDefault();
-    if (email.hasAttribute('aria-invalid')) return email.focus();
-    email.value = email.value.trim();
-    if (!isEmail(email.value) || !email.checkValidity()) return showError();
-    go(2);
+    const invalid = invalidField();
+    if (invalid) return invalid.focus();
+    fields.forEach(({ check }) => check());
+    if (!invalidField()) go(2);
   });
 
   several.addEventListener('change', updateMode);
-  steps[1].addEventListener('change', showSlots);
+  steps[1].addEventListener('change', () => {
+    failureText.textContent = '';
+    showSlots();
+  });
 
   daysList.addEventListener('scroll', updatePager, { passive: true });
   // Поворот телефона змінює кількість видимих днів
@@ -434,12 +487,43 @@ const days = Array.from({ length: time.workdays }, (_, i) => time.days[i % time.
     }),
   );
 
-  // Сервіс запису ще не підключено: форма показує підтвердження, але нічого не надсилає
-  steps[1].addEventListener('submit', (event) => {
+  // Час для таблиці: у поясі офісу
+  const officeTime = (slot: HTMLInputElement) =>
+    format(
+      startTime(slot),
+      { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' },
+      timeZone,
+    );
+
+  steps[1].addEventListener('submit', async (event) => {
     event.preventDefault();
     const selected = selectedSlots();
-    if (several.checked && selected.length < SEVERAL) return;
-    find('[data-booked-time]').textContent = selected.map((slot) => fill(summary, slot)).join('\n');
+    if (isSending || (several.checked && selected.length < SEVERAL)) return;
+    const times = selected.map((slot) => fill(summary, slot)).join('\n');
+    const service = [
+      dialog.getAttribute('aria-label') + (isSent ? ' (new time)' : ''),
+      email.value,
+      find<HTMLInputElement>('[name="accounting"]:checked').value,
+      `${selected.map(officeTime).join(' / ')} (${timeZone})`,
+      `Client: ${zone.value}`,
+    ].join(' | ');
+
+    failureText.textContent = '';
+    confirmButton.textContent = sending;
+    confirmButton.setAttribute('aria-disabled', 'true');
+    isSending = true;
+    try {
+      await sendLead(endpoint, { name: name.value, phone: phone.value, service, website: trap.value });
+      isSent = true;
+    } catch {
+      failureText.textContent = failure;
+      return;
+    } finally {
+      isSending = false;
+      updateConfirm();
+    }
+
+    find('[data-booked-time]').textContent = times;
     bookedTexts.forEach(({ el, one, many }) => (el.textContent = several.checked ? many : one));
     find('[data-booked-email]').textContent = email.value;
     find('[data-booked-accounting]').textContent = find<HTMLInputElement>('[name="accounting"]:checked').value;
@@ -558,10 +642,16 @@ const days = Array.from({ length: time.workdays }, (_, i) => time.days[i % time.
     line-height: 1.4;
   }
 
-  .email {
+  .fields {
+    display: grid;
+    gap: var(--space-s);
+    margin-bottom: calc(var(--space-s) * 2);
+  }
+
+  .field {
     width: 100%;
     height: 3.25rem;
-    margin: var(--space-2xs) 0 calc(var(--space-s) * 2);
+    margin-top: var(--space-2xs);
     padding: 0 var(--space-s);
     border: 1px solid var(--color-grey-bg);
     border-radius: var(--space-s);
@@ -572,21 +662,21 @@ const days = Array.from({ length: time.workdays }, (_, i) => time.days[i % time.
     font-size: var(--text-input);
   }
 
-  .email::placeholder {
+  .field::placeholder {
     color: var(--color-text-muted);
     opacity: 1;
   }
 
-  .email:focus {
+  .field:focus {
     border-color: var(--color-obsidian);
     box-shadow: 0 0 0 3px var(--color-mint);
   }
 
-  .email[aria-invalid] {
+  .field[aria-invalid] {
     border-color: var(--color-red-light);
   }
 
-  .email[aria-invalid]::placeholder {
+  .field[aria-invalid]::placeholder {
     color: var(--color-red-dark);
   }
 
@@ -715,6 +805,16 @@ const days = Array.from({ length: time.workdays }, (_, i) => time.days[i % time.
   /* Тут напис підказує, скільки варіантів ще вибрати, тож має читатися */
   .step :global(.button[aria-disabled][data-confirm-label]) {
     color: var(--color-obsidian);
+  }
+
+  .step__failure {
+    color: var(--color-red-dark);
+    font-size: var(--text-form-note);
+    line-height: 1.4;
+  }
+
+  .step__failure:not(:empty) {
+    margin-top: var(--space-s);
   }
 
   .link {
@@ -973,7 +1073,7 @@ const days = Array.from({ length: time.workdays }, (_, i) => time.days[i % time.
     }
 
     /* Менший за 16px текст змушує iPhone збільшувати сторінку при фокусі */
-    .email,
+    .field,
     .zone__select {
       font-size: 1rem;
     }
@@ -1013,6 +1113,17 @@ const days = Array.from({ length: time.workdays }, (_, i) => time.days[i % time.
     .step :global(.button) {
       justify-content: center;
       width: 100%;
+    }
+  }
+
+  /* Ім'я й телефон поруч, щоб картка не стала надто високою */
+  @media (min-width: 48rem) {
+    .fields {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .fields__item--email {
+      grid-column: 1 / -1;
     }
   }
 

@@ -12,8 +12,7 @@
     "error": "Please enter a valid email",
     "sending": "Sending…",
     "success": "Thanks, you are on the list.",
-    "failure": "Something went wrong. Please try again.",
-    "demo": "Email looks good. This is a demo, so nothing was sent."
+    "failure": "Something went wrong. Please try again."
   },
   "social": [
     {

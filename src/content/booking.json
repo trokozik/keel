@@ -4,7 +4,17 @@
   "questions": {
     "step": "Step 1 of 3",
     "title": "Book 20\u00a0minutes",
-    "text": "Two questions so we come prepared.",
+    "text": "A few details so we come prepared.",
+    "name": {
+      "label": "Name",
+      "placeholder": "Your name",
+      "error": "Please enter your name"
+    },
+    "phone": {
+      "label": "Phone",
+      "placeholder": "+1 555 000 0000",
+      "error": "Please enter a valid phone"
+    },
     "email": {
       "label": "Work email",
       "placeholder": "you@company.com",
@@ -50,6 +60,8 @@
     ],
     "submit": "Confirm {date}, {time}",
     "back": "Back",
+    "sending": "Sending…",
+    "failure": "Something went wrong. Please try again.",
     "several": {
       "label": "No slot that works? Send three that do and we'll take one.",
       "progress": "Pick 3 times ({count} of 3)",
