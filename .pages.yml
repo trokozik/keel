@@ -3,7 +3,7 @@
 
 media:
   name: images
-  label: Зображення
+  label: Images
   input: public/images
   # Без /keel: base додає сайт (src/utils/image.ts)
   output: /images
@@ -20,130 +20,130 @@ components:
   booked:
     type: object
     fields:
-      - { name: status, label: Плашка, type: string, required: true, options: { maxlength: 20 } }
-      - { name: title, label: Заголовок, type: string, required: true, options: { maxlength: 30 } }
-      - { name: text, label: Текст, type: text, required: true, options: { maxlength: 220 } }
+      - { name: status, label: Badge, type: string, required: true, options: { maxlength: 20 } }
+      - { name: title, label: Heading, type: string, required: true, options: { maxlength: 30 } }
+      - { name: text, label: Text, type: text, required: true, options: { maxlength: 220 } }
   social:
     type: object
     fields:
       - name: href
-        label: Посилання
+        label: Link
         type: string
-        description: Повна адреса, наприклад https://www.youtube.com/@keel. Порожнє поле — іконка не клікається.
+        description: "Full address, for example https://www.youtube.com/@keel. Leave empty to make the icon not clickable."
         pattern:
           regex: '^(https://[^\s]+\.[^\s]+)?$'
-          message: Адреса має починатися з https://
+          message: The address must start with https://
   hours:
     type: string
     list: { max: 12 }
     pattern:
       regex: '^([01][0-9]|2[0-3]):[0-5][0-9]$'
-      message: Потрібен формат ГГ:ХХ, наприклад 09:30
+      message: "Use the 24-hour format HH:MM, for example 09:30"
 
 content:
   - name: pricing
-    label: Тарифи
+    label: Pricing
     type: file
     path: src/content/pricing.json
     icon: DollarCircle
     operations: false
     fields:
       - name: billing
-        label: Знижка за рік
+        label: Annual discount
         type: object
         fields:
           - name: discount
-            label: Відсоток знижки
+            label: "Discount, %"
             type: number
-            description: Показується на перемикачі «Annually». Лише число, без знака «%». Ціни від нього не змінюються.
+            description: "Shown on the “Annually” switch. Number only, without the % sign. It does not change the prices."
             options: { min: 0, max: 99 }
       - name: plans
-        label: Тарифи
+        label: Pricing
         type: object
         list:
           min: 3
           max: 3
           collapsible: { collapsed: true, summary: '{fields.name}' }
         fields:
-          - { name: name, label: Назва, type: string, required: true, options: { maxlength: 16 } }
+          - { name: name, label: Name, type: string, required: true, options: { maxlength: 16 } }
           - name: badge
-            label: Плашка
+            label: Badge
             type: string
-            description: Наприклад «Most popular». Тариф із плашкою виділяється кольором, тож заповнюйте лише в одному.
+            description: "For example “Most popular”. The plan with a badge is highlighted, so fill this in for one plan only."
             options: { maxlength: 16 }
           - name: price
-            label: Ціна, $
+            label: "Price, $"
             type: object
             fields:
               - name: monthly
-                label: За місяць
+                label: Per month
                 type: number
-                description: Лише число. Якщо не заповнити хоча б одну з цін, тариф покаже «Custom».
+                description: "Number only. If either price is empty, the plan shows “Custom”."
                 options: { min: 0, max: 99999 }
               - name: annually
-                label: За рік
+                label: Per year
                 type: number
-                description: Повна сума за рік. Економія «Save $…» рахується сама.
+                description: Full price for a year. The “Save $…” amount is calculated automatically.
                 options: { min: 0, max: 999999 }
-          - { name: text, label: Опис, type: text, required: true, options: { maxlength: 90 } }
+          - { name: text, label: Description, type: text, required: true, options: { maxlength: 90 } }
           - name: features
-            label: Можливості
+            label: Features
             type: string
             required: true
             list: { min: 1, max: 6 }
             options: { maxlength: 40 }
           - name: cta
-            label: Кнопка
+            label: Button
             type: object
             fields:
-              - { name: label, label: Текст кнопки, type: string, required: true, options: { maxlength: 24 } }
+              - { name: label, label: Button text, type: string, required: true, options: { maxlength: 24 } }
               # Кнопка завжди відкриває форму запису
               - { name: href, type: string, hidden: true, default: '#booking' }
 
   - name: booking
-    label: Запис на дзвінок
+    label: Call booking
     type: file
     path: src/content/booking.json
     icon: Calendar03
     operations: false
     fields:
       - name: time
-        label: Час
+        label: Time
         type: object
         fields:
           - name: schedule
-            label: Звичайний тиждень
+            label: Regular week
             type: object
-            description: Години дзвінків для кожного дня, наприклад 09:30. День без годин — вихідний.
+            description: "Call times for each day in 24-hour format, for example 09:30. A day without times is a day off."
             fields:
-              - { name: monday, label: "Понеділок", component: hours }
-              - { name: tuesday, label: "Вівторок", component: hours }
-              - { name: wednesday, label: "Середа", component: hours }
-              - { name: thursday, label: "Четвер", component: hours }
-              - { name: friday, label: "П'ятниця", component: hours }
-              - { name: saturday, label: "Субота", component: hours }
-              - { name: sunday, label: "Неділя", component: hours }
+              - { name: monday, label: Monday, component: hours }
+              - { name: tuesday, label: Tuesday, component: hours }
+              - { name: wednesday, label: Wednesday, component: hours }
+              - { name: thursday, label: Thursday, component: hours }
+              - { name: friday, label: Friday, component: hours }
+              - { name: saturday, label: Saturday, component: hours }
+              - { name: sunday, label: Sunday, component: hours }
           - name: dates
-            label: Окремі дати
+            label: Specific dates
             type: object
-            description: Виберіть дату в календарі й додайте години саме для неї. Дата без годин — вихідний, наприклад свято.
+            description: "Pick a date in the calendar and add call times just for it. A date without times is a day off, for example a holiday."
             list:
               max: 100
               collapsible: { collapsed: true, summary: '{fields.date}' }
             fields:
-              - { name: date, label: Дата, type: date, required: true }
-              - { name: slots, label: Години, component: hours }
+              - { name: date, label: Date, type: date, required: true }
+              - { name: slots, label: Times, component: hours }
           - name: daysAhead
-            label: На скільки днів наперед
+            label: Days ahead
             type: number
             required: true
-            description: Календарні дні, ціле число. 30 — це приблизно місяць.
+            description: "How far ahead visitors can book, in calendar days. 30 is about a month."
             options: { min: 1, max: 365 }
           - name: timeZone
-            label: Часовий пояс
+            label: Time zone
             type: select
             required: true
-            description: У ньому вказані години роботи. У ньому ж час записується в таблицю заявок.
+            description: The call times above are in this time zone. The leads spreadsheet uses it too.
             options:
               values:
                 - { value: America/Los_Angeles, label: America / Los Angeles }
@@ -164,87 +164,87 @@ content:
                 - { value: Asia/Tokyo, label: Asia / Tokyo }
                 - { value: Australia/Sydney, label: Australia / Sydney }
       - name: questions
-        label: Питання у формі
+        label: Form questions
         type: object
         fields:
           - name: accounting
-            label: Системи обліку
+            label: Accounting systems
             type: object
             fields:
               - name: options
-                label: Варіанти
+                label: Options
                 type: string
                 required: true
-                description: Перший варіант вибраний одразу.
+                description: The first option is selected by default.
                 list: { min: 1, max: 10 }
                 options: { maxlength: 20 }
 
   - name: testimonial
-    label: Відгук
+    label: Testimonial
     type: file
     path: src/content/testimonial.json
     icon: QuoteUp
     operations: false
     fields:
       - name: quote
-        label: Цитата
+        label: Quote
         type: text
         required: true
-        description: 'Щоб виділити частину жирним, візьміть її у подвійні зірочки: \*\*ось так\*\*.'
+        description: "To make part of the text bold, wrap it in double asterisks: \\*\\*like this\\*\\*."
         options: { maxlength: 280 }
-      - { name: name, label: "Ім'я", type: string, required: true, options: { maxlength: 40 } }
-      - { name: role, label: Посада, type: string, required: true, options: { maxlength: 70 } }
+      - { name: name, label: Name, type: string, required: true, options: { maxlength: 40 } }
+      - { name: role, label: Job title, type: string, required: true, options: { maxlength: 70 } }
       - name: photo
-        label: Фото
+        label: Photo
         type: object
         fields:
           - name: src
-            label: Файл
+            label: File
             type: image
             required: true
-            description: Квадратне фото, щонайменше 345×345 px. Інше обріжеться по центру.
+            description: "Square photo, at least 345×345 px. Other shapes are cropped to the center."
             options: { path: public/images/testimonial, extensions: [png, jpg, jpeg, webp] }
           - name: alt
-            label: Опис фото
+            label: Photo description
             type: string
-            description: Для людей, які не бачать екран. Наприклад «Portrait of Dana Whitfield».
+            description: For people who cannot see the screen. For example “Portrait of Dana Whitfield”.
             options: { maxlength: 100 }
 
   - name: integrations
-    label: Логотипи інтеграцій
+    label: Integration logos
     type: file
     path: src/content/integrations.json
     icon: Plug01
     operations: false
     fields:
       - name: logos
-        label: Логотипи
+        label: Logos
         type: object
-        description: Найкраще виглядають 6 логотипів. На телефоні вони стоять по два в ряд, тож краще парна кількість.
+        description: "Six logos look best. On phones they are shown two per row, so an even number works better."
         list:
           min: 1
           max: 8
           collapsible: { collapsed: true, summary: '{fields.alt}' }
         fields:
           - name: src
-            label: Файл
+            label: File
             type: image
             required: true
-            description: SVG або PNG з прозорим фоном.
+            description: SVG or PNG with a transparent background.
             options: { path: public/images/logos }
-          - { name: alt, label: Назва компанії, type: string, required: true, options: { maxlength: 40 } }
+          - { name: alt, label: Company name, type: string, required: true, options: { maxlength: 40 } }
           # Ширина на телефоні з макета. Для нових логотипів порожня
           - { name: mobileWidth, type: number, hidden: true }
 
   - name: social
-    label: Соцмережі у футері
+    label: Footer social links
     type: file
     path: src/content/footer.json
     icon: Share01
     operations: false
     fields:
       - name: social
-        label: Соцмережі
+        label: Social links
         type: object
         fields:
           - { name: youtube, label: YouTube, component: social }
@@ -263,48 +263,48 @@ content:
         label: Title
         type: string
         required: true
-        description: Заголовок у Google і на вкладці браузера. До 60 символів.
+        description: Title in Google and on the browser tab. Up to 60 characters.
         options: { maxlength: 60 }
       - name: description
         label: Description
         type: text
         required: true
-        description: Опис у Google і соцмережах. До 160 символів.
+        description: Description in Google and on social media. Up to 160 characters.
         options: { maxlength: 160 }
       - name: socialImage
-        label: Картинка для соцмереж
+        label: Social sharing image
         type: object
         fields:
           - name: src
-            label: Файл
+            label: File
             type: image
             required: true
-            description: JPG або PNG, 1200×630 px.
+            description: "JPG or PNG, 1200×630 px."
             options: { path: public/images/seo, extensions: [jpg, jpeg, png] }
-          - { name: alt, label: Опис картинки, type: string, options: { maxlength: 150 } }
+          - { name: alt, label: Image description, type: string, options: { maxlength: 150 } }
 
   - name: messages
-    label: Повідомлення форм
+    label: Form messages
     type: file
     path: src/content/messages.json
     icon: Message01
     operations: false
     fields:
       - name: booking
-        label: Запис на дзвінок
+        label: Call booking
         type: object
         fields:
-          - { name: name, label: "Помилка: ім'я", type: string, required: true, options: { maxlength: 40 } }
-          - { name: phone, label: 'Помилка: телефон', type: string, required: true, options: { maxlength: 40 } }
-          - { name: email, label: 'Помилка: email', type: string, required: true, options: { maxlength: 40 } }
-          - { name: failure, label: Не вдалося надіслати, type: string, required: true, options: { maxlength: 80 } }
-          - { name: taken, label: Час уже зайнятий, type: string, required: true, options: { maxlength: 80 } }
-          - { name: booked, label: "Успіх: «You're booked»", component: booked }
-          - { name: several, label: 'Успіх: запропоновано три варіанти часу', component: booked }
+          - { name: name, label: "Error: name", type: string, required: true, options: { maxlength: 40 } }
+          - { name: phone, label: "Error: phone", type: string, required: true, options: { maxlength: 40 } }
+          - { name: email, label: "Error: email", type: string, required: true, options: { maxlength: 40 } }
+          - { name: failure, label: "Error: could not send", type: string, required: true, options: { maxlength: 80 } }
+          - { name: taken, label: "Error: time already taken", type: string, required: true, options: { maxlength: 80 } }
+          - { name: booked, label: "Success: “You're booked”", component: booked }
+          - { name: several, label: "Success: three times suggested", component: booked }
       - name: newsletter
-        label: Підписка
+        label: Newsletter signup
         type: object
         fields:
-          - { name: error, label: 'Помилка: email', type: string, required: true, options: { maxlength: 50 } }
-          - { name: success, label: 'Успіх: «Thanks, you are on the list»', type: string, required: true, options: { maxlength: 50 } }
-          - { name: failure, label: Не вдалося надіслати, type: string, required: true, options: { maxlength: 80 } }
+          - { name: error, label: "Error: email", type: string, required: true, options: { maxlength: 50 } }
+          - { name: success, label: "Success: “Thanks, you are on the list”", type: string, required: true, options: { maxlength: 50 } }
+          - { name: failure, label: "Error: could not send", type: string, required: true, options: { maxlength: 80 } }
