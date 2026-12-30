@@ -561,7 +561,7 @@ const days = Array.from({ length: time.workdays }, (_, i) => time.days[i % time.
     grid-template-columns: minmax(0, 1fr);
   }
 
-  /* --head-center: спільна середня лінія «Step 1 of 3» і хрестика */
+  /* --head-center: середня лінія «Step 1 of 3», на телефоні й хрестика */
   .card {
     --pad-x: var(--space-m);
     /* Половина висоти плашки Booked */
@@ -1137,8 +1137,18 @@ const days = Array.from({ length: time.workdays }, (_, i) => time.days[i % time.
       --head-center: calc(var(--space-m) + var(--status-half));
     }
 
+    /* У куті картки: посередині правого поля, вище за рядок із номером кроку */
+    .booking__close {
+      top: calc(var(--space-l) + var(--space-2xs) / 2);
+      right: calc(var(--pad-x) / 2 - var(--space-l) / 2 - var(--space-xs));
+    }
+
     .step {
       padding: var(--space-2xl);
+    }
+
+    .step__count {
+      right: var(--pad-x);
     }
 
     .step--booked {
@@ -1147,6 +1157,7 @@ const days = Array.from({ length: time.workdays }, (_, i) => time.days[i % time.
 
     .booked__head {
       margin-bottom: var(--space-2xl);
+      padding-right: 0;
     }
 
     .days {
