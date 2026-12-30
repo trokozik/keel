@@ -6,7 +6,7 @@
   "description": "Keel turns your bank feed, invoices and payroll into one live cash forecast, 90 days ahead, with a financial health score your whole team can act on.",
   "skipLink": "Skip to content",
   "themeColor": "#ffffff",
-  "leadsEndpoint": "https://script.google.com/macros/s/AKfycby58ADmm9L7nG6FqOYoqpt6ynbxczBEANqjs1Hk5DV22bAU3kvh_LyQotcQCFVyQzW-Dg/exec",
+  "leadsEndpoint": "https://script.google.com/macros/s/AKfycbz-7qjcqhihSRz9TEdMuAFin_zCG2KFCPg7A7UkxamI2NTOZea8vAr2Pznhz3XvvlVx6w/exec",
   "socialImage": {
     "src": "/og-image.jpg",
     "alt": "Keel dashboard on a monitor: projected cash of $422,525.82, runway and financial health score",
