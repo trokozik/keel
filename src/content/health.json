@@ -9,6 +9,7 @@
   ],
   "image": {
     "src": "../assets/sphere.png",
+    "video": { "hevc": "/videos/sphere-hevc.mp4", "h264": "/videos/sphere-h264.mp4" },
     "alt": "Antique armillary sphere"
   },
   "text": "Liquidity, spend discipline, receivables and revenue stability, scored 0–100 every month. You see the band you are in, the trend, and the single lever that moves the number most.",

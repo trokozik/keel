@@ -157,7 +157,8 @@ export const collections = {
         titleLight: z.string(),
         title: z.string(),
         bullets: z.array(z.string()),
-        image: z.object({ src: image(), alt: z.string() }),
+        // video: та сама картинка в русі, з папки public. HEVC легший, H.264 для браузерів без нього
+        image: z.object({ src: image(), video: z.object({ hevc: z.string(), h264: z.string() }), alt: z.string() }),
         text: z.string(),
         chart: z.object({
           title: z.string(),

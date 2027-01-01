@@ -1,6 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import { getEntry } from 'astro:content';
+import { arc, ARCS } from '../scripts/gauge';
 import { DOT_GAP, MARK, MARK_X, STICK_START, STICK_STEP, STICKS, trendAt } from '../scripts/market';
 
 // Десктопний дашборд. Усі розміри з Figma (екран 1564px) в одиницях --u, тож він масштабується як картинка.
@@ -31,15 +32,6 @@ const dots = [1, 2, 3, 4, 5].flatMap((n) =>
   trendAt(n * DOT_GAP).map((y) => ({ x: n * DOT_GAP, y, opacity: n === 3 || n === 5 ? 0 : 1 })),
 );
 const [markTop, markBottom] = trendAt(MARK_X);
-
-// Дуги: кути в градусах, 180 = лівий край, 270 = верх
-const arc = (from: number, to: number) => {
-  const point = (deg: number) => {
-    const rad = (deg * Math.PI) / 180;
-    return `${(156 + 152.9 * Math.cos(rad)).toFixed(2)} ${(156 + 152.9 * Math.sin(rad)).toFixed(2)}`;
-  };
-  return `M${point(from)}A152.9 152.9 0 0 1 ${point(to)}`;
-};
 ---
 
 <div class="screen" role="img" aria-label={screen.label} data-screen>
@@ -103,14 +95,14 @@ const arc = (from: number, to: number) => {
   <div class="card tools" data-card>
     <p class="question">{tools.question.split(' ').map((word) => <span class="char" data-tools-word>{`${word} `}</span>)}</p>
     <div class="insight" data-tools-insight>
-      <p class="value">{[...tools.value].map((char) => <span class="char" data-char="tools">{char}</span>)}</p>
+      <p class="value">{[...tools.value].map((char) => <span class="char digit" data-char="tools" data-digit={char}><span class="digit__value">{char}</span></span>)}</p>
       <p class="label">{tools.label}</p>
     </div>
     <svg class="gauge" data-gauge viewBox="0 0 312 158" fill="none" stroke-width="6.24">
       <g data-gauge-content>
-        <path class="gauge__arc" d={arc(180, 201.6)}></path>
-        <path class="gauge__arc" d={arc(203.1, 257)}></path>
-        <path class="gauge__arc gauge__arc--accent" d={arc(258.7, 360.7)}></path>
+        <path class="gauge__arc" d={arc(ARCS[0][0], ARCS[0][1])}></path>
+        <path class="gauge__arc" d={arc(ARCS[1][0], ARCS[1][1])}></path>
+        <path class="gauge__arc gauge__arc--accent" d={arc(ARCS[2][0], ARCS[2][1])}></path>
       </g>
     </svg>
     <div class="legend" data-tools-legend>

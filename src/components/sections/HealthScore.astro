@@ -4,6 +4,7 @@ import { getEntry } from 'astro:content';
 import Bullets from '../Bullets.astro';
 import Eyebrow from '../Eyebrow.astro';
 import { photo } from '../../utils/image';
+import { withBase } from '../../utils/url';
 
 const { eyebrow, titleLight, title, bullets, image, text, chart } = (await getEntry('health', 'health'))!.data;
 
@@ -17,15 +18,20 @@ const width = (bars.length - 1) * STEP + BAR;
 
 <section class="container health" data-block="Health score">
   <div class="health__stage" id="health-score">
-    <Picture
-      {...photo}
-      class="health__image"
-      data-reveal
-      src={image.src}
-      alt={image.alt}
-      widths={[640, 1000, 1364, 1818]}
-      sizes="(min-width: 120rem) 909px, (min-width: 48rem) 48vw, 331px"
-    />
+    <div class="health__image" data-reveal>
+      <Picture
+        {...photo}
+        class="health__picture"
+        src={image.src}
+        alt={image.alt}
+        widths={[640, 1000, 1364, 1800]}
+        sizes="(min-width: 120rem) 909px, (min-width: 48rem) 48vw, 331px"
+      />
+      <video class="health__video" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1">
+        <source src={`${withBase(image.video.hevc)}?v=3`} type='video/mp4; codecs="hvc1.1.6.L153.B0"' />
+        <source src={`${withBase(image.video.h264)}?v=3`} type="video/mp4" />
+      </video>
+    </div>
 
     <div class="health__copy" data-reveal-group>
       <Eyebrow>{eyebrow}</Eyebrow>
@@ -96,6 +102,56 @@ const width = (bars.length - 1) * STEP + BAR;
 
   gsap.registerPlugin(ScrollTrigger);
 
+  // Сфера обертається лише на великих екранах. Відео починає вантажитися за екран до неї,
+  // а картинку змінює, коли завантажилося достатньо, щоб грати без зупинок. Поза екраном стоїть
+  gsap.matchMedia().add('(prefers-reduced-motion: no-preference) and (min-width: 48rem)', () => {
+    const video = document.querySelector<HTMLVideoElement>('.health__video')!;
+    let visible = false;
+    let ready = video.readyState === HTMLMediaElement.HAVE_ENOUGH_DATA;
+
+    // Браузер може заборонити автовідтворення, тоді лишається картинка
+    const update = () => (visible && ready ? void video.play().catch(() => {}) : video.pause());
+    const onReady = () => {
+      ready = true;
+      update();
+    };
+    // Страховка: якщо браузер зупинився в кінці попри loop, починаємо спочатку
+    const restart = () => {
+      video.currentTime = 0;
+      update();
+    };
+    const show = () => video.classList.add('health__video--playing');
+
+    const loader = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        loader.disconnect();
+        video.preload = 'auto';
+      },
+      { rootMargin: '100% 0px' },
+    );
+    const player = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      update();
+    });
+
+    video.addEventListener('canplaythrough', onReady);
+    video.addEventListener('ended', restart);
+    video.addEventListener('playing', show);
+    loader.observe(video);
+    player.observe(video);
+
+    return () => {
+      loader.disconnect();
+      player.disconnect();
+      video.removeEventListener('canplaythrough', onReady);
+      video.removeEventListener('ended', restart);
+      video.removeEventListener('playing', show);
+      video.pause();
+      video.classList.remove('health__video--playing');
+    };
+  });
+
   // Ті самі рухи й секунди, що в панелі Financial health score на дашборді
   gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
     const chart = document.querySelector<HTMLElement>('.health .chart')!;
@@ -137,6 +193,30 @@ const width = (bars.length - 1) * STEP + BAR;
     width: 20.7rem;
     max-width: none;
     transform: rotate(-30deg);
+    /* Біле тло відео не закриває тексту під ним */
+    mix-blend-mode: multiply;
+    overflow: hidden;
+  }
+
+  .health__picture {
+    width: 100%;
+  }
+
+  /* Кадр відео 2048×2048, картинка займає в ньому 1800px по центру, зайві поля обрізає рамка */
+  .health__video {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: calc(100% * 2048 / 1800);
+    max-width: none;
+    aspect-ratio: 1;
+    transform: translate(-50%, -50%);
+    opacity: 0;
+    transition: opacity 0.6s ease-out;
+  }
+
+  .health__video--playing {
+    opacity: 1;
   }
 
   .health__copy {

@@ -14,6 +14,9 @@ import DashboardTiles from '../DashboardTiles.astro';
   import { gsap } from 'gsap';
   import { ScrollTrigger } from 'gsap/ScrollTrigger';
   import { focus, NATURAL, NATURAL_SOFT, reveal, rise, riseLines, slideIn, SMOOTH } from '../../scripts/motion';
+  import { createCashFlow } from '../../scripts/cash';
+  import { createGaugeFlow } from '../../scripts/gauge';
+  import { createHealthFlow } from '../../scripts/health';
   import { createMarketFlow } from '../../scripts/market';
 
   gsap.registerPlugin(ScrollTrigger);
@@ -86,14 +89,17 @@ import DashboardTiles from '../DashboardTiles.astro';
 
     gsap.set(screen, { transformOrigin: '50% 100%', rotationX: 28, y: 80, opacity: 0 });
 
-    const sum = countUp(find('.digit__value'));
+    const [amount] = find('[data-amount]');
+    const cashFlow = createCashFlow(amount);
+    const gaugeFlow = createGaugeFlow(tools);
+    const sum = countUp(find('[data-amount] .digit__value'));
 
     // Вміст верхньої половини, секунди як у Jitter
     const content = gsap
       .timeline()
       .add(rise(rising('head'), { stagger: 0.05 }), 0.2)
       .add(rise(find('[data-char="title"]'), { stagger: 0.025 }), 0.3)
-      .add(focus(find('[data-digit]'), { stagger: 0.04, duration: 0.4 }), 0.5)
+      .add(focus(find('[data-amount] [data-digit]'), { stagger: 0.04, duration: 0.4 }), 0.5)
       .add(sum.tween, 0.5)
       .add(rise(rising('cash')), 0.9)
       .add(slide([confidence], 40, 0.8), 1)
@@ -117,6 +123,9 @@ import DashboardTiles from '../DashboardTiles.astro';
         );
     });
 
+    // Коли все з'явилося, сума й дуга починають жити далі
+    content.call(cashFlow.start).call(gaugeFlow.start);
+
     // Екран вирівнюється до глядача, а вміст тим часом з'являється згори вниз
     const intro = gsap
       .timeline({ paused: true })
@@ -124,6 +133,7 @@ import DashboardTiles from '../DashboardTiles.astro';
       .add(content, 0.2);
 
     const flow = createMarketFlow(market);
+    const healthFlow = createHealthFlow(health);
 
     // Нижні картки: чекають, поки до них доскролять
     const charts = gsap
@@ -133,6 +143,8 @@ import DashboardTiles from '../DashboardTiles.astro';
       .add(rise(rising('health'), { stagger: 0.15 }), 0.15)
       .add(rise(rising('market'), { stagger: 0.15 }), 0.3)
       .add(reveal(find('[data-bars]'), 'inset(100% 0% 0% 0%)', SMOOTH), 0.4)
+      // Хвиля йде вже під час появи стовпчиків
+      .call(healthFlow.start, undefined, 0.4)
       .add(rise(rising('axis'), { stagger: 0.05, duration: 0.7 }), 0.5)
       .add(reveal(find('[data-trend]'), 'inset(0% 100% 0% 0%)', NATURAL), 0.6)
       .add(slide(find('[data-point]'), 30, 0.7, 0.1), 0.95)
@@ -190,8 +202,12 @@ import DashboardTiles from '../DashboardTiles.astro';
 
     // Вікно стало вузьким або ввімкнули reduced motion: одразу справжні числа й нерухомий графік
     return () => {
+      sum.tween.kill();
       sum.finish();
+      cashFlow.stop();
+      gaugeFlow.stop();
       flow.stop();
+      healthFlow.stop();
     };
   });
 </script>
